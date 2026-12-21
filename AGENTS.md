@@ -1,6 +1,6 @@
 # chimein
 
-Self-hosted blog comments on Cloudflare Workers and D1. A pnpm workspace driven by
+Self-hosted blog comments on Cloudflare Workers and D1. A Bun workspace driven by
 [Vite+](https://viteplus.dev) (`vp`), plus a Go CLI.
 
 ## Commands
@@ -17,7 +17,9 @@ vp run shots          # retakes the pictures in docs/assets, in every language (
 cd cli && gofmt -l . && go vet ./... && go test ./...
 ```
 
-Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-plus/test`.
+Use `vp`, not `bun`, `npm` or `npx vitest` directly. Tests import from `vite-plus/test`. Bun is
+only the package manager (`bun.lock`, and the workspaces and catalog in the root `package.json`);
+scripts and tests run on Node.
 
 ## Layout
 
@@ -93,4 +95,5 @@ One version for everything. `vp run bump 1.2.3`, commit, then push the tag `v1.2
 `.github/workflows/release.yml` publishes `@chimein/core`, `@chimein/widget` and
 `@chimein/astro` to npm, attaches CLI binaries to a GitHub release and adds the tag
 `cli/v1.2.3`, which is what `go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest`
-resolves. Never publish or tag by hand.
+resolves. Never publish or tag by hand. `scripts/publish.ts` is what the workflow runs: bun packs
+each package, npm uploads the tarball with provenance.

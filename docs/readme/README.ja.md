@@ -54,9 +54,9 @@
 git clone https://github.com/BlackHole1/chimein && cd chimein
 vp install
 cd packages/worker
-npx wrangler d1 create chimein          # database_id を wrangler.jsonc に書き込む
+vp exec wrangler d1 create chimein      # database_id を wrangler.jsonc に書き込む
 vp run migrate
-npx wrangler secret put ADMIN_TOKEN     # 十分に長いランダムな文字列
+vp exec wrangler secret put ADMIN_TOKEN # 十分に長いランダムな文字列
 vp run deploy
 ```
 
