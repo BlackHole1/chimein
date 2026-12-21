@@ -29,16 +29,18 @@ const pick = (scheme: Scheme, index: number) =>
   (scheme === "light" ? light : dark)[index % light.length];
 
 // The themes on the wall of the hero.
+// The grid is four wide and tilted: the two tiles in the middle of the second row are the ones
+// in full view, and they show the default theme and marginalia.
 const wall = [
   ["card", "catppuccin-latte"],
-  ["forum", "dracula"],
+  ["thread", "dracula"],
   ["bubble", "rose-pine-dawn"],
-  ["plaintext", "github-dark"],
-  ["thread", "solarized-light"],
-  ["stamp", "gruvbox-dark"],
-  ["timeline", "github-light"],
+  ["forum", "github-dark"],
+  ["marginalia", "solarized-light"],
+  ["plaintext", "github-light"],
+  ["timeline", "gruvbox-dark"],
   ["quote", "catppuccin-mocha"],
-  ["marginalia", "gruvbox-light"],
+  ["stamp", "gruvbox-light"],
   ["compact", "nord"],
   ["bubble", "catppuccin-mocha"],
   ["card", "solarized-light"],
