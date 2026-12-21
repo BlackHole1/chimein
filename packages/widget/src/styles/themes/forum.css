@@ -1,8 +1,7 @@
 /* forum: an issue tracker. The avatar stands outside, the post is a box with a header strip
    and a notch that points at its author. Replies are the same boxes, indented under the post. */
 :where(.chimein[data-chimein-theme="forum"]) {
-  --chimein-font:
-    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font: system-ui, -apple-system, "Segoe UI", var(--chimein-cjk), sans-serif;
   --chimein-font-size: 0.9375rem;
   --chimein-line-height: 1.6;
 }

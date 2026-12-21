@@ -2,8 +2,7 @@
    dates of top level comments hang to the left like a diary. The form is a sheet of lined paper. */
 :where(.chimein[data-chimein-theme="marginalia"]) {
   --chimein-font:
-    "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", Georgia,
-    serif;
+    "Iowan Old Style", "Palatino Linotype", Palatino, var(--chimein-cjk-serif), Georgia, serif;
   --chimein-font-size: 1.0625rem;
   --chimein-line-height: 1.7;
 }

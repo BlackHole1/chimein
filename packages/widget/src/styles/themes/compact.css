@@ -1,7 +1,7 @@
 /* compact: dense, for long discussions. Name, date and actions share one small line, the text
    follows right under it, and depth is shown by indent guides. */
 :where(.chimein[data-chimein-theme="compact"]) {
-  --chimein-font: Verdana, Geneva, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --chimein-font: Verdana, Geneva, var(--chimein-cjk), sans-serif;
   --chimein-font-size: 0.8125rem;
   --chimein-line-height: 1.5;
 }

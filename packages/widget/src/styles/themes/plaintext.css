@@ -2,8 +2,7 @@
    The default: it also applies to a section that names no theme. */
 :where(.chimein:is([data-chimein-theme="plaintext"], :not([data-chimein-theme]))) {
   --chimein-font:
-    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei",
-    monospace;
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, var(--chimein-cjk), monospace;
   --chimein-font-size: 0.875rem;
   --chimein-line-height: 1.7;
 }

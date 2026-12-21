@@ -1,8 +1,7 @@
 /* stamp: thick outlines and hard shadows. Loud on purpose, for blogs with a playful voice.
    The count is stamped on at an angle and the button sinks when pressed. */
 :where(.chimein[data-chimein-theme="stamp"]) {
-  --chimein-font:
-    "Avenir Next", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --chimein-font: "Avenir Next", "Helvetica Neue", var(--chimein-cjk), system-ui, sans-serif;
   --chimein-font-size: 1rem;
   --chimein-line-height: 1.6;
 }

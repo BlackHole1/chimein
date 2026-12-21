@@ -7,6 +7,24 @@
   --chimein-surface: color-mix(in srgb, var(--chimein-text) 6%, transparent);
   --chimein-on-accent: var(--chimein-bg);
 }
+:where(.chimein) {
+  /* The CJK fonts a theme names ahead of its generic family. They follow the language of the
+     section, so Traditional Chinese and Japanese are not drawn with Simplified Chinese glyphs. */
+  --chimein-cjk: "PingFang SC", "Microsoft YaHei";
+  --chimein-cjk-serif: "Songti SC", "Noto Serif CJK SC";
+}
+:where(.chimein:lang(zh-TW), .chimein:lang(zh-HK), .chimein:lang(zh-MO), .chimein:lang(zh-Hant)) {
+  --chimein-cjk: "PingFang TC", "Microsoft JhengHei";
+  --chimein-cjk-serif: "Songti TC", "Noto Serif CJK TC";
+}
+:where(.chimein:lang(ja)) {
+  --chimein-cjk: "Hiragino Sans", "Yu Gothic UI", Meiryo;
+  --chimein-cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP";
+}
+:where(.chimein:lang(ko)) {
+  --chimein-cjk: "Apple SD Gothic Neo", "Malgun Gothic";
+  --chimein-cjk-serif: AppleMyungjo, Batang, "Noto Serif CJK KR";
+}
 :where(.chimein .chimein-avatar) {
   /* One hue per author, set inline by the renderer. Themes mix it into the palette. */
   --chimein-avatar-tint: hsl(var(--chimein-avatar-hue, 220) 70% 50%);

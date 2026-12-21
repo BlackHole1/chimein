@@ -1,8 +1,7 @@
 /* card: every comment is a soft card of its own, and so is the form. Replies are smaller cards
    hanging from a rail with an elbow into each one, so cards never nest inside each other. */
 :where(.chimein[data-chimein-theme="card"]) {
-  --chimein-font:
-    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font: system-ui, -apple-system, "Segoe UI", var(--chimein-cjk), sans-serif;
   --chimein-font-size: 0.9375rem;
   --chimein-line-height: 1.6;
 }

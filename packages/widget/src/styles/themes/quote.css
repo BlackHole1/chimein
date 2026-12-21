@@ -2,12 +2,12 @@
    is signed underneath with the author and the date. Replies are smaller quotes inside. */
 :where(.chimein[data-chimein-theme="quote"]) {
   --chimein-font:
-    Charter, "Bitstream Charter", "Sitka Text", Cambria, "Songti SC", "Noto Serif CJK SC", serif;
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, var(--chimein-cjk-serif), serif;
   --chimein-font-size: 1rem;
   --chimein-line-height: 1.65;
 }
 .chimein[data-chimein-theme="quote"] {
-  --_sans: system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --_sans: system-ui, -apple-system, "Segoe UI", var(--chimein-cjk), sans-serif;
   --_bar: 3px;
   --_inset: 1.1rem;
 

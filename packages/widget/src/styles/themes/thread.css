@@ -1,8 +1,7 @@
 /* thread: round avatars joined by rails, so the shape of the conversation shows at a glance.
    A stem drops from each avatar and an elbow turns into every reply. */
 :where(.chimein[data-chimein-theme="thread"]) {
-  --chimein-font:
-    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font: system-ui, -apple-system, "Segoe UI", var(--chimein-cjk), sans-serif;
   --chimein-font-size: 0.9375rem;
   --chimein-line-height: 1.62;
 }

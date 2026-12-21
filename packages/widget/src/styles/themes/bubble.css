@@ -2,8 +2,8 @@
    is a message bar with the send button inside it. */
 :where(.chimein[data-chimein-theme="bubble"]) {
   --chimein-font:
-    ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui, "PingFang SC",
-    "Microsoft YaHei", sans-serif;
+    ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", system-ui, var(--chimein-cjk),
+    sans-serif;
   --chimein-font-size: 0.9375rem;
   --chimein-line-height: 1.55;
 }

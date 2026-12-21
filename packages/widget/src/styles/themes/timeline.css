@@ -1,8 +1,7 @@
 /* timeline: a rail runs down the side with a dot for every comment, and the date leads each
    entry like in a changelog. The form is the open node at the head of the rail. */
 :where(.chimein[data-chimein-theme="timeline"]) {
-  --chimein-font:
-    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font: system-ui, -apple-system, "Segoe UI", var(--chimein-cjk), sans-serif;
   --chimein-font-size: 0.9375rem;
   --chimein-line-height: 1.6;
 }
