@@ -1,6 +1,6 @@
 {
   "name": "@chimein-js/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared config, validation, i18n and HTML renderer for chimein comments.",
   "keywords": [
     "blog",
