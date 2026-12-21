@@ -1,0 +1,46 @@
+# Contributing
+
+Issues and pull requests are welcome. Everything in the repository is written in English; the
+translated READMEs in `docs/readme/` are the one exception.
+
+## Develop
+
+Requires Node 22.18+, [Vite+](https://viteplus.dev) (`vp`) and Go 1.27+ for the CLI.
+
+```bash
+vp install
+vp run dev            # Worker on http://127.0.0.1:8787 with a local D1 database
+vp run test           # all unit tests
+vp check              # format, lint, type check
+vp run design         # preview every theme and palette in design/themes.html
+vp run shots          # retake the pictures in docs/assets (needs Chrome)
+vp run ready          # what CI runs: check, test, build
+```
+
+Create `packages/worker/.dev.vars` with `ADMIN_TOKEN=dev-token` and run
+`vp run --filter @chimein/worker migrate:local` once before the first `vp run dev`.
+
+## Repository layout
+
+| Path                | What it is                                                              |
+| ------------------- | ----------------------------------------------------------------------- |
+| `packages/core`     | Config, word counting, validation, i18n and the HTML renderer           |
+| `packages/worker`   | The Cloudflare Worker: public API, admin API, D1 migrations             |
+| `packages/widget`   | The browser script that hydrates the HTML and handles posting and likes |
+| `packages/astro`    | Astro component                                                         |
+| `integrations/hugo` | Hugo partial                                                            |
+| `cli`               | `chimein`, the moderation CLI (Go)                                      |
+| `examples`          | Minimal Astro and Hugo sites, and a scheduled rebuild workflow          |
+| `design`            | The theme preview and the pages the README pictures are taken from      |
+| `docs`              | Guides, pictures and translated READMEs                                 |
+
+## Changing how it looks
+
+Themes live in `packages/widget/src/styles/themes/`, palettes in `packages/widget/src/palettes.ts`.
+After a visual change, run `vp run design` to check every theme with every palette, then
+`vp run shots` so the pictures in the docs match.
+
+## Releases
+
+See [the release workflow](.github/workflows/release.yml): set the same version in every
+`package.json`, merge, then push a `vX.Y.Z` tag.

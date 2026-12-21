@@ -1,0 +1,18 @@
+{{- /*
+  Internal to chimein.html: downloads every approved comment of the site, already rendered.
+  Returns the parsed response, or an empty dict when the Worker cannot be reached.
+*/ -}}
+{{- $data := dict -}}
+{{- /* Hugo keeps remote resources on disk forever by default. The changing "t" makes every build fetch fresh comments. */ -}}
+{{- $query := dict "html" "1" "locale" .lang "t" (string now.Unix) -}}
+{{- $url := printf "%s/api/export?%s" .api (querify $query) -}}
+{{- with try (resources.GetRemote $url) -}}
+  {{- with .Err -}}
+    {{- warnf "chimein: could not fetch %s: %s" $url . -}}
+  {{- else with .Value -}}
+    {{- $data = .Content | transform.Unmarshal -}}
+  {{- else -}}
+    {{- warnf "chimein: %s returned nothing" $url -}}
+  {{- end -}}
+{{- end -}}
+{{- return $data -}}

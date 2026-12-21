@@ -1,0 +1,52 @@
+{
+  "name": "@chimein/widget",
+  "version": "0.0.0",
+  "description": "Browser widget for chimein comments: hydrates baked HTML, posts, replies and likes.",
+  "keywords": [
+    "blog",
+    "cloudflare",
+    "cloudflare-workers",
+    "comments",
+    "d1",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/BlackHole1/chimein#readme",
+  "bugs": "https://github.com/BlackHole1/chimein/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlackHole1/chimein.git",
+    "directory": "packages/widget"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/chimein.mjs",
+      "./chimein.css": "./dist/chimein.css",
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/palettes.ts && vp build",
+    "palettes": "node scripts/palettes.ts",
+    "dev": "vp build --watch",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@chimein/core": "workspace:*"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

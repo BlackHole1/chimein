@@ -1,0 +1,167 @@
+/* marginalia: notes in the margin of the article. Serif, no boxes, and with room to spare the
+   dates of top level comments hang to the left like a diary. The form is a sheet of lined paper. */
+:where(.chimein[data-chimein-theme="marginalia"]) {
+  --chimein-font:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", Georgia,
+    serif;
+  --chimein-font-size: 1.0625rem;
+  --chimein-line-height: 1.7;
+}
+.chimein[data-chimein-theme="marginalia"] {
+  container-type: inline-size;
+
+  .chimein-header {
+    gap: 0.35rem;
+    padding-block-end: 0.6rem;
+    border-block-end: 1px solid var(--chimein-text);
+    margin-block-end: 1.6rem;
+  }
+  .chimein-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .chimein-count {
+    font-size: 0.8rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    translate: 0 -0.7em;
+  }
+  .chimein-form {
+    margin-block-end: 2.75rem;
+  }
+  .chimein-list .chimein-form {
+    margin-block: 1rem 0;
+  }
+  .chimein-replying {
+    font-size: 0.9rem;
+    font-style: italic;
+    margin-block-end: 0.35rem;
+  }
+  /* Lined paper: one hairline per line of text, scrolling with it. */
+  .chimein-textarea {
+    line-height: 1.9;
+    outline: none;
+    resize: none;
+    caret-color: var(--chimein-accent);
+    background: repeating-linear-gradient(
+        transparent 0 calc(1lh - 1px),
+        var(--chimein-field) calc(1lh - 1px) 1lh
+      )
+      local;
+  }
+  .chimein-textarea:focus {
+    background-image: repeating-linear-gradient(
+      transparent 0 calc(1lh - 1px),
+      var(--chimein-accent) calc(1lh - 1px) 1lh
+    );
+  }
+  .chimein-textarea::placeholder,
+  .chimein-input::placeholder {
+    font-style: italic;
+  }
+  .chimein-fields {
+    gap: 0.5rem 1.75rem;
+    margin-block-start: 1rem;
+  }
+  .chimein-input {
+    border-block-end: 1px solid var(--chimein-field);
+    padding: 0.2rem 0;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+    box-shadow: 0 1px 0 var(--chimein-accent);
+  }
+  .chimein-form-footer {
+    gap: 1.25rem;
+    margin-block-start: 1.1rem;
+  }
+  .chimein-error {
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+  .chimein-button {
+    border: 1px solid var(--chimein-text);
+    border-radius: 2px;
+    background: var(--chimein-text);
+    color: var(--chimein-on-accent);
+    padding: 0.4rem 1.15rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+  }
+  .chimein-button:hover {
+    background: var(--chimein-accent);
+    border-color: var(--chimein-accent);
+  }
+  .chimein-button-ghost {
+    border-color: transparent;
+    background: none;
+    color: var(--chimein-muted);
+    padding-inline: 0;
+  }
+  .chimein-button-ghost:hover {
+    border-color: transparent;
+    background: none;
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 2rem;
+  }
+  .chimein-meta {
+    gap: 0 0.7rem;
+  }
+  .chimein-time {
+    font-size: 0.82rem;
+    font-variant-numeric: lining-nums;
+  }
+  .chimein-badge {
+    font-size: 0.82rem;
+    font-style: italic;
+  }
+  .chimein-text {
+    margin-block-start: 0.15rem;
+  }
+  .chimein-actions {
+    gap: 1.1rem;
+    margin-block-start: 0.35rem;
+    font-size: 0.85rem;
+  }
+  .chimein-action {
+    font-variant-numeric: lining-nums;
+  }
+  .chimein-reply,
+  .chimein-dismiss {
+    font-style: italic;
+  }
+  .chimein-replies {
+    margin-block-start: 1.1rem;
+    margin-inline-start: 0.15rem;
+    padding-inline-start: 1.15rem;
+    border-inline-start: 1px solid var(--chimein-border);
+  }
+  .chimein-replies > .chimein-comment + .chimein-comment {
+    margin-block-start: 1.1rem;
+  }
+  .chimein-empty {
+    font-style: italic;
+  }
+  @container (min-width: 36rem) {
+    .chimein-list > .chimein-comment,
+    > .chimein-form {
+      padding-inline-start: 7.25rem;
+    }
+    .chimein-list
+      > .chimein-comment
+      > .chimein-item
+      > .chimein-main
+      > .chimein-meta
+      > .chimein-time {
+      position: absolute;
+      inset-inline-start: -7.25rem;
+      inset-block-start: 0.28em;
+      inline-size: 6.25rem;
+      text-align: end;
+    }
+  }
+}

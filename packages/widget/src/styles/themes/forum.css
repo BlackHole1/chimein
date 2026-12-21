@@ -1,0 +1,262 @@
+/* forum: an issue tracker. The avatar stands outside, the post is a box with a header strip
+   and a notch that points at its author. Replies are the same boxes, indented under the post. */
+:where(.chimein[data-chimein-theme="forum"]) {
+  --chimein-font:
+    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font-size: 0.9375rem;
+  --chimein-line-height: 1.6;
+}
+.chimein[data-chimein-theme="forum"] {
+  --_avatar: 2.4rem;
+  --_small: 1.75rem;
+  --_gap: 0.85rem;
+  --_radius: 8px;
+  --_pad: 0.9rem;
+  container-type: inline-size;
+
+  .chimein-header {
+    align-items: center;
+    border-block-end: 1px solid var(--chimein-border);
+    padding-block-end: 0.6rem;
+  }
+  .chimein-title {
+    font-size: 1.125rem;
+    font-weight: 650;
+  }
+  .chimein-count {
+    border-radius: 99px;
+    background: var(--chimein-surface);
+    padding: 0 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+  .chimein-form {
+    border: 1px solid var(--chimein-field);
+    border-radius: var(--_radius);
+    overflow: hidden;
+    margin-block-end: 1.5rem;
+  }
+  .chimein-form:focus-within {
+    border-color: var(--chimein-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chimein-accent) 22%, transparent);
+  }
+  .chimein-replying {
+    border-block-end: 1px solid var(--chimein-border);
+    background: var(--chimein-surface);
+    padding: 0.4rem var(--_pad);
+    font-size: 0.8125rem;
+  }
+  .chimein-textarea {
+    padding: 0.7rem var(--_pad);
+    outline: none;
+    resize: none;
+  }
+  .chimein-fields {
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 var(--_pad) 0.7rem;
+  }
+  .chimein-input {
+    border: 1px solid var(--chimein-field);
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+  }
+  .chimein-form-footer {
+    margin: 0;
+    border-block-start: 1px solid var(--chimein-border);
+    background: var(--chimein-surface);
+    padding: 0.5rem 0.55rem 0.5rem var(--_pad);
+  }
+  .chimein-error {
+    font-size: 0.8125rem;
+  }
+  .chimein-button {
+    border-radius: 6px;
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .chimein-button:hover {
+    background: color-mix(in srgb, var(--chimein-accent) 86%, var(--chimein-text));
+  }
+  .chimein-button-ghost {
+    background: none;
+    color: var(--chimein-muted);
+  }
+  .chimein-button-ghost:hover {
+    background: color-mix(in srgb, var(--chimein-text) 8%, transparent);
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 1.25rem;
+  }
+  .chimein-item {
+    gap: var(--_gap);
+  }
+  .chimein-avatar {
+    display: grid;
+    inline-size: var(--_avatar);
+    block-size: var(--_avatar);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--chimein-avatar-tint) 26%, transparent);
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  .chimein-avatar:empty {
+    background: var(--chimein-surface);
+  }
+  /* The box. Its outline is a layer of its own, so that it can open where the notch joins it:
+     with a line across its base the notch would be a stuck-on triangle and not part of a bubble. */
+  .chimein-main {
+    --_notch: calc(var(--_avatar) / 2 - 5px);
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: var(--_radius);
+  }
+  .chimein-main::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--chimein-border);
+    border-radius: inherit;
+    pointer-events: none;
+    /* Any opaque color works as the ink of a mask. */
+    mask:
+      linear-gradient(
+          var(--chimein-text) calc(var(--_notch) - 0.5px),
+          transparent 0 calc(var(--_notch) + 12.5px),
+          var(--chimein-text) 0
+        )
+        left / 2px 100% no-repeat,
+      linear-gradient(var(--chimein-text) 0 0) right / calc(100% - 2px) 100% no-repeat;
+  }
+  /* The notch: the outer half of a turned square, filled like the header strip it runs into. */
+  .chimein-main::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--_notch);
+    inset-inline-start: -5px;
+    inline-size: 10px;
+    block-size: 10px;
+    border: 1px solid var(--chimein-border);
+    border-block-start: 0;
+    border-inline-end: 0;
+    background: var(--chimein-surface);
+    clip-path: polygon(0 0, 0 100%, 100% 100%);
+    rotate: 45deg;
+  }
+  /* The notch and the opening are drawn in physical coordinates, so they are mirrored by hand. */
+  &:dir(rtl) .chimein-main::before {
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    rotate: -45deg;
+  }
+  &:dir(rtl) .chimein-main::after {
+    scale: -1 1;
+  }
+  .chimein-comment[data-status] > .chimein-item .chimein-main::after,
+  .chimein-comment[data-status] > .chimein-item .chimein-main::before {
+    border-style: dashed;
+  }
+  .chimein-meta {
+    gap: 0 0.55rem;
+    border-block-end: 1px solid var(--chimein-border);
+    border-radius: calc(var(--_radius) - 1px) calc(var(--_radius) - 1px) 0 0;
+    background: var(--chimein-surface);
+    padding: 0.4rem var(--_pad);
+    font-size: 0.875rem;
+  }
+  .chimein-author {
+    font-weight: 650;
+  }
+  .chimein-time {
+    font-size: 0.8125rem;
+  }
+  .chimein-badge {
+    margin-inline-start: auto;
+    border: 1px solid currentColor;
+    border-radius: 99px;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .chimein-text {
+    padding: 0.7rem var(--_pad);
+  }
+  .chimein-actions {
+    gap: 0.9rem;
+    padding: 0 var(--_pad) 0.65rem;
+    font-size: 0.8125rem;
+  }
+  .chimein-like {
+    border: 1px solid var(--chimein-border);
+    border-radius: 99px;
+    padding: 0.05rem 0.55rem;
+  }
+  .chimein-like[aria-pressed="true"] {
+    border-color: var(--chimein-accent);
+    background: color-mix(in srgb, var(--chimein-accent) 12%, transparent);
+  }
+  .chimein-reply:hover,
+  .chimein-dismiss:hover {
+    text-decoration: underline;
+  }
+  .chimein-replies {
+    margin-inline-start: calc(var(--_avatar) + var(--_gap));
+  }
+  .chimein-replies > .chimein-comment {
+    margin-block-start: 0.75rem;
+  }
+  .chimein-replies .chimein-item {
+    gap: 0.6rem;
+  }
+  .chimein-replies .chimein-avatar {
+    inline-size: var(--_small);
+    block-size: var(--_small);
+    font-size: 0.75rem;
+  }
+  .chimein-replies .chimein-main {
+    --_notch: calc(var(--_small) / 2 - 5px);
+  }
+  .chimein-replies .chimein-meta {
+    padding-block: 0.25rem;
+  }
+  .chimein-replies .chimein-text {
+    padding-block: 0.55rem;
+  }
+  .chimein-replies .chimein-replies {
+    margin-inline-start: calc(var(--_small) + 0.6rem);
+  }
+  .chimein-list .chimein-form {
+    margin: 0.75rem 0 0 calc(var(--_avatar) + var(--_gap));
+  }
+  .chimein-replies .chimein-form {
+    margin-inline-start: calc(var(--_small) + 0.6rem);
+  }
+  .chimein-empty {
+    border: 1px dashed var(--chimein-field);
+    border-radius: var(--_radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+  @container (max-width: 30rem) {
+    --_avatar: 1.9rem;
+    --_gap: 0.6rem;
+
+    .chimein-replies,
+    .chimein-replies .chimein-replies {
+      margin-inline-start: 1rem;
+    }
+    .chimein-list .chimein-form,
+    .chimein-replies .chimein-form {
+      margin-inline-start: 1rem;
+    }
+  }
+}

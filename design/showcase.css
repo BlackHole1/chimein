@@ -1,0 +1,192 @@
+/* Stage for the README images. Not part of the widget. Every shot is 1280px wide, on a
+   transparent page, and only the one named in the URL is shown. */
+* {
+  box-sizing: border-box;
+}
+html {
+  background: transparent;
+}
+body {
+  inline-size: 1280px;
+  margin: 0;
+  font:
+    15px/1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.shot {
+  position: relative;
+  display: none;
+  inline-size: 1280px;
+  overflow: hidden;
+  --ink: #1f2328;
+  --dim: #636c76;
+  --line: #d1d9e0;
+}
+.shot[data-scheme="dark"] {
+  --ink: #f0f6fc;
+  --dim: #9198a1;
+  --line: #3d444d;
+}
+.shot:target {
+  display: block;
+}
+.shot .chimein {
+  margin: 0;
+  transition: none;
+}
+.shot .chimein * {
+  transition: none !important;
+}
+
+/* Hero */
+.hero .mark {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  color: var(--dim);
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.75;
+  white-space: pre;
+}
+.hero .mark b {
+  display: block;
+  margin-block-end: 0.2em;
+  color: var(--ink);
+  font-size: 84px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.hero .wall {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 760px;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 24%),
+    linear-gradient(to bottom, transparent 0, #000 12%, #000 80%, transparent);
+  mask-composite: intersect;
+}
+.hero .tilt {
+  position: absolute;
+  inset-block-start: -360px;
+  inset-inline-start: -60px;
+  display: grid;
+  grid-template-columns: repeat(4, 400px);
+  gap: 26px;
+  transform: scale(0.74) rotateX(52deg) rotateZ(-32deg);
+  transform-origin: 30% 40%;
+}
+.hero .tilt .chimein {
+  block-size: 560px;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 26px 28px;
+  box-shadow:
+    0 0 0 1px rgb(127 127 127 / 0.25),
+    -18px 26px 40px rgb(0 0 0 / 0.22);
+}
+.hero .tilt .chimein > .chimein-form {
+  display: none;
+}
+
+/* A grid of small crops */
+.tiles:target {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.tile {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.tile .crop {
+  block-size: 316px;
+  overflow: hidden;
+}
+.tile .chimein {
+  inline-size: 390px;
+  zoom: 0.618;
+  padding: 22px 22px 0;
+}
+.tile .chimein > .chimein-form,
+.tile .chimein > .chimein-header {
+  display: none;
+}
+.tile figcaption {
+  border-block-start: 1px solid var(--line);
+  padding: 7px 14px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.swatch {
+  --ink: #6e7781;
+  --line: rgb(127 127 127 / 0.35);
+}
+.swatch .tile .crop {
+  block-size: 226px;
+}
+
+/* One theme in two palettes */
+.duo:target {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+}
+.duo .chimein {
+  border-radius: 14px 14px 0 0;
+  padding: 30px 32px;
+  box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.25);
+}
+
+/* How a comment travels */
+.flow:target {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 44px;
+  align-items: stretch;
+  padding: 6px;
+}
+.step {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 22px 18px;
+  color: var(--dim);
+}
+.step span {
+  display: block;
+  color: var(--dim);
+  font-size: 15px;
+}
+.step b {
+  display: block;
+  margin-block: 6px 10px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.25;
+}
+.step p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+.step + .step::before {
+  content: "→";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -35px;
+  translate: 0 -50%;
+  color: var(--dim);
+  font-size: 24px;
+}

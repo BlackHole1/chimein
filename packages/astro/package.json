@@ -1,0 +1,41 @@
+{
+  "name": "@chimein/astro",
+  "version": "0.0.0",
+  "description": "Astro component that bakes chimein comments into the page at build time.",
+  "keywords": [
+    "astro-component",
+    "blog",
+    "cloudflare",
+    "cloudflare-workers",
+    "comments",
+    "d1",
+    "self-hosted",
+    "withastro"
+  ],
+  "homepage": "https://github.com/BlackHole1/chimein#readme",
+  "bugs": "https://github.com/BlackHole1/chimein/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlackHole1/chimein.git",
+    "directory": "packages/astro"
+  },
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./Comments.astro": "./src/Comments.astro",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@chimein/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  }
+}

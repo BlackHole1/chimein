@@ -1,0 +1,120 @@
+/* Generated from src/palettes.ts by scripts/palettes.ts. Edit the palettes there. */
+:where(.chimein) {
+  --chimein-light-bg: #ffffff;
+  --chimein-light-text: #232323;
+  --chimein-light-muted: #6b6b6b;
+  --chimein-light-border: #c9c9c9;
+  --chimein-light-accent: #8f5200;
+  --chimein-light-danger: #b3261e;
+  --chimein-dark-bg: #1c1e21;
+  --chimein-dark-text: #d9d6cd;
+  --chimein-dark-muted: #96938b;
+  --chimein-dark-border: #4a4d53;
+  --chimein-dark-accent: #e6b84c;
+  --chimein-dark-danger: #ff8f80;
+  --chimein-bg: light-dark(var(--chimein-light-bg), var(--chimein-dark-bg));
+  --chimein-text: light-dark(var(--chimein-light-text), var(--chimein-dark-text));
+  --chimein-muted: light-dark(var(--chimein-light-muted), var(--chimein-dark-muted));
+  --chimein-border: light-dark(var(--chimein-light-border), var(--chimein-dark-border));
+  --chimein-accent: light-dark(var(--chimein-light-accent), var(--chimein-dark-accent));
+  --chimein-danger: light-dark(var(--chimein-light-danger), var(--chimein-dark-danger));
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="paper"], .chimein[data-chimein-palette="paper"]) {
+  --chimein-light-bg: #ffffff;
+  --chimein-light-text: #232323;
+  --chimein-light-muted: #6b6b6b;
+  --chimein-light-border: #c9c9c9;
+  --chimein-light-accent: #8f5200;
+  --chimein-light-danger: #b3261e;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="manila"], .chimein[data-chimein-palette="manila"]) {
+  --chimein-light-bg: #f6f1e3;
+  --chimein-light-text: #33302a;
+  --chimein-light-muted: #6c6351;
+  --chimein-light-border: #cfc5ac;
+  --chimein-light-accent: #9a3b0c;
+  --chimein-light-danger: #a52a1c;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="glacier"], .chimein[data-chimein-palette="glacier"]) {
+  --chimein-light-bg: #f3f6fa;
+  --chimein-light-text: #1c2733;
+  --chimein-light-muted: #566676;
+  --chimein-light-border: #c3cfdb;
+  --chimein-light-accent: #0b57a4;
+  --chimein-light-danger: #b0282d;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="moss"], .chimein[data-chimein-palette="moss"]) {
+  --chimein-light-bg: #f2f5ed;
+  --chimein-light-text: #222d1d;
+  --chimein-light-muted: #5a6850;
+  --chimein-light-border: #c5d0b9;
+  --chimein-light-accent: #2b6219;
+  --chimein-light-danger: #a8301f;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="blossom"], .chimein[data-chimein-palette="blossom"]) {
+  --chimein-light-bg: #fbf3f5;
+  --chimein-light-text: #30212a;
+  --chimein-light-muted: #735b66;
+  --chimein-light-border: #e0c8d0;
+  --chimein-light-accent: #a01f55;
+  --chimein-light-danger: #b02a1a;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="terminal"], .chimein[data-chimein-palette="terminal"]) {
+  --chimein-dark-bg: #1c1e21;
+  --chimein-dark-text: #d9d6cd;
+  --chimein-dark-muted: #96938b;
+  --chimein-dark-border: #4a4d53;
+  --chimein-dark-accent: #e6b84c;
+  --chimein-dark-danger: #ff8f80;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="midnight"], .chimein[data-chimein-palette="midnight"]) {
+  --chimein-dark-bg: #0f1626;
+  --chimein-dark-text: #d5dcec;
+  --chimein-dark-muted: #8792ab;
+  --chimein-dark-border: #2f3b56;
+  --chimein-dark-accent: #7fb2ff;
+  --chimein-dark-danger: #ff8f8f;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="forest"], .chimein[data-chimein-palette="forest"]) {
+  --chimein-dark-bg: #14201a;
+  --chimein-dark-text: #d3dccf;
+  --chimein-dark-muted: #8a9889;
+  --chimein-dark-border: #34473b;
+  --chimein-dark-accent: #8fd17a;
+  --chimein-dark-danger: #ff9a85;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="plum"], .chimein[data-chimein-palette="plum"]) {
+  --chimein-dark-bg: #1f1724;
+  --chimein-dark-text: #e0d6e4;
+  --chimein-dark-muted: #9b8ca7;
+  --chimein-dark-border: #473852;
+  --chimein-dark-accent: #e58fc4;
+  --chimein-dark-danger: #ff9488;
+}
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="ember"], .chimein[data-chimein-palette="ember"]) {
+  --chimein-dark-bg: #211a17;
+  --chimein-dark-text: #e6dbd2;
+  --chimein-dark-muted: #a39387;
+  --chimein-dark-border: #4c3e36;
+  --chimein-dark-accent: #ff9166;
+  --chimein-dark-danger: #ff8a9a;
+}
+/* Which slot shows: the page's own switch, then the widget's reading of the page, then a pinned palette. */
+:where(.dark, [data-theme="dark"], [data-bs-theme="dark"], [data-mode="dark"]) :where(.chimein) {
+  color-scheme: dark;
+}
+:where(.light, [data-theme="light"], [data-bs-theme="light"], [data-mode="light"]) :where(.chimein) {
+  color-scheme: light;
+}
+:where(.chimein[data-chimein-scheme="light"]) {
+  color-scheme: light;
+}
+:where(.chimein[data-chimein-scheme="dark"]) {
+  color-scheme: dark;
+}
+:where(.chimein:is([data-chimein-palette="paper"], [data-chimein-palette="manila"], [data-chimein-palette="glacier"], [data-chimein-palette="moss"], [data-chimein-palette="blossom"])) {
+  color-scheme: light;
+}
+:where(.chimein:is([data-chimein-palette="terminal"], [data-chimein-palette="midnight"], [data-chimein-palette="forest"], [data-chimein-palette="plum"], [data-chimein-palette="ember"])) {
+  color-scheme: dark;
+}

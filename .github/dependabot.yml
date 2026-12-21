@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # setup-vp has to be pinned to an exact tag, so something has to move it.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

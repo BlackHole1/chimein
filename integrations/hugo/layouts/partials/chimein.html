@@ -1,0 +1,62 @@
+{{- /*
+  chimein comments for Hugo.
+
+  Usage, inside a single page template:   {{ partial "chimein.html" . }}
+
+  Site configuration (hugo.toml):
+    [params.chimein]
+      api = "https://comments.example.com"   # required, origin of your chimein Worker
+      theme = "plaintext"                    # optional, layout of the section
+      light = "paper"                        # optional, palette on a light page
+      dark = "terminal"                      # optional, palette on a dark page
+      palette = ""                           # optional, pins one palette and ignores light / dark
+      boxed = false                          # optional, paint the palette's own background
+      assets = true                          # optional, set false to load chimein.js / chimein.css yourself
+
+  Approved comments are baked into the page at build time. Two sources are supported:
+    1. data/chimein.json, written by `chimein export --html -o data/chimein.json` (no network during the build)
+    2. otherwise one request to <api>/api/export per build
+  Comments posted after the build are fetched by the widget in the browser.
+
+  Copy both chimein.html and chimein-export.html into layouts/partials/. Requires Hugo 0.156 or newer.
+*/ -}}
+{{- $config := site.Params.chimein | default dict -}}
+{{- $api := strings.TrimSuffix "/" ($config.api | default "") -}}
+{{- if not $api -}}
+  {{- errorf "chimein: set params.chimein.api in your site configuration" -}}
+{{- end -}}
+{{- $page := .RelPermalink -}}
+{{- $lang := site.Language.Locale | default site.Language.Lang -}}
+{{- /* Appearance lives in attributes on the section, so it is added here and never depends on the export. */ -}}
+{{- $look := "" -}}
+{{- range $name := slice "theme" "palette" "light" "dark" -}}
+  {{- with index $config $name -}}
+    {{- $look = printf `%s data-chimein-%s="%s"` $look $name (. | htmlEscape) -}}
+  {{- end -}}
+{{- end -}}
+{{- if $config.boxed }}{{ $look = printf "%s data-chimein-boxed" $look }}{{ end -}}
+
+{{- $data := hugo.Data.chimein | default dict -}}
+{{- if not $data -}}
+  {{- /* partialCached: one request per build and language, however many pages there are. */ -}}
+  {{- $data = partialCached "chimein-export.html" (dict "api" $api "lang" $lang) $api $lang -}}
+{{- end -}}
+
+{{- $html := "" -}}
+{{- with $data.pages -}}
+  {{- with index . $page -}}
+    {{- $html = .html -}}
+  {{- end -}}
+{{- end -}}
+{{- if and (not $html) $data.empty -}}
+  {{- $html = replace $data.empty "__CHIMEIN_PAGE__" $page -}}
+{{- end -}}
+
+{{- if not $html -}}
+  {{- $html = printf `<section class="chimein" data-chimein data-api="%s" data-page="%s" lang="%s"></section>` ($api | htmlEscape) ($page | htmlEscape) ($lang | htmlEscape) -}}
+{{- end -}}
+{{ replace $html `<section class="chimein"` (printf `<section class="chimein"%s` $look) 1 | safeHTML }}
+{{- if ne $config.assets false }}
+<link rel="stylesheet" href="{{ $api }}/chimein.css">
+<script defer src="{{ $api }}/chimein.js"></script>
+{{- end -}}

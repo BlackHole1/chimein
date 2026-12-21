@@ -1,0 +1,104 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
+    <img src="../assets/hero-light.png" alt="chimein: 属于你自己的博客评论系统，运行在你自己的 Cloudflare 账号上" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/BlackHole1/chimein/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackHole1/chimein/ci.yml?branch=main&label=ci" alt="CI"></a>
+  <a href="https://github.com/BlackHole1/chimein/releases"><img src="https://img.shields.io/github/v/release/BlackHole1/chimein" alt="Release"></a>
+  <a href="https://www.npmjs.com/package/@chimein/astro"><img src="https://img.shields.io/npm/v/%40chimein%2Fastro?label=%40chimein%2Fastro" alt="npm"></a>
+  <a href="https://pkg.go.dev/github.com/BlackHole1/chimein/cli"><img src="https://pkg.go.dev/badge/github.com/BlackHole1/chimein/cli.svg" alt="Go Reference"></a>
+  <img src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers and D1">
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/BlackHole1/chimein" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="../../README.md">English</a> | <b>简体中文</b> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.ja.md">日本語</a>
+</p>
+
+名字、邮箱、一段话。chimein 是给个人博客用的评论系统，只需要一个 Cloudflare Worker 和一个 D1 数据库，两者都在你自己的账号下。灵感来自
+[Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments)。
+
+## 特性
+
+- **数据归你**: 不用登录，没有第三方嵌入，没有追踪。免费额度就够用。
+- **对 SEO 友好**: 评论在构建时直接写进静态 HTML。
+- **先审后发**: 在终端里批准之前，评论不会公开。
+- **回复与点赞**: 最多嵌套 3 层，不需要账号。
+- **输入不会丢**: 草稿、名字和邮箱在刷新后依然还在。
+- **10 个主题，10 个色调**: 也可以用 CSS 变量写自己的。
+- **轻量**: 脚本 gzip 后 10 kB，零依赖。支持 Astro、Hugo 和任意 HTML 页面。
+
+## 工作方式
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/flow-dark.png">
+  <img src="../assets/flow-light.png" alt="读者留言，你来审核，构建时写入 HTML，浏览器补上最新评论" width="100%">
+</picture>
+
+1. 读者留言: 名字和邮箱可以不填，Worker 把评论存进你的 D1。
+2. 你来审核: 用 `chimein review` 在终端里处理队列，通过之前只有作者本人能看到。
+3. 构建时写入: 通过的评论变成静态 HTML，搜索引擎可以读到。
+4. 浏览器补齐: 页面加载后，补上最近一次构建之后的新评论。
+
+## 主题
+
+主题决定布局，色调是 6 个颜色，两者可以任意组合。[查看全部](../appearance.md)。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
+  <img src="../assets/themes-light.png" alt="10 个主题: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
+</picture>
+
+## 快速开始
+
+**1. 部署 Worker** (需要 Node 22.18+ 和 [Vite+](https://viteplus.dev))
+
+```bash
+git clone https://github.com/BlackHole1/chimein && cd chimein
+vp install
+cd packages/worker
+npx wrangler d1 create chimein          # 把 database_id 填进 wrangler.jsonc
+vp run migrate
+npx wrangler secret put ADMIN_TOKEN     # 任意一段足够长的随机字符串
+vp run deploy
+```
+
+**2. 加到页面上**
+
+```html
+<section data-chimein data-api="https://comments.example.com"></section>
+<link rel="stylesheet" href="https://comments.example.com/chimein.css" />
+<script defer src="https://comments.example.com/chimein.js"></script>
+```
+
+想让评论出现在静态 HTML 里，请使用 [Astro 组件或 Hugo partial](../integrations.md)。
+
+**3. 审核**
+
+```bash
+go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
+chimein login --endpoint https://comments.example.com
+chimein review
+```
+
+[Releases 页面](https://github.com/BlackHole1/chimein/releases)提供编译好的二进制。
+
+## 文档
+
+以下文档目前只有英文。
+
+| 文档                              | 内容                               |
+| --------------------------------- | ---------------------------------- |
+| [部署与配置](../deploy.md)        | 全部配置项、按语言设置规则、限流   |
+| [接入](../integrations.md)        | Astro、Hugo、纯 HTML、定时重新构建 |
+| [外观](../appearance.md)          | 主题、色调、明暗模式、自定义 CSS   |
+| [CLI](../../cli/README.md)        | 全部审核命令                       |
+| [HTTP API](../api.md)             | 挂件和 CLI 背后的接口              |
+| [参与贡献](../../CONTRIBUTING.md) | 本地运行、仓库结构                 |
+
+## 许可证
+
+[MIT](../../LICENSE)

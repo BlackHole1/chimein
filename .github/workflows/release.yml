@@ -1,0 +1,150 @@
+# Push a tag like v1.2.3 to release:
+#   1. the tag must match the version in every package.json (vp run bump 1.2.3 sets them)
+#   2. the npm packages are published with provenance
+#   3. the CLI is built for six platforms and attached to a GitHub release
+#   4. cli/v1.2.3 is tagged as well, which is the tag `go install .../cli/cmd/chimein@latest` reads
+#
+# Needs one of: an NPM_TOKEN secret, or npm trusted publishing set up for this workflow.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          cache: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache: false
+      - id: version
+        name: Tag matches package versions
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          for file in package.json packages/*/package.json; do
+            found="$(vp node -p "require('./$file').version")"
+            if [ "$found" != "$version" ]; then
+              echo "::error file=$file::version is $found, the tag says $version"
+              exit 1
+            fi
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - run: vp install --frozen-lockfile
+      - run: vp run ready
+      - run: go vet ./... && go test ./...
+        working-directory: cli
+
+  cli:
+    name: Build the CLI
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: cli/go.mod
+          cache: false
+      - name: Build
+        working-directory: cli
+        env:
+          TAG: ${{ github.ref_name }}
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p ../dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            os="${target%/*}"
+            arch="${target#*/}"
+            name="chimein_${TAG#v}_${os}_${arch}"
+            binary="chimein"
+            if [ "$os" = "windows" ]; then binary="chimein.exe"; fi
+            GOOS="$os" GOARCH="$arch" go build -trimpath \
+              -ldflags "-s -w -X main.version=$TAG" -o "build/$binary" ./cmd/chimein
+            cp ../LICENSE README.md build/
+            if [ "$os" = "windows" ]; then
+              (cd build && zip -q "../../dist/$name.zip" ./*)
+            else
+              tar -czf "../dist/$name.tar.gz" -C build .
+            fi
+            rm -rf build
+          done
+          cd ../dist && sha256sum chimein_* > checksums.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli
+          path: dist
+          if-no-files-found: error
+
+  npm:
+    name: Publish to npm
+    needs: [verify, cli]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # provenance, and trusted publishing when it is set up
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          cache: true
+      - run: vp install --frozen-lockfile
+      - run: vp run -r build
+      - name: Use the npm token, if there is one
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> "$HOME/.npmrc"
+          fi
+      # Private packages are skipped. A prerelease goes to the "next" tag.
+      - run: >
+          vp pm publish --recursive --access public --provenance --no-git-checks
+          --tag ${{ needs.verify.outputs.prerelease == 'true' && 'next' || 'latest' }}
+
+  github:
+    name: GitHub release
+    needs: [verify, cli, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ needs.verify.outputs.prerelease }}
+        run: |
+          flags=(--verify-tag --generate-notes)
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" dist/* "${flags[@]}"
+      - name: Tag the Go module
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git tag "cli/$TAG"
+          git push origin "cli/$TAG"

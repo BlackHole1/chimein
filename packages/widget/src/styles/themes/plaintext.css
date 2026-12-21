@@ -1,0 +1,130 @@
+/* plaintext: a mailing list. Monospace, no chrome, the reply tree drawn with box characters.
+   The default: it also applies to a section that names no theme. */
+:where(.chimein:is([data-chimein-theme="plaintext"], :not([data-chimein-theme]))) {
+  --chimein-font:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei",
+    monospace;
+  --chimein-font-size: 0.875rem;
+  --chimein-line-height: 1.7;
+}
+.chimein:is([data-chimein-theme="plaintext"], :not([data-chimein-theme])) {
+  .chimein-header {
+    gap: 1ch;
+  }
+  .chimein-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .chimein-title::before {
+    content: "## ";
+    color: var(--chimein-muted);
+    font-weight: 400;
+  }
+  .chimein-count::before {
+    content: "(";
+  }
+  .chimein-count::after {
+    content: ")";
+  }
+  .chimein-replying::before {
+    content: "> ";
+  }
+  .chimein-textarea {
+    border: 1px solid var(--chimein-field);
+    padding: 0.55rem 0.75rem;
+    outline: none;
+  }
+  .chimein-textarea:focus {
+    border-color: var(--chimein-accent);
+    box-shadow: inset 0 0 0 1px var(--chimein-accent);
+  }
+  .chimein-fields {
+    gap: 0.35rem 3ch;
+  }
+  .chimein-input {
+    border-block-end: 1px dashed var(--chimein-field);
+    outline: none;
+  }
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+  }
+  .chimein-input::placeholder {
+    font-size: 0.92em;
+  }
+  .chimein-form-footer {
+    gap: 2ch;
+  }
+  .chimein-error::before {
+    content: "! ";
+  }
+  .chimein-button {
+    padding: 0 0.5ch;
+    color: var(--chimein-accent);
+    font-weight: 700;
+  }
+  .chimein-button::before {
+    content: "[ ";
+  }
+  .chimein-button::after {
+    content: " ]";
+  }
+  .chimein-button:hover {
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
+  }
+  .chimein-button-ghost {
+    color: var(--chimein-muted);
+    font-weight: 400;
+  }
+  .chimein-button-ghost:hover {
+    background: var(--chimein-muted);
+  }
+  .chimein-meta {
+    gap: 0 2ch;
+  }
+  .chimein-badge::before {
+    content: "[";
+  }
+  .chimein-badge::after {
+    content: "]";
+  }
+  .chimein-actions {
+    gap: 2ch;
+  }
+  .chimein-action {
+    gap: 0.6ch;
+  }
+  .chimein-reply:hover,
+  .chimein-dismiss:hover {
+    text-decoration: underline;
+  }
+  /* The tree. Each reply is prefixed with a branch character and a continuous trunk runs past it. */
+  .chimein-replies > .chimein-comment {
+    padding-block-start: 0.9rem;
+    padding-inline-start: 3ch;
+  }
+  .chimein-replies > .chimein-comment::before {
+    content: "├─";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0.9rem;
+    color: var(--chimein-border);
+  }
+  .chimein-replies > .chimein-comment:last-child::before {
+    content: "└─";
+  }
+  .chimein-replies > .chimein-comment::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(0.5ch - 0.5px);
+    inset-block: 0;
+    border-inline-start: 1px solid var(--chimein-border);
+  }
+  .chimein-replies > .chimein-comment:last-child::after {
+    inset-block-end: auto;
+    block-size: calc(0.9rem + 0.5lh);
+  }
+  .chimein-empty::before {
+    content: "-- ";
+  }
+}

@@ -1,0 +1,132 @@
+/* compact: dense, for long discussions. Name, date and actions share one small line, the text
+   follows right under it, and depth is shown by indent guides. */
+:where(.chimein[data-chimein-theme="compact"]) {
+  --chimein-font: Verdana, Geneva, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --chimein-font-size: 0.8125rem;
+  --chimein-line-height: 1.5;
+}
+.chimein[data-chimein-theme="compact"] {
+  .chimein-header {
+    gap: 0.4rem;
+    border-block-end: 1px solid var(--chimein-border);
+    padding-block-end: 0.35rem;
+    margin-block-end: 0.6rem;
+  }
+  .chimein-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  /* Text on top, then name, email and the button on a single row. */
+  .chimein-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.35rem 0.4rem;
+    margin-block-end: 1rem;
+  }
+  .chimein-list .chimein-form {
+    margin-block: 0.4rem 0;
+  }
+  .chimein-replying,
+  .chimein-textarea,
+  .chimein-error,
+  .chimein-form noscript {
+    grid-column: 1 / -1;
+  }
+  .chimein-textarea {
+    min-block-size: 3lh;
+    border: 1px solid var(--chimein-field);
+    padding: 0.35rem 0.5rem;
+    outline: none;
+  }
+  .chimein-form[data-reply-to] .chimein-textarea {
+    min-block-size: 2lh;
+  }
+  .chimein-fields {
+    gap: 0.4rem;
+    margin: 0;
+  }
+  .chimein-field {
+    flex-basis: 8rem;
+  }
+  .chimein-input {
+    border: 1px solid var(--chimein-field);
+    padding: 0.15rem 0.5rem;
+    outline: none;
+  }
+  .chimein-textarea:focus,
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+  }
+  .chimein-form-footer {
+    display: contents;
+  }
+  .chimein-error {
+    grid-row: 4;
+  }
+  .chimein-button {
+    border: 1px solid var(--chimein-field);
+    background: var(--chimein-surface);
+    padding: 0.15rem 0.7rem;
+  }
+  .chimein-button:hover {
+    border-color: var(--chimein-accent);
+    color: var(--chimein-accent);
+  }
+  .chimein-button-ghost {
+    border-color: transparent;
+    background: none;
+    color: var(--chimein-muted);
+    padding-inline: 0.3rem;
+  }
+  .chimein-button-ghost:hover {
+    border-color: transparent;
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 0.7rem;
+    border-block-start: 1px solid var(--chimein-border);
+    padding-block-start: 0.7rem;
+  }
+  /* The actions move up into the meta line. */
+  .chimein-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+  .chimein-meta {
+    gap: 0 0.5rem;
+    font-size: 0.75rem;
+    color: var(--chimein-muted);
+  }
+  .chimein-author {
+    color: var(--chimein-text);
+  }
+  .chimein-actions {
+    grid-area: 1 / 2;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+  }
+  .chimein-text {
+    grid-column: 1 / -1;
+    margin-block-start: 0.1rem;
+  }
+  .chimein-text p + p {
+    margin-block-start: 0.4em;
+  }
+  .chimein-reply:hover,
+  .chimein-dismiss:hover {
+    text-decoration: underline;
+  }
+  .chimein-replies {
+    margin-block-start: 0.5rem;
+    border-inline-start: 1px solid var(--chimein-border);
+    padding-inline-start: 0.9rem;
+  }
+  .chimein-replies:hover {
+    border-color: var(--chimein-field);
+  }
+  .chimein-replies > .chimein-comment + .chimein-comment {
+    margin-block-start: 0.5rem;
+  }
+}

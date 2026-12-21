@@ -1,0 +1,116 @@
+// The conversation every preview is drawn from, and the states the widget produces at runtime.
+import {
+  createContext,
+  renderForm,
+  renderSection,
+  resolveConfig,
+  toPublicConfig,
+} from "../packages/core/src/index.ts";
+import type { Appearance, PublicComment } from "../packages/core/src/index.ts";
+
+const PAGE = "/blog/comments/";
+
+const day = (d: number, h = 9) => Date.UTC(2026, 11, d, h);
+const c = (id: string, patch: Partial<PublicComment>): PublicComment => ({
+  id,
+  page: PAGE,
+  parentId: null,
+  replyToId: null,
+  depth: 0,
+  name: null,
+  body: "",
+  likes: 0,
+  createdAt: day(2),
+  ...patch,
+});
+
+export const comments: Array<PublicComment> = [
+  c("a1", {
+    name: "Maya Lindqvist",
+    likes: 12,
+    body: "Agreed. I kept comments off for three years. I turned them back on last month, and the first one I got pointed out a factual error in the post.\n\nNobody tells you that by email.",
+  }),
+  c("a2", {
+    name: "Anton",
+    parentId: "a1",
+    replyToId: "a1",
+    depth: 1,
+    likes: 5,
+    createdAt: day(2, 13),
+    body: "This is exactly the point. A public correction helps the next reader too, not only the author.",
+  }),
+  c("a3", {
+    name: "Maya Lindqvist",
+    parentId: "a2",
+    replyToId: "a2",
+    depth: 2,
+    likes: 2,
+    createdAt: day(3),
+    body: "And once it is fixed, the comment becomes part of the article.",
+  }),
+  c("a4", {
+    name: "Tomás",
+    parentId: "a2",
+    replyToId: "a3",
+    depth: 2,
+    createdAt: day(3, 15),
+    body: "Same here. I now add a line to the post thanking whoever caught it.",
+  }),
+  c("a5", {
+    parentId: "a1",
+    replyToId: "a1",
+    depth: 1,
+    likes: 1,
+    createdAt: day(4),
+    body: "What about spam, though? Spam is what made me turn mine off.",
+  }),
+  c("a6", {
+    name: "Priya",
+    parentId: "a5",
+    replyToId: "a5",
+    depth: 2,
+    likes: 7,
+    createdAt: day(4, 11),
+    body: "Premoderation is enough. A look at the queue once a day is far less work than writing a post. The original essay: https://medv.io/blog/your-personal-blog-should-have-comments",
+  }),
+  c("b1", {
+    name: "Mei Tanaka",
+    likes: 4,
+    createdAt: day(9),
+    body: "Switched away from a hosted widget last year. Pages load faster and I finally own the data.",
+  }),
+  c("p1", {
+    name: "Sam",
+    status: "pending",
+    createdAt: day(21),
+    body: "First comment here, trying out the moderation flow.",
+  }),
+  c("r1", { name: "Sam", status: "rejected", createdAt: day(20), body: "test test" }),
+];
+
+const config = toPublicConfig(resolveConfig({}));
+const ctx = createContext(config, comments, "en");
+
+/** A section in the states the widget produces at runtime: one like given, one reply form open. */
+export function thread(
+  list: Array<PublicComment>,
+  appearance: Appearance,
+  replyTo?: string,
+): string {
+  let section = renderSection(
+    { config, comments: list },
+    { page: PAGE, locale: "en", boxed: true, ...appearance },
+  );
+  section = section.replace(
+    /(id="chimein-a6"[\s\S]*?data-action="like" aria-pressed=)"false"/,
+    '$1"true"',
+  );
+  const target = list.find((comment) => comment.id === replyTo);
+  if (target) {
+    section = section.replace(
+      new RegExp(`(id="chimein-${target.id}"[\\s\\S]*?</article>)`),
+      `$1${renderForm(ctx, target)}`,
+    );
+  }
+  return section;
+}

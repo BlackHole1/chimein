@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chimein",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // The widget (chimein.js, chimein.css) is served from the same origin as the API.
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chimein",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Remove this block (or set rateLimit: false in chimein.config.ts) to turn throttling off.
+  // period must be 10 or 60 seconds. The limit applies per visitor, separately for posting and liking.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+  ],
+}

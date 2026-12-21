@@ -1,0 +1,35 @@
+# Copy to .github/workflows/ in the repository of your site.
+#
+# Comments posted after a build are shown by the widget right away, but they only become part of the
+# static HTML (and visible to crawlers) on the next build. This workflow rebuilds the site on a schedule.
+name: Refresh comments
+
+on:
+  schedule:
+    # Every day at 03:00 UTC.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Hugo: the partial fetches <api>/api/export during the build, so a plain build is enough.
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: latest
+          extended: true
+      - run: hugo --minify
+
+      # Astro (instead of the two Hugo steps above):
+      # - uses: actions/setup-node@v7
+      #   with:
+      #     node-version: 22
+      # - run: npm ci && npm run build
+
+      # Add your usual deploy step here (Cloudflare Pages, GitHub Pages, ...).

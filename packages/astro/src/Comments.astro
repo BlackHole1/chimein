@@ -1,0 +1,47 @@
+---
+import { renderPage } from "@chimein/core";
+import { loadComments } from "./load.ts";
+
+interface Props {
+  /** Origin of your chimein Worker, for example https://comments.example.com */
+  api: string;
+  /** Key that identifies this page. Defaults to the pathname. */
+  page?: string;
+  /** BCP 47 tag of the page. Defaults to the Worker's defaultLocale. */
+  locale?: string;
+  /** Layout of the section, for example "thread" or "card". Defaults to "plaintext". */
+  theme?: string;
+  /** Palette for a light page. Defaults to "paper". */
+  light?: string;
+  /** Palette for a dark page. Defaults to "terminal". */
+  dark?: string;
+  /** Pins one palette. Without it the section follows the page with the light and dark palettes. */
+  palette?: string;
+  /** Paints the palette's own background behind the section. */
+  boxed?: boolean;
+  headingLevel?: 2 | 3 | 4;
+  /** Set to false when you bundle the widget script and stylesheet yourself. */
+  assets?: boolean;
+}
+
+const {
+  api,
+  page = Astro.url.pathname,
+  locale,
+  headingLevel,
+  assets = true,
+  ...appearance
+} = Astro.props;
+const origin = api.replace(/\/+$/, "");
+const html = renderPage(await loadComments(origin), {
+  api: origin,
+  page,
+  locale,
+  headingLevel,
+  ...appearance,
+});
+---
+
+<Fragment set:html={html} />
+{assets && <link rel="stylesheet" href={`${origin}/chimein.css`} />}
+{assets && <script is:inline defer src={`${origin}/chimein.js`} />}

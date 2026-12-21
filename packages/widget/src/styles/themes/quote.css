@@ -1,0 +1,158 @@
+/* quote: every comment is a pull quote. The text comes first, set large behind a bar, and it
+   is signed underneath with the author and the date. Replies are smaller quotes inside. */
+:where(.chimein[data-chimein-theme="quote"]) {
+  --chimein-font:
+    Charter, "Bitstream Charter", "Sitka Text", Cambria, "Songti SC", "Noto Serif CJK SC", serif;
+  --chimein-font-size: 1rem;
+  --chimein-line-height: 1.65;
+}
+.chimein[data-chimein-theme="quote"] {
+  --_sans: system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --_bar: 3px;
+  --_inset: 1.1rem;
+
+  .chimein-header {
+    gap: 0.6rem;
+    margin-block-end: 1.5rem;
+  }
+  .chimein-title {
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .chimein-count {
+    font-family: var(--_sans);
+    font-size: 0.8125rem;
+  }
+  .chimein-form {
+    margin-block-end: 2.5rem;
+  }
+  .chimein-list .chimein-form {
+    margin-block: 1rem 0;
+    margin-inline-start: calc(var(--_bar) + var(--_inset));
+    inline-size: calc(100% - var(--_bar) - var(--_inset));
+  }
+  .chimein-replying,
+  .chimein-fields,
+  .chimein-form-footer,
+  .chimein-meta,
+  .chimein-actions,
+  .chimein-empty {
+    font-family: var(--_sans);
+    font-size: 0.8125rem;
+  }
+  .chimein-replying {
+    margin-block-end: 0.4rem;
+  }
+  /* You write inside a quote of your own. */
+  .chimein-textarea {
+    border-inline-start: var(--_bar) solid var(--chimein-field);
+    padding: 0.1rem 0 0.1rem var(--_inset);
+    font-size: 1.125rem;
+    outline: none;
+    resize: none;
+  }
+  .chimein-textarea:focus {
+    border-color: var(--chimein-accent);
+  }
+  .chimein-fields {
+    gap: 0.5rem 1.5rem;
+    margin-block-start: 0.9rem;
+    padding-inline-start: calc(var(--_bar) + var(--_inset));
+  }
+  .chimein-input {
+    border-block-end: 1px solid var(--chimein-field);
+    padding: 0.2rem 0;
+    outline: none;
+  }
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+    box-shadow: 0 1px 0 var(--chimein-accent);
+  }
+  .chimein-form-footer {
+    gap: 1.25rem;
+    margin-block-start: 0.9rem;
+    padding-inline-start: calc(var(--_bar) + var(--_inset));
+  }
+  .chimein-button {
+    border-block-end: 2px solid var(--chimein-accent);
+    padding: 0.1rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .chimein-button:hover {
+    color: var(--chimein-accent);
+  }
+  .chimein-button-ghost {
+    border-color: transparent;
+    color: var(--chimein-muted);
+    font-weight: 400;
+  }
+  .chimein-button-ghost:hover {
+    border-color: var(--chimein-field);
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 2.25rem;
+  }
+  /* Text first, signature and actions on one line below it. */
+  .chimein-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+  }
+  .chimein-text {
+    grid-area: 1 / 1 / 2 / -1;
+    border-inline-start: var(--_bar) solid var(--chimein-accent);
+    padding-inline-start: var(--_inset);
+    font-size: 1.125rem;
+  }
+  .chimein-comment[data-status] > .chimein-item .chimein-text {
+    border-inline-start-style: dotted;
+    border-color: var(--chimein-field);
+  }
+  .chimein-meta {
+    grid-area: 2 / 1;
+    gap: 0 0.5rem;
+    padding-inline-start: calc(var(--_bar) + var(--_inset));
+  }
+  .chimein-author {
+    font-weight: 600;
+  }
+  .chimein-author::before {
+    content: "";
+    display: inline-block;
+    inline-size: 1.25rem;
+    margin-inline-end: 0.5rem;
+    border-block-start: 1px solid var(--chimein-muted);
+    vertical-align: 0.3em;
+  }
+  .chimein-actions {
+    grid-area: 2 / 2;
+    gap: 1rem;
+  }
+  .chimein-reply:hover,
+  .chimein-dismiss:hover {
+    text-decoration: underline;
+  }
+  .chimein-replies {
+    margin-block-start: 1.1rem;
+    margin-inline-start: calc(var(--_bar) + var(--_inset));
+    inline-size: calc(100% - var(--_bar) - var(--_inset));
+  }
+  .chimein-replies > .chimein-comment + .chimein-comment {
+    margin-block-start: 1.1rem;
+  }
+  .chimein-replies .chimein-item {
+    --_bar: 2px;
+    --_inset: 0.9rem;
+  }
+  .chimein-replies .chimein-text {
+    border-color: var(--chimein-border);
+    font-size: 1rem;
+  }
+  .chimein-empty {
+    padding-inline-start: calc(var(--_bar) + var(--_inset));
+  }
+}

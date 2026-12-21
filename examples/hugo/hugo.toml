@@ -1,0 +1,26 @@
+baseURL = "https://example.org/"
+locale = "en"
+title = "chimein Hugo example"
+disableKinds = ["taxonomy", "term", "rss", "sitemap"]
+
+[params.chimein]
+api = "http://127.0.0.1:8787"
+
+# Only needed for this example: Hugo refuses plain http and loopback URLs by default.
+[security.http]
+urls = ['^http://127\.0\.0\.1:8787/']
+
+# In your own site, copy integrations/hugo/layouts/partials/chimein.html into layouts/partials/ instead.
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "../../integrations/hugo/layouts"
+target = "layouts"
+[[module.mounts]]
+source = "content"
+target = "content"
+# data/chimein.json, written by `chimein export --html -o data/chimein.json`, replaces the request at build time.
+[[module.mounts]]
+source = "data"
+target = "data"

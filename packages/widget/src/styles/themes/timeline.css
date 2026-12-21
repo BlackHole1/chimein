@@ -1,0 +1,170 @@
+/* timeline: a rail runs down the side with a dot for every comment, and the date leads each
+   entry like in a changelog. The form is the open node at the head of the rail. */
+:where(.chimein[data-chimein-theme="timeline"]) {
+  --chimein-font:
+    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font-size: 0.9375rem;
+  --chimein-line-height: 1.6;
+}
+.chimein[data-chimein-theme="timeline"] {
+  --_gutter: 1.75rem;
+  --_rail: 0.3125rem;
+  --_dot: 0.625rem;
+
+  .chimein-header {
+    margin-block-end: 1.25rem;
+  }
+  .chimein-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .chimein-form,
+  .chimein-list > .chimein-comment {
+    position: relative;
+    padding-inline-start: var(--_gutter);
+  }
+  /* The rail. Each entry draws its own piece, long enough to reach the next one. */
+  .chimein-list > .chimein-comment::after,
+  > .chimein-form::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--_rail) - 1px);
+    inset-block: 0.55rem -1.75rem;
+    border-inline-start: 2px solid var(--chimein-border);
+  }
+  .chimein-list > .chimein-comment:last-child::after {
+    inset-block-end: 0;
+  }
+  &[data-form="top"] > .chimein-form::after {
+    inset-block-end: -2rem;
+  }
+  &:not([data-form="top"]) > .chimein-form::after {
+    content: none;
+  }
+  .chimein-list > .chimein-comment::before,
+  > .chimein-form::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 0;
+    inset-block-start: 0.45rem;
+    inline-size: var(--_dot);
+    block-size: var(--_dot);
+    border-radius: 50%;
+    background: var(--chimein-accent);
+  }
+  > .chimein-form::before {
+    background: var(--chimein-bg);
+    box-shadow: inset 0 0 0 2px var(--chimein-accent);
+  }
+  .chimein-list > .chimein-comment[data-status]::before {
+    background: var(--chimein-field);
+  }
+  .chimein-list .chimein-form {
+    padding-inline-start: 0;
+  }
+  .chimein-replying {
+    font-size: 0.8125rem;
+    margin-block-end: 0.3rem;
+  }
+  .chimein-textarea {
+    border: 1px solid var(--chimein-field);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    outline: none;
+  }
+  .chimein-fields {
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+  }
+  .chimein-input {
+    border: 1px solid var(--chimein-field);
+    border-radius: 8px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .chimein-textarea:focus,
+  .chimein-input:focus {
+    border-color: var(--chimein-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--chimein-accent) 18%, transparent);
+  }
+  .chimein-error {
+    font-size: 0.8125rem;
+  }
+  .chimein-button {
+    border-radius: 8px;
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
+    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .chimein-button:hover {
+    background: color-mix(in srgb, var(--chimein-accent) 86%, var(--chimein-text));
+  }
+  .chimein-button-ghost {
+    background: none;
+    color: var(--chimein-muted);
+  }
+  .chimein-button-ghost:hover {
+    background: var(--chimein-surface);
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 1.75rem;
+  }
+  /* The date leads, on a line of its own. */
+  .chimein-meta {
+    gap: 0 0.5rem;
+  }
+  .chimein-time {
+    order: -1;
+    flex-basis: 100%;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.5rem;
+  }
+  .chimein-badge {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .chimein-actions {
+    gap: 1.1rem;
+    margin-block-start: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 550;
+  }
+  /* Replies branch off on a lighter rail of their own, and keep the date beside the name. */
+  .chimein-replies {
+    margin-block-start: 0.9rem;
+    border-inline-start: 2px dotted var(--chimein-field);
+  }
+  .chimein-replies > .chimein-comment {
+    padding-inline-start: 1.1rem;
+  }
+  .chimein-replies > .chimein-comment + .chimein-comment {
+    margin-block-start: 0.9rem;
+  }
+  .chimein-replies > .chimein-comment::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -0.3125rem;
+    inset-block-start: 0.55rem;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--chimein-field);
+  }
+  .chimein-replies .chimein-time {
+    order: 0;
+    flex-basis: auto;
+    letter-spacing: 0;
+    line-height: inherit;
+  }
+  .chimein-empty {
+    padding-inline-start: var(--_gutter);
+  }
+}

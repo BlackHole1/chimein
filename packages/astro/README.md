@@ -1,0 +1,14 @@
+# @chimein/astro
+
+Astro component that bakes chimein comments into the page at build time and loads the widget.
+
+```astro
+---
+import Comments from "@chimein/astro/Comments.astro";
+---
+
+<Comments api="https://comments.example.com" theme="card" light="glacier" dark="midnight" />
+```
+
+Part of [chimein](https://github.com/BlackHole1/chimein), comments for your personal blog on your own
+Cloudflare account. See the [documentation](https://github.com/BlackHole1/chimein#documentation).

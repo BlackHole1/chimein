@@ -1,0 +1,14 @@
+# HTTP API
+
+The Worker answers on one origin. Public routes are open to the origins in `allowedOrigins`, admin
+routes need the `ADMIN_TOKEN`.
+
+| Route                                    | Purpose                                              |
+| ---------------------------------------- | ---------------------------------------------------- |
+| `GET /api/comments?page=`                | Approved comments of a page plus the public config   |
+| `GET /api/comments.html?page=`           | The same, rendered as an HTML fragment               |
+| `GET /api/export[?html=1]`               | All approved comments, grouped by page               |
+| `POST /api/comments`                     | Create a comment or reply                            |
+| `GET /api/status?ids=a,b`                | Moderation status of your own comments               |
+| `POST` / `DELETE /api/comments/:id/like` | Like and unlike                                      |
+| `/admin/*`                               | Moderation, requires `Authorization: Bearer <token>` |

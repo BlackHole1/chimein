@@ -1,0 +1,196 @@
+/* card: every comment is a soft card of its own, and so is the form. Replies are smaller cards
+   hanging from a rail with an elbow into each one, so cards never nest inside each other. */
+:where(.chimein[data-chimein-theme="card"]) {
+  --chimein-font:
+    system-ui, -apple-system, "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --chimein-font-size: 0.9375rem;
+  --chimein-line-height: 1.6;
+}
+.chimein[data-chimein-theme="card"] {
+  --_radius: 12px;
+  --_pad: 1.1rem;
+  --_shadow: 0 1px 2px color-mix(in srgb, var(--chimein-text) 10%, transparent);
+  --_indent: 1.1rem;
+  --_stub: 1rem;
+  --_line: 1.5px;
+  --_space: 0.5rem;
+
+  .chimein-header {
+    justify-content: space-between;
+    margin-block-end: 0.85rem;
+  }
+  .chimein-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .chimein-count {
+    font-size: 0.875rem;
+  }
+  .chimein-form {
+    border: 1px solid var(--chimein-border);
+    border-radius: var(--_radius);
+    box-shadow: var(--_shadow);
+    overflow: hidden;
+    margin-block-end: 1.25rem;
+  }
+  .chimein-form:focus-within {
+    border-color: var(--chimein-accent);
+  }
+  .chimein-list .chimein-form {
+    margin-block: var(--_space) 0;
+    margin-inline: calc(var(--_indent) + var(--_stub)) 0;
+    box-shadow: none;
+  }
+  .chimein-replying {
+    padding: 0.7rem var(--_pad) 0;
+    font-size: 0.8125rem;
+  }
+  .chimein-textarea {
+    padding: 0.85rem var(--_pad);
+    outline: none;
+    resize: none;
+  }
+  .chimein-fields {
+    gap: 0;
+    margin: 0;
+    border-block-start: 1px solid var(--chimein-border);
+  }
+  .chimein-field + .chimein-field {
+    box-shadow: -1px 0 0 var(--chimein-border);
+  }
+  .chimein-input {
+    padding: 0.55rem var(--_pad);
+    font-size: 0.875rem;
+    outline: none;
+  }
+  .chimein-input:focus {
+    background: color-mix(in srgb, var(--chimein-accent) 8%, transparent);
+  }
+  .chimein-form-footer {
+    margin: 0;
+    border-block-start: 1px solid var(--chimein-border);
+    background: var(--chimein-surface);
+    padding: 0.55rem 0.6rem 0.55rem var(--_pad);
+  }
+  .chimein-error {
+    font-size: 0.8125rem;
+  }
+  .chimein-button {
+    border-radius: 8px;
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
+    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .chimein-button:hover {
+    background: color-mix(in srgb, var(--chimein-accent) 86%, var(--chimein-text));
+  }
+  .chimein-button-ghost {
+    background: none;
+    color: var(--chimein-muted);
+  }
+  .chimein-button-ghost:hover {
+    background: color-mix(in srgb, var(--chimein-text) 8%, transparent);
+    color: var(--chimein-text);
+  }
+  .chimein-list > .chimein-comment + .chimein-comment {
+    margin-block-start: 0.85rem;
+  }
+  .chimein-item {
+    gap: 0.7rem;
+    border: 1px solid var(--chimein-border);
+    border-radius: var(--_radius);
+    box-shadow: var(--_shadow);
+    padding: 0.85rem var(--_pad);
+  }
+  .chimein-comment[data-status] > .chimein-item {
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .chimein-avatar {
+    display: grid;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--chimein-avatar-tint) 24%, transparent);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .chimein-avatar:empty {
+    background: var(--chimein-surface);
+  }
+  .chimein-meta {
+    gap: 0 0.5rem;
+    line-height: 1.3;
+  }
+  .chimein-author {
+    font-weight: 650;
+  }
+  .chimein-time {
+    font-size: 0.8125rem;
+  }
+  .chimein-badge {
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--chimein-accent) 14%, transparent);
+    padding: 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .chimein-badge[data-status="rejected"] {
+    background: color-mix(in srgb, var(--chimein-danger) 14%, transparent);
+  }
+  .chimein-text {
+    margin-block-start: 0.2rem;
+  }
+  .chimein-actions {
+    gap: 1.1rem;
+    margin-block-start: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 550;
+  }
+  /* Replies: smaller cards, indented under the card they answer. */
+  .chimein-replies {
+    margin-inline-start: var(--_indent);
+    padding-inline-start: var(--_stub);
+  }
+  .chimein-replies > .chimein-comment {
+    padding-block-start: var(--_space);
+  }
+  .chimein-replies .chimein-item {
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+  }
+  .chimein-replies .chimein-avatar {
+    inline-size: 1.7rem;
+    block-size: 1.7rem;
+    border-radius: 7px;
+    font-size: 0.75rem;
+  }
+  /* The elbow into a reply, and the rail that carries on to the replies after it. */
+  .chimein-replies > .chimein-comment::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--_stub) * -1);
+    inline-size: var(--_stub);
+    block-size: calc(var(--_space) + 1.5rem);
+    border-inline-start: var(--_line) solid var(--chimein-border);
+    border-block-end: var(--_line) solid var(--chimein-border);
+    border-end-start-radius: 9px;
+  }
+  .chimein-replies > .chimein-comment:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--_stub) * -1);
+    border-inline-start: var(--_line) solid var(--chimein-border);
+  }
+  .chimein-empty {
+    border: 1px dashed var(--chimein-field);
+    border-radius: var(--_radius);
+    padding: 1.5rem;
+    text-align: center;
+  }
+}

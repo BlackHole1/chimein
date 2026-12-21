@@ -1,0 +1,31 @@
+{
+  "name": "chimein",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-hosted blog comments on Cloudflare Workers and D1.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "ready": "vp check && vp run -r test && vp run -r build",
+    "dev": "vp run @chimein/worker#dev",
+    "test": "vp run -r test",
+    "build": "vp run -r build",
+    "design": "vp run --filter @chimein/widget build && node design/build.ts",
+    "shots": "vp run --filter @chimein/widget build && node design/shots.ts",
+    "bump": "node scripts/bump.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.30.1",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

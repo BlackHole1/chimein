@@ -1,0 +1,12 @@
+@import "./palettes.css";
+@import "./base.css";
+@import "./themes/plaintext.css";
+@import "./themes/marginalia.css";
+@import "./themes/thread.css";
+@import "./themes/stamp.css";
+@import "./themes/bubble.css";
+@import "./themes/card.css";
+@import "./themes/timeline.css";
+@import "./themes/compact.css";
+@import "./themes/forum.css";
+@import "./themes/quote.css";

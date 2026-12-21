@@ -1,0 +1,276 @@
+/* What every theme shares: a reset, the skeleton of the layout and the states.
+   Every rule starts with .chimein so that a site's own element styles do not leak in.
+   Themes build on this and take their colors only from the palette's custom properties. */
+:where(.chimein) {
+  /* Derived from the six palette colors, so that every theme works with every palette. */
+  --chimein-field: color-mix(in srgb, var(--chimein-border) 40%, var(--chimein-muted));
+  --chimein-surface: color-mix(in srgb, var(--chimein-text) 6%, transparent);
+  --chimein-on-accent: var(--chimein-bg);
+}
+:where(.chimein .chimein-avatar) {
+  /* One hue per author, set inline by the renderer. Themes mix it into the palette. */
+  --chimein-avatar-tint: hsl(var(--chimein-avatar-hue, 220) 70% 50%);
+}
+.chimein {
+  color: var(--chimein-text);
+  font-family: var(--chimein-font, inherit);
+  font-size: var(--chimein-font-size, 1rem);
+  line-height: var(--chimein-line-height, 1.6);
+  text-align: start;
+  -webkit-text-size-adjust: 100%;
+}
+.chimein[data-chimein-boxed] {
+  background: var(--chimein-bg);
+  padding: 1.25rem 1.5rem;
+}
+.chimein *,
+.chimein *::before,
+.chimein *::after {
+  box-sizing: border-box;
+}
+.chimein ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chimein p,
+.chimein h2,
+.chimein h3,
+.chimein h4 {
+  margin: 0;
+}
+.chimein [hidden] {
+  display: none !important;
+}
+.chimein button,
+.chimein input,
+.chimein textarea {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.chimein button {
+  cursor: pointer;
+}
+.chimein a {
+  color: inherit;
+}
+.chimein :focus-visible {
+  outline: 2px solid var(--chimein-accent);
+  outline-offset: 2px;
+}
+
+/* Header */
+.chimein .chimein-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+.chimein .chimein-count {
+  color: var(--chimein-muted);
+  font-variant-numeric: tabular-nums;
+}
+.chimein .chimein-count:empty {
+  display: none;
+}
+
+/* Form */
+.chimein .chimein-form {
+  margin-block-end: 2rem;
+}
+.chimein .chimein-list .chimein-form {
+  margin-block: 0.75rem 0;
+}
+.chimein .chimein-replying {
+  color: var(--chimein-muted);
+}
+.chimein .chimein-textarea,
+.chimein .chimein-input {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+.chimein .chimein-textarea {
+  display: block;
+  width: 100%;
+  field-sizing: content;
+  min-block-size: 4lh;
+  max-block-size: 18lh;
+  resize: vertical;
+}
+.chimein .chimein-form[data-reply-to] .chimein-textarea {
+  min-block-size: 3lh;
+}
+.chimein .chimein-textarea::placeholder,
+.chimein .chimein-input::placeholder {
+  color: var(--chimein-muted);
+  opacity: 1;
+}
+.chimein .chimein-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 0.6rem;
+}
+.chimein .chimein-field {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+.chimein .chimein-input {
+  display: block;
+  width: 100%;
+}
+/* Hidden from sight only. The placeholder repeats the label, and themes may show the label instead. */
+.chimein .chimein-label {
+  position: absolute;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.chimein .chimein-hint {
+  color: var(--chimein-muted);
+  font-weight: 400;
+}
+.chimein .chimein-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-block-start: 0.6rem;
+}
+.chimein .chimein-error {
+  margin-inline-end: auto;
+  color: var(--chimein-danger);
+}
+.chimein .chimein-note {
+  color: var(--chimein-muted);
+  margin-block-start: 0.5rem;
+}
+.chimein .chimein-button {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+
+/* Comments */
+.chimein .chimein-comment {
+  position: relative;
+}
+.chimein .chimein-list > .chimein-comment + .chimein-comment {
+  margin-block-start: 1.5rem;
+}
+.chimein .chimein-item {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+}
+.chimein .chimein-avatar {
+  display: none;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  line-height: 1;
+  user-select: none;
+}
+.chimein .chimein-main {
+  flex: 1;
+  min-inline-size: 0;
+}
+.chimein .chimein-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+}
+.chimein .chimein-author {
+  font-weight: 700;
+}
+.chimein .chimein-time {
+  color: var(--chimein-muted);
+  text-decoration: none;
+}
+.chimein .chimein-time:hover {
+  text-decoration: underline;
+}
+.chimein .chimein-badge {
+  color: var(--chimein-accent);
+}
+.chimein .chimein-badge[data-status="rejected"] {
+  color: var(--chimein-danger);
+}
+.chimein .chimein-comment[data-status] > .chimein-item .chimein-text {
+  color: var(--chimein-muted);
+}
+.chimein .chimein-text {
+  overflow-wrap: anywhere;
+}
+.chimein .chimein-text p + p {
+  margin-block-start: 0.6em;
+}
+.chimein .chimein-text a {
+  color: var(--chimein-accent);
+  text-underline-offset: 0.15em;
+}
+.chimein .chimein-mention {
+  text-decoration: none;
+}
+.chimein .chimein-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--chimein-muted);
+}
+.chimein .chimein-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.chimein .chimein-action:hover,
+.chimein .chimein-like[aria-pressed="true"] {
+  color: var(--chimein-accent);
+}
+.chimein .chimein-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.chimein .chimein-like[aria-pressed="true"] .chimein-icon {
+  fill: currentColor;
+}
+.chimein .chimein-empty {
+  color: var(--chimein-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chimein button,
+  .chimein input,
+  .chimein textarea,
+  .chimein .chimein-form {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s,
+      box-shadow 0.15s,
+      translate 0.1s,
+      scale 0.1s;
+  }
+}
+
+/* iOS zooms the page when a focused field has text smaller than 16px. The tripled class beats any theme. */
+@supports (-webkit-touch-callout: none) {
+  .chimein.chimein.chimein .chimein-textarea,
+  .chimein.chimein.chimein .chimein-input {
+    font-size: 16px;
+  }
+}

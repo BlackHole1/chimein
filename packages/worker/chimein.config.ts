@@ -1,0 +1,19 @@
+import { defineConfig } from "@chimein/core";
+
+// Everything here is optional. The values below are the defaults.
+export default defineConfig({
+  fields: { name: "optional", email: "optional" },
+  minWords: 2,
+  showMinWordsHint: false,
+  premoderation: true,
+  maxDepth: 3,
+  likes: true,
+  rateLimit: true,
+  sort: "oldest",
+  formPosition: "top",
+  allowedOrigins: ["*"],
+  defaultLocale: "en",
+  locales: {
+    // zh: { minWords: 4, showMinWordsHint: true },
+  },
+});

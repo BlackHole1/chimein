@@ -1,0 +1,45 @@
+{
+  "name": "@chimein/core",
+  "version": "0.0.0",
+  "description": "Shared config, validation, i18n and HTML renderer for chimein comments.",
+  "keywords": [
+    "blog",
+    "cloudflare",
+    "cloudflare-workers",
+    "comments",
+    "d1",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/BlackHole1/chimein#readme",
+  "bugs": "https://github.com/BlackHole1/chimein/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlackHole1/chimein.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": "./dist/index.mjs",
+      "./package.json": "./package.json"
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "test": "vp test"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
