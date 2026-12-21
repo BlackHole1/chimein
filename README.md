@@ -57,9 +57,9 @@ A theme sets the layout; a palette sets six colors. Any theme works with any pal
 git clone https://github.com/BlackHole1/chimein && cd chimein
 vp install
 cd packages/worker
-vp exec wrangler d1 create chimein      # copy the database_id into wrangler.jsonc
+npx wrangler d1 create chimein          # copy the database_id into wrangler.jsonc
 vp run migrate
-vp exec wrangler secret put ADMIN_TOKEN # any long random string
+npx wrangler secret put ADMIN_TOKEN     # any long random string
 vp run deploy
 ```
 

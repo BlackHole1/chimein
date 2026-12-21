@@ -1,0 +1,23 @@
+packages:
+  - packages/*
+  - examples/*
+
+catalogMode: prefer
+
+catalog:
+  "@cloudflare/vitest-plugin": ^1.13.0
+  "@cloudflare/workers-types": ^5.20261217.1
+  "@types/node": ^26.6.5
+  typescript: ^7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+  vitest: 5.1.2
+  wrangler: ^4.176.0
+overrides:
+  vite@*: "catalog:"
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+  "@cloudflare/oxlint-config": false
+  skills: false

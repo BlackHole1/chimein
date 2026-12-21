@@ -54,9 +54,9 @@
 git clone https://github.com/BlackHole1/chimein && cd chimein
 vp install
 cd packages/worker
-vp exec wrangler d1 create chimein      # 把 database_id 填进 wrangler.jsonc
+npx wrangler d1 create chimein          # 把 database_id 填进 wrangler.jsonc
 vp run migrate
-vp exec wrangler secret put ADMIN_TOKEN # 任意一段足够长的随机字符串
+npx wrangler secret put ADMIN_TOKEN     # 任意一段足够长的随机字符串
 vp run deploy
 ```
 

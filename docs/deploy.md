@@ -10,9 +10,9 @@ Requires Node 22.18+ and [Vite+](https://viteplus.dev) (`vp`).
 git clone https://github.com/BlackHole1/chimein && cd chimein
 vp install
 cd packages/worker
-vp exec wrangler d1 create chimein      # copy the database_id into wrangler.jsonc
+npx wrangler d1 create chimein          # copy the database_id into wrangler.jsonc
 vp run migrate                          # create the tables
-vp exec wrangler secret put ADMIN_TOKEN # any long random string, used by the CLI
+npx wrangler secret put ADMIN_TOKEN     # any long random string, used by the CLI
 vp run deploy
 ```
 

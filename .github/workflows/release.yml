@@ -116,10 +116,9 @@ jobs:
           if [ -n "$NPM_TOKEN" ]; then
             echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> "$HOME/.npmrc"
           fi
-      # Private packages are skipped. A prerelease goes to the "next" tag. bun packs and npm
-      # uploads, because bun publish knows neither provenance nor trusted publishing.
+      # Private packages are skipped. A prerelease goes to the "next" tag.
       - run: >
-          vp node scripts/publish.ts
+          vp pm publish --recursive --access public --provenance --no-git-checks
           --tag ${{ needs.verify.outputs.prerelease == 'true' && 'next' || 'latest' }}
 
   github:

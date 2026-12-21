@@ -10,9 +10,9 @@ Node 22.18 以上と [Vite+](https://viteplus.dev) (`vp`) が必要です。
 git clone https://github.com/BlackHole1/chimein && cd chimein
 vp install
 cd packages/worker
-vp exec wrangler d1 create chimein      # database_id を wrangler.jsonc に書き込む
+npx wrangler d1 create chimein          # database_id を wrangler.jsonc に書き込む
 vp run migrate                          # テーブルを作成する
-vp exec wrangler secret put ADMIN_TOKEN # 十分に長いランダムな文字列。CLI が使う
+npx wrangler secret put ADMIN_TOKEN     # 十分に長いランダムな文字列。CLI が使う
 vp run deploy
 ```
 
