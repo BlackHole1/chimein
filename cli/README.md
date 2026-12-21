@@ -1,5 +1,7 @@
 # chimein CLI
 
+**English** | [简体中文](../docs/zh-CN/cli.md) | [繁體中文](../docs/zh-TW/cli.md) | [日本語](../docs/ja/cli.md)
+
 `chimein` is the admin command line tool for the chimein comment system. It
 talks to the Cloudflare Worker backend to moderate comments, inspect the
 server and export comments for static site builds.
@@ -74,8 +76,8 @@ chimein login --endpoint https://comments.example.com
 ```
 
 Without `--token` the token is read from standard input, which keeps it out
-of your shell history. The token is echoed while you type it, so piping it in
-is the better choice:
+of your shell history. The token is echoed while you type it, so reading it from
+a file is the better choice:
 
 ```sh
 chimein login --endpoint https://comments.example.com < token.txt
@@ -218,7 +220,7 @@ chimein export --html --locale zh-CN --theme thread > comments.json
 | --- | --- |
 | `--html` | include server-rendered HTML for each page |
 | `--locale` | locale tag for the rendered HTML |
-| `--theme` | use this theme (layout) in the rendered HTML (see Appearance in the main README) |
+| `--theme` | use this theme (layout) in the rendered HTML (see [Appearance](../docs/appearance.md)) |
 | `--palette` | pin this palette (colors) in the rendered HTML |
 | `-o` | write to this file instead of standard output |
 

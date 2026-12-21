@@ -29,9 +29,9 @@ export interface MountOptions {
   theme?: string;
   /** Pins one palette. Without it the section follows the page with the light and dark palettes. */
   palette?: string;
-  /** Palette for a light page. Defaults to "paper". */
+  /** Palette for a light page. Defaults to "github-light". */
   light?: string;
-  /** Palette for a dark page. Defaults to "terminal". */
+  /** Palette for a dark page. Defaults to "github-dark". */
   dark?: string;
   /** Paints the palette's own background behind the section. */
   boxed?: boolean;

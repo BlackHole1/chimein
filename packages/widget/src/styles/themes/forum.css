@@ -202,7 +202,7 @@
   }
   .chimein-like[aria-pressed="true"] {
     border-color: var(--chimein-accent);
-    background: color-mix(in srgb, var(--chimein-accent) 12%, transparent);
+    background: var(--chimein-surface);
   }
   .chimein-reply:hover,
   .chimein-dismiss:hover {

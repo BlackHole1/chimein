@@ -132,14 +132,16 @@
   }
   .chimein-badge {
     border-radius: 5px;
-    background: color-mix(in srgb, var(--chimein-accent) 14%, transparent);
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
     padding: 0 0.4rem;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.5;
   }
   .chimein-badge[data-status="rejected"] {
-    background: color-mix(in srgb, var(--chimein-danger) 14%, transparent);
+    background: var(--chimein-danger);
+    color: var(--chimein-on-accent);
   }
   .chimein-text {
     margin-block-start: 0.2rem;

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
-    <img src="../assets/hero-light.png" alt="chimein: 屬於你自己的部落格留言系統，執行在你自己的 Cloudflare 帳號上" width="100%">
+    <img src="../assets/hero-light.png" alt="chimein: 個人部落格的留言系統，託管在你的 Cloudflare 帳號上" width="100%">
   </picture>
 </p>
 
@@ -18,17 +18,16 @@
   <a href="../../README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <b>繁體中文</b> | <a href="README.ja.md">日本語</a>
 </p>
 
-名字、信箱、一段話。chimein 是給個人部落格用的留言系統，只需要一個 Cloudflare Worker 和一個 D1 資料庫，兩者都在你自己的帳號下。靈感來自
-[Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments)。
+名字、信箱、一段話。chimein 是給個人部落格用的自架留言系統，只需要一個 Cloudflare Worker 和一個 D1 資料庫。靈感來自 [Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments)。
 
 ## 特色
 
 - **資料歸你**: 不用登入，沒有第三方嵌入，沒有追蹤。免費額度就夠用。
 - **對 SEO 友善**: 留言在建置時直接寫進靜態 HTML。
 - **先審後發**: 在終端機裡核准之前，留言不會公開。
-- **回覆與按讚**: 最多巢狀 3 層，不需要帳號。
-- **輸入不會遺失**: 草稿、名字和信箱在重新整理後依然還在。
-- **10 個主題，10 個色調**: 也可以用 CSS 變數寫自己的。
+- **回覆與按讚**: 回覆最多巢狀 3 層，不需要帳號。
+- **草稿會保留**: 草稿、名字和信箱在重新整理後依然還在。
+- **10 個主題，10 個色調**: 從 GitHub 到 Dracula，也可以用 CSS 變數打造自己的。
 - **輕量**: 指令碼 gzip 後 10 kB，零相依。支援 Astro、Hugo 和任意 HTML 頁面。
 
 ## 運作方式
@@ -45,7 +44,7 @@
 
 ## 主題
 
-主題決定版面，色調是 6 個顏色，兩者可以任意組合。[查看全部](../appearance.md)。
+主題決定版面，色調決定 6 個顏色。任何主題都能搭配任何色調。[查看全部](../zh-TW/appearance.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
@@ -74,9 +73,9 @@ vp run deploy
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-想讓留言出現在靜態 HTML 裡，請使用 [Astro 元件或 Hugo partial](../integrations.md)。
+想把留言寫進靜態 HTML，請使用 [Astro 元件或 Hugo partial](../zh-TW/integrations.md)。
 
-**3. 審核**
+**3. 審核留言**
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
@@ -88,16 +87,14 @@ chimein review
 
 ## 文件
 
-以下文件目前只有英文。
-
-| 文件                              | 內容                               |
-| --------------------------------- | ---------------------------------- |
-| [部署與設定](../deploy.md)        | 全部設定項、依語言設定規則、限流   |
-| [整合](../integrations.md)        | Astro、Hugo、純 HTML、定時重新建置 |
-| [外觀](../appearance.md)          | 主題、色調、明暗模式、自訂 CSS     |
-| [CLI](../../cli/README.md)        | 全部審核指令                       |
-| [HTTP API](../api.md)             | 小工具和 CLI 背後的介面            |
-| [參與貢獻](../../CONTRIBUTING.md) | 本機執行、儲存庫結構               |
+| 文件                                 | 內容                               |
+| ------------------------------------ | ---------------------------------- |
+| [部署與設定](../zh-TW/deploy.md)     | 全部設定項、依語言設定規則、限流   |
+| [整合](../zh-TW/integrations.md)     | Astro、Hugo、純 HTML、定時重新建置 |
+| [外觀](../zh-TW/appearance.md)       | 主題、色調、明暗模式、自訂 CSS     |
+| [CLI](../zh-TW/cli.md)               | 全部審核指令                       |
+| [HTTP API](../zh-TW/api.md)          | 小工具和 CLI 背後的端點            |
+| [參與貢獻](../zh-TW/contributing.md) | 本機開發與儲存庫結構               |
 
 ## 授權條款
 

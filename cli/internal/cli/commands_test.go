@@ -334,11 +334,11 @@ func TestExport(t *testing.T) {
 	t.Run("options and output file", func(t *testing.T) {
 		f := newFake(t, seed())
 		out := filepath.Join(t.TempDir(), "chimein.json")
-		res := f.run(t, "", "export", "-o", out, "--html", "--locale", "zh-CN", "--theme", "thread", "--palette", "ember")
+		res := f.run(t, "", "export", "-o", out, "--html", "--locale", "zh-CN", "--theme", "thread", "--palette", "dracula")
 		if res.code != 0 {
 			t.Fatalf("exit code = %d, stderr: %s", res.code, res.stderr)
 		}
-		assertRequests(t, f, "GET /api/export?html=1&locale=zh-CN&palette=ember&theme=thread")
+		assertRequests(t, f, "GET /api/export?html=1&locale=zh-CN&palette=dracula&theme=thread")
 		data, err := os.ReadFile(out)
 		if err != nil {
 			t.Fatal(err)

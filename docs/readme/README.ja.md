@@ -18,17 +18,16 @@
   <a href="../../README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <a href="README.zh-TW.md">繁體中文</a> | <b>日本語</b>
 </p>
 
-名前、メールアドレス、コメント。chimein は個人ブログのためのコメントシステムです。必要なのは Cloudflare Worker 1 つと D1 データベース 1 つだけで、どちらもあなたのアカウントで動きます。
-[Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments) に着想を得ています。
+名前、メールアドレス、コメント。chimein は個人ブログのためのセルフホスト型コメントシステムで、Cloudflare Worker 1 つと D1 データベース 1 つで動きます。[Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments) に着想を得ています。
 
 ## 特長
 
 - **データは自分のもの**: ログイン不要、サードパーティの埋め込みなし、トラッカーなし。無料枠で十分に動きます。
 - **SEO に強い**: コメントはビルド時に静的 HTML へ書き込まれます。
 - **事前モデレーション**: ターミナルで承認するまで公開されません。
-- **返信といいね**: 最大 3 階層まで、アカウント不要。
-- **入力内容が消えない**: 下書き、名前、メールアドレスは再読み込みしても残ります。
-- **10 のテーマと 10 のパレット**: CSS 変数で独自のものも作れます。
+- **返信といいね**: 返信は最大 3 階層まで、アカウント不要。
+- **下書きが消えない**: 下書き、名前、メールアドレスは再読み込みしても残ります。
+- **10 のテーマと 10 のパレット**: GitHub から Dracula まで。CSS 変数で独自のものも作れます。
 - **軽量**: スクリプトは gzip 後 10 kB、依存なし。Astro、Hugo、任意の HTML ページで使えます。
 
 ## 仕組み
@@ -45,7 +44,7 @@
 
 ## テーマ
 
-テーマはレイアウト、パレットは 6 つの色で、自由に組み合わせられます。[すべて見る](../appearance.md)。
+テーマはレイアウトを、パレットは 6 つの色を決めます。どのテーマもどのパレットとも組み合わせられます。[すべて見る](../ja/appearance.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
@@ -74,9 +73,9 @@ vp run deploy
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-コメントを静的 HTML に含めるには、[Astro コンポーネントまたは Hugo partial](../integrations.md) を使ってください。
+コメントを静的 HTML に書き込むには、[Astro コンポーネントまたは Hugo partial](../ja/integrations.md) を使ってください。
 
-**3. モデレーションする**
+**3. コメントをモデレーションする**
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
@@ -88,16 +87,14 @@ chimein review
 
 ## ドキュメント
 
-以下のドキュメントは現在英語のみです。
-
-| ガイド                                    | 内容                                             |
-| ----------------------------------------- | ------------------------------------------------ |
-| [デプロイと設定](../deploy.md)            | すべてのオプション、言語ごとのルール、レート制限 |
-| [組み込み](../integrations.md)            | Astro、Hugo、素の HTML、定期的な再ビルド         |
-| [外観](../appearance.md)                  | テーマ、パレット、ライトとダーク、独自の CSS     |
-| [CLI](../../cli/README.md)                | すべてのモデレーションコマンド                   |
-| [HTTP API](../api.md)                     | ウィジェットと CLI が使うルート                  |
-| [コントリビュート](../../CONTRIBUTING.md) | ローカルでの実行、リポジトリの構成               |
+| ガイド                                    | 内容                                                     |
+| ----------------------------------------- | -------------------------------------------------------- |
+| [デプロイと設定](../ja/deploy.md)         | すべてのオプション、言語ごとのルール、レート制限         |
+| [組み込み](../ja/integrations.md)         | Astro、Hugo、素の HTML、定期的な再ビルド                 |
+| [外観](../ja/appearance.md)               | テーマ、パレット、ライトモードとダークモード、独自の CSS |
+| [CLI](../ja/cli.md)                       | すべてのモデレーションコマンド                           |
+| [HTTP API](../ja/api.md)                  | ウィジェットと CLI が使うエンドポイント                  |
+| [コントリビュート](../ja/contributing.md) | ローカル開発とリポジトリの構成                           |
 
 ## ライセンス
 

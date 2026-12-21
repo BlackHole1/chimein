@@ -1,5 +1,7 @@
 # Appearance
 
+**English** | [简体中文](zh-CN/appearance.md) | [繁體中文](zh-TW/appearance.md) | [日本語](ja/appearance.md)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/themes-dark.png">
   <img src="assets/themes-light.png" alt="The 10 themes" width="100%">
@@ -8,13 +10,13 @@
 Two independent choices: a **theme** decides the layout, a **palette** decides the colors. All of
 it is CSS on the same markup, so the baked HTML never changes when you switch.
 
-| Option    | Attribute on the section | Default       | Meaning                                               |
-| --------- | ------------------------ | ------------- | ----------------------------------------------------- |
-| `theme`   | `data-chimein-theme`     | `"plaintext"` | Layout                                                |
-| `light`   | `data-chimein-light`     | `"paper"`     | Palette on a light page                               |
-| `dark`    | `data-chimein-dark`      | `"terminal"`  | Palette on a dark page                                |
-| `palette` | `data-chimein-palette`   |               | Pins one palette and ignores `light` and `dark`       |
-| `boxed`   | `data-chimein-boxed`     | `false`       | Paint the palette's own background behind the section |
+| Option    | Attribute on the section | Default          | Meaning                                               |
+| --------- | ------------------------ | ---------------- | ----------------------------------------------------- |
+| `theme`   | `data-chimein-theme`     | `"plaintext"`    | Layout                                                |
+| `light`   | `data-chimein-light`     | `"github-light"` | Palette on a light page                               |
+| `dark`    | `data-chimein-dark`      | `"github-dark"`  | Palette on a dark page                                |
+| `palette` | `data-chimein-palette`   |                  | Pins one palette and ignores `light` and `dark`       |
+| `boxed`   | `data-chimein-boxed`     | `false`          | Paint the palette's own background behind the section |
 
 The options are props in Astro, keys of `[params.chimein]` in Hugo, attributes in plain HTML and
 query parameters of `/api/comments.html` and `/api/export`. To try every combination, clone the
@@ -22,7 +24,7 @@ repository, run `vp run design` and open `design/themes.html`.
 
 ## Themes
 
-Each picture shows the theme in the two default palettes, `paper` and `terminal`.
+Each picture shows the theme in the two default palettes, `github-light` and `github-dark`.
 
 ### `plaintext`
 
@@ -93,8 +95,15 @@ A theme sets `--chimein-font`, `--chimein-font-size` and `--chimein-line-height`
 
 ![The 10 palettes](assets/palettes.png)
 
-Light: `paper`, `manila`, `glacier`, `moss`, `blossom`. Dark: `terminal`, `ember`, `midnight`,
-`forest`, `plum`.
+Light: `github-light`, `solarized-light`, `gruvbox-light`, `catppuccin-latte`, `rose-pine-dawn`.
+Dark: `github-dark`, `dracula`, `nord`, `catppuccin-mocha`, `gruvbox-dark`.
+
+They follow the color schemes of the same names: [GitHub](https://primer.style/),
+[Solarized](https://ethanschoonover.com/solarized/), [Gruvbox](https://github.com/morhetz/gruvbox),
+[Catppuccin](https://catppuccin.com/), [Rosé Pine](https://rosepinetheme.com/),
+[Dracula](https://draculatheme.com/) and [Nord](https://www.nordtheme.com/). Where a scheme's own
+color is too faint for small text on its background, it was made darker or lighter with the hue
+kept. `packages/widget/src/palettes.ts` lists every such change.
 
 **Light or dark** is decided by what is painted behind the comments. The stylesheet starts from the
 page's own `color-scheme` and the usual switches on an ancestor (`.dark`, `data-theme="dark"`,
@@ -129,6 +138,10 @@ whatever the order of the stylesheets:
 
 A dark palette sets the same six properties with the `--chimein-dark-` prefix. The built-in
 palettes live in `packages/widget/src/palettes.ts`.
+
+For every theme to stay readable, give the text a contrast of 7 against the background, and the
+muted, accent and danger colors 4.5 with a little to spare: themes also put them on
+`--chimein-surface`, which is the background with 6% of the text color mixed in.
 
 ## Your own theme
 

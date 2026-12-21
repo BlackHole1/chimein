@@ -1,0 +1,43 @@
+# コントリビュート
+
+[English](../../CONTRIBUTING.md) | [简体中文](../zh-CN/contributing.md) | [繁體中文](../zh-TW/contributing.md) | **日本語**
+
+Issue とプルリクエストを歓迎します。リポジトリ内のものはすべて英語で書かれています。唯一の例外は `docs/readme/` と `docs/<language>/` にある翻訳です。README やガイドを変更するときは、同じプルリクエストでその翻訳も更新してください。
+
+## 開発する
+
+Node 22.18 以上と [Vite+](https://viteplus.dev) (`vp`) が必要です。CLI には Go 1.27 以上も必要です。
+
+```bash
+vp install
+vp run dev            # Worker を http://127.0.0.1:8787 で起動 (ローカルの D1 データベースを使用)
+vp run test           # すべてのユニットテスト
+vp check              # フォーマット、lint、型チェック
+vp run design         # すべてのテーマとパレットを design/themes.html でプレビュー
+vp run shots          # docs/assets の画像を撮り直す (Chrome が必要)
+vp run ready          # CI と同じ内容: check、test、build
+```
+
+初めて `vp run dev` を実行する前に、`ADMIN_TOKEN=dev-token` と書いた `packages/worker/.dev.vars` を作成し、`vp run --filter @chimein/worker migrate:local` を 1 回実行してください。
+
+## リポジトリの構成
+
+| パス                | 内容                                                              |
+| ------------------- | ----------------------------------------------------------------- |
+| `packages/core`     | 設定、単語数カウント、バリデーション、i18n、HTML レンダラー       |
+| `packages/worker`   | Cloudflare Worker: 公開 API、管理 API、D1 マイグレーション        |
+| `packages/widget`   | HTML をハイドレートし、投稿といいねを処理するブラウザ用スクリプト |
+| `packages/astro`    | Astro コンポーネント                                              |
+| `integrations/hugo` | Hugo partial                                                      |
+| `cli`               | モデレーション用 CLI の `chimein` (Go)                            |
+| `examples`          | 最小構成の Astro サイトと Hugo サイト、定期再ビルドのワークフロー |
+| `design`            | テーマのプレビューと、README の画像の撮影元となるページ           |
+| `docs`              | ガイド、画像、README とガイドの翻訳                               |
+
+## 見た目を変更する
+
+テーマは `packages/widget/src/styles/themes/` に、パレットは `packages/widget/src/palettes.ts` にあります。見た目を変更したら、`vp run design` ですべてのテーマとパレットの組み合わせを確認し、続けて `vp run shots` を実行してドキュメントの画像を合わせてください。
+
+## リリース
+
+[リリースワークフロー](../../.github/workflows/release.yml)を参照してください。すべての `package.json` に同じバージョンを設定してマージし、`vX.Y.Z` タグをプッシュします。

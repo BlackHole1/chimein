@@ -31,20 +31,20 @@ const shot = (id: string, height: number, kind: string, scheme: Scheme | "", htm
     html: `<section class="shot ${kind}" id="${id}" data-scheme="${scheme}" style="height:${height}px">${html}</section>`,
   });
 
-// Hero: the wordmark as a reply tree, beside a wall of every theme.
+// Hero: the wordmark and what it is, beside a wall of themes.
 const wall = [
-  ["card", "glacier"],
-  ["plaintext", "terminal"],
-  ["bubble", "blossom"],
-  ["forum", "midnight"],
-  ["thread", "manila"],
-  ["stamp", "ember"],
-  ["timeline", "paper"],
-  ["quote", "plum"],
-  ["marginalia", "moss"],
-  ["compact", "forest"],
-  ["bubble", "midnight"],
-  ["card", "manila"],
+  ["card", "catppuccin-latte"],
+  ["forum", "dracula"],
+  ["bubble", "rose-pine-dawn"],
+  ["plaintext", "github-dark"],
+  ["thread", "solarized-light"],
+  ["stamp", "gruvbox-dark"],
+  ["timeline", "github-light"],
+  ["quote", "catppuccin-mocha"],
+  ["marginalia", "gruvbox-light"],
+  ["compact", "nord"],
+  ["bubble", "catppuccin-mocha"],
+  ["card", "solarized-light"],
 ] as const;
 for (const scheme of SCHEMES) {
   shot(
@@ -55,10 +55,7 @@ for (const scheme of SCHEMES) {
     `<div class="wall"><div class="tilt">${wall
       .map(([theme, palette]) => thread(comments, { theme, palette }))
       .join("")}</div></div>
-<pre class="mark"><b>chimein</b>
-├─ comments for your personal blog
-├─ on your own Cloudflare account
-└─ no login, no tracker, no third party</pre>`,
+<div class="mark"><b>chimein</b><p>Comments for your personal blog,<br>on your own Cloudflare account.</p><small>No login, no tracker, no third party.</small></div>`,
   );
 }
 
@@ -110,9 +107,9 @@ for (const theme of themes) {
     760,
     "duo",
     "",
-    `${thread(comments, { theme: theme.name, palette: "paper" }, "b1")}${thread(
+    `${thread(comments, { theme: theme.name, palette: "github-light" }, "b1")}${thread(
       comments,
-      { theme: theme.name, palette: "terminal" },
+      { theme: theme.name, palette: "github-dark" },
       "b1",
     )}`,
   );

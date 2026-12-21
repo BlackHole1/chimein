@@ -1,7 +1,10 @@
 # Contributing
 
+**English** | [简体中文](docs/zh-CN/contributing.md) | [繁體中文](docs/zh-TW/contributing.md) | [日本語](docs/ja/contributing.md)
+
 Issues and pull requests are welcome. Everything in the repository is written in English; the
-translated READMEs in `docs/readme/` are the one exception.
+translations in `docs/readme/` and `docs/<language>/` are the one exception. When you change the
+README or a guide, update its translations in the same pull request.
 
 ## Develop
 
@@ -32,7 +35,7 @@ Create `packages/worker/.dev.vars` with `ADMIN_TOKEN=dev-token` and run
 | `cli`               | `chimein`, the moderation CLI (Go)                                      |
 | `examples`          | Minimal Astro and Hugo sites, and a scheduled rebuild workflow          |
 | `design`            | The theme preview and the pages the README pictures are taken from      |
-| `docs`              | Guides, pictures and translated READMEs                                 |
+| `docs`              | Guides, pictures, and the translations of the README and the guides     |
 
 ## Changing how it looks
 

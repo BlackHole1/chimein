@@ -62,7 +62,7 @@ ${read("../packages/widget/dist/chimein.css")}
         palette.name,
         `<span class="swatches">${swatches(palette.name)}</span>${palette.name}`,
       ]),
-      "paper",
+      "github-light",
     )}</div>
     <div><b>Dark palette</b>${options(
       "palette",
@@ -70,10 +70,10 @@ ${read("../packages/widget/dist/chimein.css")}
         palette.name,
         `<span class="swatches">${swatches(palette.name)}</span>${palette.name}`,
       ]),
-      "paper",
+      "github-light",
     )}</div>
   </div>
-  <div class="stage">${thread(comments, { theme: "plaintext", palette: "paper" }, "b1")}</div>
+  <div class="stage">${thread(comments, { theme: "plaintext", palette: "github-light" }, "b1")}</div>
 </section>
 
 ${themes
@@ -83,8 +83,8 @@ ${themes
   <h2>${title(theme.name)} <span>theme="${theme.name}"</span></h2>
   <p>${theme.summary}</p>
   <div class="grid two">
-    ${panel("paper", thread(comments, { theme: theme.name, palette: "paper" }, "b1"))}
-    ${panel("terminal", thread(comments, { theme: theme.name, palette: "terminal" }, "b1"))}
+    ${panel("github-light", thread(comments, { theme: theme.name, palette: "github-light" }, "b1"))}
+    ${panel("github-dark", thread(comments, { theme: theme.name, palette: "github-dark" }, "b1"))}
   </div>
 </section>`,
   )
@@ -93,7 +93,7 @@ ${themes
 <section class="block" id="empty">
   <h2>Empty <span>before the first comment</span></h2>
   <div class="grid five">
-    ${themes.map((theme) => panel(theme.name, thread([], { theme: theme.name, palette: "paper" }))).join("")}
+    ${themes.map((theme) => panel(theme.name, thread([], { theme: theme.name, palette: "github-light" }))).join("")}
   </div>
 </section>
 <script>

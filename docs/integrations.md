@@ -1,5 +1,7 @@
 # Add chimein to your site
 
+**English** | [简体中文](zh-CN/integrations.md) | [繁體中文](zh-TW/integrations.md) | [日本語](ja/integrations.md)
+
 All three ways take the same [appearance options](appearance.md).
 
 ## Astro
@@ -13,7 +15,7 @@ npm install @chimein/astro
 import Comments from "@chimein/astro/Comments.astro";
 ---
 
-<Comments api="https://comments.example.com" light="manila" dark="ember" />
+<Comments api="https://comments.example.com" light="solarized-light" dark="dracula" />
 ```
 
 ## Hugo
@@ -25,8 +27,8 @@ site's `layouts/partials/` (Hugo 0.156+), then:
 ```toml
 [params.chimein]
 api = "https://comments.example.com"
-light = "manila" # optional, see Appearance
-dark = "ember"
+light = "solarized-light" # optional, see Appearance
+dark = "dracula"
 ```
 
 ```go-html-template

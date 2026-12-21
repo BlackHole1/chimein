@@ -133,12 +133,14 @@
   .chimein-badge {
     border-radius: 99px;
     padding: 0.1rem 0.5rem;
-    background: color-mix(in srgb, var(--chimein-accent) 14%, transparent);
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
     font-size: 0.75rem;
     font-weight: 600;
   }
   .chimein-badge[data-status="rejected"] {
-    background: color-mix(in srgb, var(--chimein-danger) 14%, transparent);
+    background: var(--chimein-danger);
+    color: var(--chimein-on-accent);
   }
   .chimein-text {
     margin-block-start: -0.1rem;
@@ -163,7 +165,7 @@
     color: var(--chimein-accent);
   }
   .chimein-like[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--chimein-accent) 12%, transparent);
+    background: var(--chimein-surface);
   }
   .chimein-comment:has(> .chimein-replies) > .chimein-item::before {
     content: "";

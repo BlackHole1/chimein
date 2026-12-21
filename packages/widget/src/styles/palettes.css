@@ -1,17 +1,17 @@
 /* Generated from src/palettes.ts by scripts/palettes.ts. Edit the palettes there. */
 :where(.chimein) {
   --chimein-light-bg: #ffffff;
-  --chimein-light-text: #232323;
-  --chimein-light-muted: #6b6b6b;
-  --chimein-light-border: #c9c9c9;
-  --chimein-light-accent: #8f5200;
-  --chimein-light-danger: #b3261e;
-  --chimein-dark-bg: #1c1e21;
-  --chimein-dark-text: #d9d6cd;
-  --chimein-dark-muted: #96938b;
-  --chimein-dark-border: #4a4d53;
-  --chimein-dark-accent: #e6b84c;
-  --chimein-dark-danger: #ff8f80;
+  --chimein-light-text: #1f2328;
+  --chimein-light-muted: #59636e;
+  --chimein-light-border: #d1d9e0;
+  --chimein-light-accent: #0969da;
+  --chimein-light-danger: #d1242f;
+  --chimein-dark-bg: #0d1117;
+  --chimein-dark-text: #f0f6fc;
+  --chimein-dark-muted: #9198a1;
+  --chimein-dark-border: #3d444d;
+  --chimein-dark-accent: #4493f8;
+  --chimein-dark-danger: #f85149;
   --chimein-bg: light-dark(var(--chimein-light-bg), var(--chimein-dark-bg));
   --chimein-text: light-dark(var(--chimein-light-text), var(--chimein-dark-text));
   --chimein-muted: light-dark(var(--chimein-light-muted), var(--chimein-dark-muted));
@@ -19,85 +19,85 @@
   --chimein-accent: light-dark(var(--chimein-light-accent), var(--chimein-dark-accent));
   --chimein-danger: light-dark(var(--chimein-light-danger), var(--chimein-dark-danger));
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-light="paper"], .chimein[data-chimein-palette="paper"]) {
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="github-light"], .chimein[data-chimein-palette="github-light"]) {
   --chimein-light-bg: #ffffff;
-  --chimein-light-text: #232323;
-  --chimein-light-muted: #6b6b6b;
-  --chimein-light-border: #c9c9c9;
-  --chimein-light-accent: #8f5200;
-  --chimein-light-danger: #b3261e;
+  --chimein-light-text: #1f2328;
+  --chimein-light-muted: #59636e;
+  --chimein-light-border: #d1d9e0;
+  --chimein-light-accent: #0969da;
+  --chimein-light-danger: #d1242f;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-light="manila"], .chimein[data-chimein-palette="manila"]) {
-  --chimein-light-bg: #f6f1e3;
-  --chimein-light-text: #33302a;
-  --chimein-light-muted: #6c6351;
-  --chimein-light-border: #cfc5ac;
-  --chimein-light-accent: #9a3b0c;
-  --chimein-light-danger: #a52a1c;
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="solarized-light"], .chimein[data-chimein-palette="solarized-light"]) {
+  --chimein-light-bg: #fdf6e3;
+  --chimein-light-text: #073642;
+  --chimein-light-muted: #566c73;
+  --chimein-light-border: #c5c8be;
+  --chimein-light-accent: #006db2;
+  --chimein-light-danger: #cd1e21;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-light="glacier"], .chimein[data-chimein-palette="glacier"]) {
-  --chimein-light-bg: #f3f6fa;
-  --chimein-light-text: #1c2733;
-  --chimein-light-muted: #566676;
-  --chimein-light-border: #c3cfdb;
-  --chimein-light-accent: #0b57a4;
-  --chimein-light-danger: #b0282d;
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="gruvbox-light"], .chimein[data-chimein-palette="gruvbox-light"]) {
+  --chimein-light-bg: #fbf1c7;
+  --chimein-light-text: #3c3836;
+  --chimein-light-muted: #665c54;
+  --chimein-light-border: #d5c4a1;
+  --chimein-light-accent: #076678;
+  --chimein-light-danger: #9d0006;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-light="moss"], .chimein[data-chimein-palette="moss"]) {
-  --chimein-light-bg: #f2f5ed;
-  --chimein-light-text: #222d1d;
-  --chimein-light-muted: #5a6850;
-  --chimein-light-border: #c5d0b9;
-  --chimein-light-accent: #2b6219;
-  --chimein-light-danger: #a8301f;
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="catppuccin-latte"], .chimein[data-chimein-palette="catppuccin-latte"]) {
+  --chimein-light-bg: #eff1f5;
+  --chimein-light-text: #4c4f69;
+  --chimein-light-muted: #5c5f77;
+  --chimein-light-border: #bcc0cc;
+  --chimein-light-accent: #8535eb;
+  --chimein-light-danger: #cf0637;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-light="blossom"], .chimein[data-chimein-palette="blossom"]) {
-  --chimein-light-bg: #fbf3f5;
-  --chimein-light-text: #30212a;
-  --chimein-light-muted: #735b66;
-  --chimein-light-border: #e0c8d0;
-  --chimein-light-accent: #a01f55;
-  --chimein-light-danger: #b02a1a;
+:where(.chimein:not([data-chimein-palette])[data-chimein-light="rose-pine-dawn"], .chimein[data-chimein-palette="rose-pine-dawn"]) {
+  --chimein-light-bg: #faf4ed;
+  --chimein-light-text: #534e75;
+  --chimein-light-muted: #6a6683;
+  --chimein-light-border: #cecacd;
+  --chimein-light-accent: #286983;
+  --chimein-light-danger: #a05169;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-dark="terminal"], .chimein[data-chimein-palette="terminal"]) {
-  --chimein-dark-bg: #1c1e21;
-  --chimein-dark-text: #d9d6cd;
-  --chimein-dark-muted: #96938b;
-  --chimein-dark-border: #4a4d53;
-  --chimein-dark-accent: #e6b84c;
-  --chimein-dark-danger: #ff8f80;
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="github-dark"], .chimein[data-chimein-palette="github-dark"]) {
+  --chimein-dark-bg: #0d1117;
+  --chimein-dark-text: #f0f6fc;
+  --chimein-dark-muted: #9198a1;
+  --chimein-dark-border: #3d444d;
+  --chimein-dark-accent: #4493f8;
+  --chimein-dark-danger: #f85149;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-dark="midnight"], .chimein[data-chimein-palette="midnight"]) {
-  --chimein-dark-bg: #0f1626;
-  --chimein-dark-text: #d5dcec;
-  --chimein-dark-muted: #8792ab;
-  --chimein-dark-border: #2f3b56;
-  --chimein-dark-accent: #7fb2ff;
-  --chimein-dark-danger: #ff8f8f;
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="dracula"], .chimein[data-chimein-palette="dracula"]) {
+  --chimein-dark-bg: #282a36;
+  --chimein-dark-text: #f8f8f2;
+  --chimein-dark-muted: #8c9ed2;
+  --chimein-dark-border: #44475a;
+  --chimein-dark-accent: #ff79c6;
+  --chimein-dark-danger: #ff736f;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-dark="forest"], .chimein[data-chimein-palette="forest"]) {
-  --chimein-dark-bg: #14201a;
-  --chimein-dark-text: #d3dccf;
-  --chimein-dark-muted: #8a9889;
-  --chimein-dark-border: #34473b;
-  --chimein-dark-accent: #8fd17a;
-  --chimein-dark-danger: #ff9a85;
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="nord"], .chimein[data-chimein-palette="nord"]) {
+  --chimein-dark-bg: #2e3440;
+  --chimein-dark-text: #d8dee9;
+  --chimein-dark-muted: #9da9bf;
+  --chimein-dark-border: #4c566a;
+  --chimein-dark-accent: #88c0d0;
+  --chimein-dark-danger: #f08d95;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-dark="plum"], .chimein[data-chimein-palette="plum"]) {
-  --chimein-dark-bg: #1f1724;
-  --chimein-dark-text: #e0d6e4;
-  --chimein-dark-muted: #9b8ca7;
-  --chimein-dark-border: #473852;
-  --chimein-dark-accent: #e58fc4;
-  --chimein-dark-danger: #ff9488;
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="catppuccin-mocha"], .chimein[data-chimein-palette="catppuccin-mocha"]) {
+  --chimein-dark-bg: #1e1e2e;
+  --chimein-dark-text: #cdd6f4;
+  --chimein-dark-muted: #9399b2;
+  --chimein-dark-border: #45475a;
+  --chimein-dark-accent: #cba6f7;
+  --chimein-dark-danger: #f38ba8;
 }
-:where(.chimein:not([data-chimein-palette])[data-chimein-dark="ember"], .chimein[data-chimein-palette="ember"]) {
-  --chimein-dark-bg: #211a17;
-  --chimein-dark-text: #e6dbd2;
-  --chimein-dark-muted: #a39387;
-  --chimein-dark-border: #4c3e36;
-  --chimein-dark-accent: #ff9166;
-  --chimein-dark-danger: #ff8a9a;
+:where(.chimein:not([data-chimein-palette])[data-chimein-dark="gruvbox-dark"], .chimein[data-chimein-palette="gruvbox-dark"]) {
+  --chimein-dark-bg: #282828;
+  --chimein-dark-text: #ebdbb2;
+  --chimein-dark-muted: #a89984;
+  --chimein-dark-border: #504945;
+  --chimein-dark-accent: #fabd2f;
+  --chimein-dark-danger: #ff6d55;
 }
 /* Which slot shows: the page's own switch, then the widget's reading of the page, then a pinned palette. */
 :where(.dark, [data-theme="dark"], [data-bs-theme="dark"], [data-mode="dark"]) :where(.chimein) {
@@ -112,9 +112,9 @@
 :where(.chimein[data-chimein-scheme="dark"]) {
   color-scheme: dark;
 }
-:where(.chimein:is([data-chimein-palette="paper"], [data-chimein-palette="manila"], [data-chimein-palette="glacier"], [data-chimein-palette="moss"], [data-chimein-palette="blossom"])) {
+:where(.chimein:is([data-chimein-palette="github-light"], [data-chimein-palette="solarized-light"], [data-chimein-palette="gruvbox-light"], [data-chimein-palette="catppuccin-latte"], [data-chimein-palette="rose-pine-dawn"])) {
   color-scheme: light;
 }
-:where(.chimein:is([data-chimein-palette="terminal"], [data-chimein-palette="midnight"], [data-chimein-palette="forest"], [data-chimein-palette="plum"], [data-chimein-palette="ember"])) {
+:where(.chimein:is([data-chimein-palette="github-dark"], [data-chimein-palette="dracula"], [data-chimein-palette="nord"], [data-chimein-palette="catppuccin-mocha"], [data-chimein-palette="gruvbox-dark"])) {
   color-scheme: dark;
 }

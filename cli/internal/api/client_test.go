@@ -124,10 +124,10 @@ func TestRequests(t *testing.T) {
 			name: "export with options",
 			body: `{"config":{},"generatedAt":1,"pages":{}}`,
 			call: func(c *Client) error {
-				_, err := c.Export(ctx, ExportParams{HTML: true, Locale: "zh-CN", Theme: "thread", Palette: "ember"})
+				_, err := c.Export(ctx, ExportParams{HTML: true, Locale: "zh-CN", Theme: "thread", Palette: "dracula"})
 				return err
 			},
-			wantMeth: "GET", wantPath: "/api/export", wantQuery: "html=1&locale=zh-CN&palette=ember&theme=thread", wantAuth: "",
+			wantMeth: "GET", wantPath: "/api/export", wantQuery: "html=1&locale=zh-CN&palette=dracula&theme=thread", wantAuth: "",
 		},
 	}
 	for _, tt := range tests {

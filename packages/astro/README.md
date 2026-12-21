@@ -7,7 +7,12 @@ Astro component that bakes chimein comments into the page at build time and load
 import Comments from "@chimein/astro/Comments.astro";
 ---
 
-<Comments api="https://comments.example.com" theme="card" light="glacier" dark="midnight" />
+<Comments
+  api="https://comments.example.com"
+  theme="card"
+  light="catppuccin-latte"
+  dark="catppuccin-mocha"
+/>
 ```
 
 Part of [chimein](https://github.com/BlackHole1/chimein), comments for your personal blog on your own

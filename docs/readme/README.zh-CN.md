@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
-    <img src="../assets/hero-light.png" alt="chimein: 属于你自己的博客评论系统，运行在你自己的 Cloudflare 账号上" width="100%">
+    <img src="../assets/hero-light.png" alt="chimein: 属于你自己的博客评论系统，托管在你自己的 Cloudflare 账号上" width="100%">
   </picture>
 </p>
 
@@ -18,17 +18,16 @@
   <a href="../../README.md">English</a> | <b>简体中文</b> | <a href="README.zh-TW.md">繁體中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
-名字、邮箱、一段话。chimein 是给个人博客用的评论系统，只需要一个 Cloudflare Worker 和一个 D1 数据库，两者都在你自己的账号下。灵感来自
-[Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments)。
+名字、邮箱、一段话。chimein 是给个人博客用的自托管评论系统，只需要一个 Cloudflare Worker 和一个 D1 数据库。灵感来自 [Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments)。
 
 ## 特性
 
 - **数据归你**: 不用登录，没有第三方嵌入，没有追踪。免费额度就够用。
 - **对 SEO 友好**: 评论在构建时直接写进静态 HTML。
 - **先审后发**: 在终端里批准之前，评论不会公开。
-- **回复与点赞**: 最多嵌套 3 层，不需要账号。
-- **输入不会丢**: 草稿、名字和邮箱在刷新后依然还在。
-- **10 个主题，10 个色调**: 也可以用 CSS 变量写自己的。
+- **回复与点赞**: 回复最多嵌套 3 层，不需要账号。
+- **草稿不丢**: 草稿、名字和邮箱在刷新后依然还在。
+- **10 个主题，10 个色调**: 从 GitHub 到 Dracula，也可以用 CSS 变量写自己的。
 - **轻量**: 脚本 gzip 后 10 kB，零依赖。支持 Astro、Hugo 和任意 HTML 页面。
 
 ## 工作方式
@@ -45,7 +44,7 @@
 
 ## 主题
 
-主题决定布局，色调是 6 个颜色，两者可以任意组合。[查看全部](../appearance.md)。
+主题决定布局，色调决定 6 个颜色，两者可以任意组合。[查看全部](../zh-CN/appearance.md)。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
@@ -74,9 +73,9 @@ vp run deploy
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-想让评论出现在静态 HTML 里，请使用 [Astro 组件或 Hugo partial](../integrations.md)。
+想把评论写进静态 HTML，请使用 [Astro 组件或 Hugo partial](../zh-CN/integrations.md)。
 
-**3. 审核**
+**3. 审核评论**
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
@@ -88,16 +87,14 @@ chimein review
 
 ## 文档
 
-以下文档目前只有英文。
-
-| 文档                              | 内容                               |
-| --------------------------------- | ---------------------------------- |
-| [部署与配置](../deploy.md)        | 全部配置项、按语言设置规则、限流   |
-| [接入](../integrations.md)        | Astro、Hugo、纯 HTML、定时重新构建 |
-| [外观](../appearance.md)          | 主题、色调、明暗模式、自定义 CSS   |
-| [CLI](../../cli/README.md)        | 全部审核命令                       |
-| [HTTP API](../api.md)             | 挂件和 CLI 背后的接口              |
-| [参与贡献](../../CONTRIBUTING.md) | 本地运行、仓库结构                 |
+| 文档                                 | 内容                               |
+| ------------------------------------ | ---------------------------------- |
+| [部署与配置](../zh-CN/deploy.md)     | 全部配置项、按语言设置规则、限流   |
+| [接入](../zh-CN/integrations.md)     | Astro、Hugo、纯 HTML、定时重新构建 |
+| [外观](../zh-CN/appearance.md)       | 主题、色调、明暗模式、自定义 CSS   |
+| [CLI](../zh-CN/cli.md)               | 全部审核命令                       |
+| [HTTP API](../zh-CN/api.md)          | 挂件和 CLI 背后的接口              |
+| [参与贡献](../zh-CN/contributing.md) | 本地开发与仓库结构                 |
 
 ## 许可证
 

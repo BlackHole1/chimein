@@ -185,15 +185,15 @@ describe("render", () => {
       {
         page: "/a",
         theme: 'x"y',
-        palette: "moss",
-        light: "manila",
-        dark: "plum",
+        palette: "nord",
+        light: "solarized-light",
+        dark: "dracula",
         boxed: true,
       },
     );
-    expect(html).toContain('data-chimein-theme="x&quot;y" data-chimein-palette="moss"');
-    expect(html).toContain('data-chimein-light="manila" data-chimein-dark="plum"');
-    expect(html).toContain('data-chimein-dark="plum" data-chimein-boxed');
+    expect(html).toContain('data-chimein-theme="x&quot;y" data-chimein-palette="nord"');
+    expect(html).toContain('data-chimein-light="solarized-light" data-chimein-dark="dracula"');
+    expect(html).toContain('data-chimein-dark="dracula" data-chimein-boxed');
     expect(html).toMatch(/<input class="chimein-hp"[^>]* hidden>/);
     expect(renderSection({ config, comments: [] }, { page: "/a" })).not.toMatch(
       /data-chimein-(?:theme|palette|light|dark|boxed)/,

@@ -1,5 +1,7 @@
 # HTTP API
 
+**English** | [简体中文](zh-CN/api.md) | [繁體中文](zh-TW/api.md) | [日本語](ja/api.md)
+
 The Worker answers on one origin. Public routes are open to the origins in `allowedOrigins`, admin
 routes need the `ADMIN_TOKEN`.
 

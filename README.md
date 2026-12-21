@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.png">
-    <img src="docs/assets/hero-light.png" alt="chimein: comments for your personal blog, on your own Cloudflare account" width="100%">
+    <img src="docs/assets/hero-light.png" alt="chimein: comments for your personal blog, hosted on your Cloudflare account" width="100%">
   </picture>
 </p>
 
@@ -18,30 +18,30 @@
   <b>English</b> | <a href="docs/readme/README.zh-CN.md">简体中文</a> | <a href="docs/readme/README.zh-TW.md">繁體中文</a> | <a href="docs/readme/README.ja.md">日本語</a>
 </p>
 
-A name, an email, a comment. chimein is a comment system for personal blogs that runs on one
-Cloudflare Worker and one D1 database, both yours. Inspired by
+A name, an email, a comment. chimein is a self-hosted comment system for personal blogs that runs
+on one Cloudflare Worker and one D1 database. Inspired by
 [Your personal blog should have comments](https://medv.io/blog/your-personal-blog-should-have-comments).
 
 ## Highlights
 
-- **Yours**: no login, no third-party embed, no tracker. Free tier friendly.
-- **Good for SEO**: comments are baked into your static HTML at build time.
-- **Premoderation**: nothing goes public until you approve it from the terminal.
-- **Replies and likes**, nested up to 3 levels, without accounts.
-- **Nothing typed is lost**: drafts, name and email survive a reload.
-- **10 themes, 10 palettes**, and plain CSS variables to make your own.
-- **Small**: a 10 kB gzipped script with no dependencies. Works with Astro, Hugo or any HTML page.
+- **Yours**: no logins, no third-party embeds, no trackers. Free-tier friendly.
+- **SEO-friendly**: comments are baked into your static HTML at build time.
+- **Pre-moderated**: nothing goes public until you approve it from the terminal.
+- **Replies and likes**: replies nest up to 3 levels, with no accounts needed.
+- **Persistent drafts**: your draft, name, and email survive a reload.
+- **10 themes, 10 palettes**: from GitHub to Dracula, plus plain CSS variables to build your own.
+- **Lightweight**: a 10 kB gzipped script with zero dependencies. Works with Astro, Hugo, or any HTML page.
 
 ## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.png">
-  <img src="docs/assets/flow-light.png" alt="A reader writes, you approve, the build bakes it in, the widget catches up" width="100%">
+  <img src="docs/assets/flow-light.png" alt="A reader writes, you approve, the build bakes it in, and the widget catches up" width="100%">
 </picture>
 
 ## Themes
 
-A theme is a layout, a palette is six colors, and any theme works with any palette.
+A theme sets the layout; a palette sets six colors. Any theme works with any palette.
 [See them all](docs/appearance.md).
 
 <picture>
@@ -51,7 +51,7 @@ A theme is a layout, a palette is six colors, and any theme works with any palet
 
 ## Quick start
 
-**1. Deploy the Worker** (Node 22.18+ and [Vite+](https://viteplus.dev))
+**1. Deploy the Worker** (requires Node 22.18+ and [Vite+](https://viteplus.dev))
 
 ```bash
 git clone https://github.com/BlackHole1/chimein && cd chimein
@@ -71,9 +71,9 @@ vp run deploy
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-For comments in your static HTML, use the [Astro component or the Hugo partial](docs/integrations.md).
+To bake comments into static HTML, use the [Astro component or Hugo partial](docs/integrations.md).
 
-**3. Moderate**
+**3. Moderate comments**
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
@@ -85,14 +85,14 @@ Prebuilt binaries are on the [releases page](https://github.com/BlackHole1/chime
 
 ## Documentation
 
-| Guide                                  | What is in it                                   |
-| -------------------------------------- | ----------------------------------------------- |
-| [Deploy and configure](docs/deploy.md) | Every option, per-language rules, rate limiting |
-| [Integrations](docs/integrations.md)   | Astro, Hugo, plain HTML, scheduled rebuilds     |
-| [Appearance](docs/appearance.md)       | Themes, palettes, light and dark, your own CSS  |
-| [CLI](cli/README.md)                   | Every moderation command                        |
-| [HTTP API](docs/api.md)                | The routes behind the widget and the CLI        |
-| [Contributing](CONTRIBUTING.md)        | Run it locally, repository layout               |
+| Guide                                  | Covers                                             |
+| -------------------------------------- | -------------------------------------------------- |
+| [Deploy and configure](docs/deploy.md) | All options, per-language rules, rate limiting     |
+| [Integrations](docs/integrations.md)   | Astro, Hugo, plain HTML, scheduled rebuilds        |
+| [Appearance](docs/appearance.md)       | Themes, palettes, light and dark modes, custom CSS |
+| [CLI](cli/README.md)                   | All moderation commands                            |
+| [HTTP API](docs/api.md)                | Endpoints behind the widget and CLI                |
+| [Contributing](CONTRIBUTING.md)        | Local development and repository layout            |
 
 ## License
 

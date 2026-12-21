@@ -19,131 +19,146 @@ export interface Palette {
   colors: PaletteColors;
 }
 
+/**
+ * The built-in palettes follow well-known editor and terminal color schemes: GitHub (Primer),
+ * Solarized, Gruvbox, Catppuccin, Rosé Pine, Dracula and Nord. Every color is one the scheme
+ * publishes, with the exceptions below, where the published color is too faint for small text on
+ * the scheme's own background or on the surface the themes paint over it. Those were moved in
+ * lightness only, hue and chroma kept, until they reach the contrast the tests ask for:
+ *
+ * - solarized-light: muted (base01 #586e75), accent (blue #268bd2), danger (red #dc322f); the
+ *   border sits between base2 and base1
+ * - catppuccin-latte: accent (mauve #8839ef), danger (red #d20f39)
+ * - rose-pine-dawn: text (#575279), muted (subtle #797593), danger (love #b4637a)
+ * - dracula: muted (comment #6272a4), danger (red #ff5555)
+ * - nord: muted (nord3 #4c566a), danger (nord11 #bf616a)
+ * - gruvbox-dark: danger (bright red #fb4934)
+ */
 export const palettes: Array<Palette> = [
   {
-    name: "paper",
+    name: "github-light",
     scheme: "light",
     colors: {
       bg: "#ffffff",
-      text: "#232323",
-      muted: "#6b6b6b",
-      border: "#c9c9c9",
-      accent: "#8f5200",
-      danger: "#b3261e",
+      text: "#1f2328",
+      muted: "#59636e",
+      border: "#d1d9e0",
+      accent: "#0969da",
+      danger: "#d1242f",
     },
   },
   {
-    name: "manila",
+    name: "solarized-light",
     scheme: "light",
     colors: {
-      bg: "#f6f1e3",
-      text: "#33302a",
-      muted: "#6c6351",
-      border: "#cfc5ac",
-      accent: "#9a3b0c",
-      danger: "#a52a1c",
+      bg: "#fdf6e3",
+      text: "#073642",
+      muted: "#566c73",
+      border: "#c5c8be",
+      accent: "#006db2",
+      danger: "#cd1e21",
     },
   },
   {
-    name: "glacier",
+    name: "gruvbox-light",
     scheme: "light",
     colors: {
-      bg: "#f3f6fa",
-      text: "#1c2733",
-      muted: "#566676",
-      border: "#c3cfdb",
-      accent: "#0b57a4",
-      danger: "#b0282d",
+      bg: "#fbf1c7",
+      text: "#3c3836",
+      muted: "#665c54",
+      border: "#d5c4a1",
+      accent: "#076678",
+      danger: "#9d0006",
     },
   },
   {
-    name: "moss",
+    name: "catppuccin-latte",
     scheme: "light",
     colors: {
-      bg: "#f2f5ed",
-      text: "#222d1d",
-      muted: "#5a6850",
-      border: "#c5d0b9",
-      accent: "#2b6219",
-      danger: "#a8301f",
+      bg: "#eff1f5",
+      text: "#4c4f69",
+      muted: "#5c5f77",
+      border: "#bcc0cc",
+      accent: "#8535eb",
+      danger: "#cf0637",
     },
   },
   {
-    name: "blossom",
+    name: "rose-pine-dawn",
     scheme: "light",
     colors: {
-      bg: "#fbf3f5",
-      text: "#30212a",
-      muted: "#735b66",
-      border: "#e0c8d0",
-      accent: "#a01f55",
-      danger: "#b02a1a",
+      bg: "#faf4ed",
+      text: "#534e75",
+      muted: "#6a6683",
+      border: "#cecacd",
+      accent: "#286983",
+      danger: "#a05169",
     },
   },
   {
-    name: "terminal",
+    name: "github-dark",
     scheme: "dark",
     colors: {
-      bg: "#1c1e21",
-      text: "#d9d6cd",
-      muted: "#96938b",
-      border: "#4a4d53",
-      accent: "#e6b84c",
-      danger: "#ff8f80",
+      bg: "#0d1117",
+      text: "#f0f6fc",
+      muted: "#9198a1",
+      border: "#3d444d",
+      accent: "#4493f8",
+      danger: "#f85149",
     },
   },
   {
-    name: "midnight",
+    name: "dracula",
     scheme: "dark",
     colors: {
-      bg: "#0f1626",
-      text: "#d5dcec",
-      muted: "#8792ab",
-      border: "#2f3b56",
-      accent: "#7fb2ff",
-      danger: "#ff8f8f",
+      bg: "#282a36",
+      text: "#f8f8f2",
+      muted: "#8c9ed2",
+      border: "#44475a",
+      accent: "#ff79c6",
+      danger: "#ff736f",
     },
   },
   {
-    name: "forest",
+    name: "nord",
     scheme: "dark",
     colors: {
-      bg: "#14201a",
-      text: "#d3dccf",
-      muted: "#8a9889",
-      border: "#34473b",
-      accent: "#8fd17a",
-      danger: "#ff9a85",
+      bg: "#2e3440",
+      text: "#d8dee9",
+      muted: "#9da9bf",
+      border: "#4c566a",
+      accent: "#88c0d0",
+      danger: "#f08d95",
     },
   },
   {
-    name: "plum",
+    name: "catppuccin-mocha",
     scheme: "dark",
     colors: {
-      bg: "#1f1724",
-      text: "#e0d6e4",
-      muted: "#9b8ca7",
-      border: "#473852",
-      accent: "#e58fc4",
-      danger: "#ff9488",
+      bg: "#1e1e2e",
+      text: "#cdd6f4",
+      muted: "#9399b2",
+      border: "#45475a",
+      accent: "#cba6f7",
+      danger: "#f38ba8",
     },
   },
   {
-    name: "ember",
+    name: "gruvbox-dark",
     scheme: "dark",
     colors: {
-      bg: "#211a17",
-      text: "#e6dbd2",
-      muted: "#a39387",
-      border: "#4c3e36",
-      accent: "#ff9166",
-      danger: "#ff8a9a",
+      bg: "#282828",
+      text: "#ebdbb2",
+      muted: "#a89984",
+      border: "#504945",
+      accent: "#fabd2f",
+      danger: "#ff6d55",
     },
   },
 ];
 
 /** Used when the section names no palette: one for a light page, one for a dark page. */
-export const defaultPalettes = { light: "paper", dark: "terminal" } as const;
+export const defaultPalettes = { light: "github-light", dark: "github-dark" } as const;
 
 export const colorNames = ["bg", "text", "muted", "border", "accent", "danger"] as const;
 
@@ -155,6 +170,21 @@ function channel(value: number): number {
 function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);
   return 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+/** How much of the text color base.css mixes into the background for --chimein-surface. */
+const SURFACE_TEXT = 0.06;
+
+/** The opaque color of --chimein-surface on the palette's background. */
+export function surface(colors: PaletteColors): string {
+  const [bg, text] = [colors.bg, colors.text].map((hex) => Number.parseInt(hex.slice(1), 16)) as [
+    number,
+    number,
+  ];
+  const mixed = [16, 8, 0].map((shift) =>
+    Math.round(((bg >> shift) & 255) * (1 - SURFACE_TEXT) + ((text >> shift) & 255) * SURFACE_TEXT),
+  );
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** WCAG 2 contrast ratio between two #rrggbb colors. */

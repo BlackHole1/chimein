@@ -1,5 +1,7 @@
 # Deploy and configure
 
+**English** | [简体中文](zh-CN/deploy.md) | [繁體中文](zh-TW/deploy.md) | [日本語](ja/deploy.md)
+
 ## Deploy the Worker
 
 Requires Node 22.18+ and [Vite+](https://viteplus.dev) (`vp`).
@@ -28,7 +30,7 @@ Edit `packages/worker/chimein.config.ts`. Everything is optional.
 | ------------------ | ------------ | -------------------------------------------------------------------------- |
 | `fields.name`      | `"optional"` | `"optional"`, `"required"` or `"hidden"`                                   |
 | `fields.email`     | `"optional"` | Same. Emails are never sent to browsers.                                   |
-| `minWords`         | `2`          | Minimum length. "你好" is 2, "hello world" is 2.                           |
+| `minWords`         | `2`          | Minimum number of words. "你好" is 2, "hello world" is 2.                  |
 | `showMinWordsHint` | `false`      | Show the rule in the textarea placeholder                                  |
 | `maxLength`        | `5000`       | Maximum length in characters                                               |
 | `premoderation`    | `true`       | Hide comments until approved                                               |

@@ -12,9 +12,9 @@ export interface Appearance {
   theme?: string | null;
   /** Pins one palette, whatever color scheme the page is in. */
   palette?: string | null;
-  /** Palette for a light page. The stylesheet defaults to "paper". */
+  /** Palette for a light page. The stylesheet defaults to "github-light". */
   light?: string | null;
-  /** Palette for a dark page. The stylesheet defaults to "terminal". */
+  /** Palette for a dark page. The stylesheet defaults to "github-dark". */
   dark?: string | null;
   /** Paints the palette's own background behind the section instead of sitting on the page's. */
   boxed?: boolean | null;

@@ -295,13 +295,13 @@ describe("build time rendering", () => {
     await api.approve((await api.post({ page: "/other/", body: "Elsewhere entirely" })).id);
 
     const html = (
-      await api.call("GET", "/api/comments.html?page=/post/&locale=zh&theme=thread&palette=ember")
+      await api.call("GET", "/api/comments.html?page=/post/&locale=zh&theme=thread&palette=dracula")
     ).data as string;
     expect(html).toContain(`id="chimein-${shown.id}"`);
     expect(html).toContain("Visible &lt;b&gt;comment&lt;/b&gt;");
     expect(html).toContain(`data-api="${ORIGIN}"`);
     expect(html).toContain('data-chimein-theme="thread"');
-    expect(html).toContain('data-chimein-palette="ember"');
+    expect(html).toContain('data-chimein-palette="dracula"');
     expect(html).toContain("发表评论");
     expect(html).not.toContain("Hidden comment");
 
