@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | [简体中文](../zh-CN/contributing.md) | **繁體中文** | [日本語](../ja/contributing.md)
 
-歡迎提出 issue 和 pull request。儲存庫裡的一切都以英文撰寫，唯一的例外是 `docs/readme/` 和 `docs/<language>/` 裡的翻譯。修改 README 或任何一份文件時，請在同一個 pull request 裡更新它的翻譯。
+歡迎提出 issue 和 pull request。儲存庫裡的一切都以英文撰寫，唯一的例外是 `docs/readme/` 和 `docs/<language>/` 裡的翻譯，以及 `design/locales.ts` 裡翻譯版配圖的文案。修改 README 或任何一份文件時，請在同一個 pull request 裡更新它的翻譯。
 
 ## 開發
 
@@ -14,7 +14,7 @@ vp run dev            # Worker 在 http://127.0.0.1:8787，搭配本機 D1 資�
 vp run test           # 全部單元測試
 vp check              # 格式化、lint、型別檢查
 vp run design         # 在 design/themes.html 預覽每個主題和色調
-vp run shots          # 重拍 docs/assets 裡的圖片 (需要 Chrome)
+vp run shots          # 重拍 docs/assets 裡所有語言的圖片 (需要 Chrome)
 vp run ready          # CI 執行的內容: check、test、build
 ```
 

@@ -89,7 +89,9 @@ Every comment is a pull quote behind a bar, signed underneath.
 ### Type
 
 A theme sets `--chimein-font`, `--chimein-font-size` and `--chimein-line-height`; override them on
-`.chimein` to use your site's type, for example `--chimein-font: inherit`.
+`.chimein` to use your site's type, for example `--chimein-font: inherit`. The themes name their
+Chinese, Japanese and Korean fonts through `--chimein-cjk` and `--chimein-cjk-serif`, which follow
+the language of the section.
 
 ## Palettes
 

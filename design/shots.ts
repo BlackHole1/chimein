@@ -1,6 +1,8 @@
-// Photographs every shot of showcase.html into docs/assets with headless Chrome.
-// Run it through `vp run shots`, which builds the widget first. Pass ids to retake only some:
-//   node design/shots.ts hero-light hero-dark
+// Photographs every shot of showcase.html into docs/assets with headless Chrome: English at the
+// root, each translation in a folder named after its language.
+// Run it through `vp run shots`, which builds the widget first. Pass names to retake only some.
+// A bare name means that picture in every language:
+//   node design/shots.ts hero-light ja/flow-dark
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,12 +34,17 @@ mkdirSync(out, { recursive: true });
 
 const all = JSON.parse(readFileSync(new URL("showcase.json", here), "utf8")) as Array<Shot>;
 const wanted = process.argv.slice(2);
-const shots = wanted.length > 0 ? all.filter((shot) => wanted.includes(shot.id)) : all;
+const name = (shot: Shot) => (shot.dir ? `${shot.dir}/${shot.id}` : shot.id);
+const shots =
+  wanted.length > 0
+    ? all.filter((shot) => wanted.includes(shot.id) || wanted.includes(name(shot)))
+    : all;
 
 const profile = mkdtempSync(join(tmpdir(), "chimein-shots-"));
 try {
   for (const shot of shots) {
-    const file = join(out, `${shot.id}.png`);
+    mkdirSync(join(out, shot.dir), { recursive: true });
+    const file = join(out, shot.dir, `${shot.id}.png`);
     execFileSync(
       chrome,
       [
@@ -49,7 +56,7 @@ try {
         `--window-size=${WIDTH},${shot.height}`,
         "--default-background-color=00000000",
         `--screenshot=${file}`,
-        `${page}#${shot.id}`,
+        `${page}#${name(shot)}`,
       ],
       { stdio: "ignore" },
     );
@@ -61,7 +68,7 @@ try {
     } catch {
       // Not installed, or the result would have been larger. The picture is fine either way.
     }
-    console.log(`${shot.id}.png ${(statSync(file).size / 1024).toFixed(0)} KB`);
+    console.log(`${name(shot)}.png ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
 } finally {
   rmSync(profile, { recursive: true, force: true });

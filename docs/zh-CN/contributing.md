@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | **简体中文** | [繁體中文](../zh-TW/contributing.md) | [日本語](../ja/contributing.md)
 
-欢迎提交 issue 和 pull request。仓库里的所有内容都用英文书写，`docs/readme/` 和 `docs/<language>/` 里的译文是唯一的例外。修改 README 或某篇文档时，请在同一个 pull request 里更新它的译文。
+欢迎提交 issue 和 pull request。仓库里的所有内容都用英文书写，`docs/readme/` 和 `docs/<language>/` 里的译文，以及 `design/locales.ts` 里译文配图的文案，是唯一的例外。修改 README 或某篇文档时，请在同一个 pull request 里更新它的译文。
 
 ## 开发
 
@@ -14,7 +14,7 @@ vp run dev            # Worker 运行在 http://127.0.0.1:8787，带本地 D1 �
 vp run test           # 全部单元测试
 vp check              # 格式化、lint、类型检查
 vp run design         # 在 design/themes.html 里预览每个主题和色调
-vp run shots          # 重拍 docs/assets 里的图片 (需要 Chrome)
+vp run shots          # 重拍 docs/assets 里所有语言的图片 (需要 Chrome)
 vp run ready          # CI 跑的内容: check、test、build
 ```
 

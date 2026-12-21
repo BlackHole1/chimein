@@ -3,8 +3,8 @@
 [English](../appearance.md) | [简体中文](../zh-CN/appearance.md) | [繁體中文](../zh-TW/appearance.md) | **日本語**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 のテーマ" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/ja/themes-dark.png">
+  <img src="../assets/ja/themes-light.png" alt="10 のテーマ" width="100%">
 </picture>
 
 選ぶものは互いに独立した 2 つです。**テーマ**はレイアウトを、**パレット**は色を決めます。どちらも同じマークアップに対する CSS なので、切り替えても書き込み済みの HTML は変わりません。
@@ -27,69 +27,69 @@
 
 メーリングリスト風。等幅フォントで装飾はなく、返信は罫線文字のツリーで描かれます。
 
-![plaintext テーマ](../assets/theme-plaintext.png)
+![plaintext テーマ](../assets/ja/theme-plaintext.png)
 
 ### `marginalia`
 
 記事の余白に記したメモ風。セリフ体で、日付は左側にはみ出し、罫線入りの用紙のように見えます。
 
-![marginalia テーマ](../assets/theme-marginalia.png)
+![marginalia テーマ](../assets/ja/theme-marginalia.png)
 
 ### `thread`
 
 丸いアバターを線でつなぐので、会話の形がひと目でわかります。
 
-![thread テーマ](../assets/theme-thread.png)
+![thread テーマ](../assets/ja/theme-thread.png)
 
 ### `stamp`
 
 太い輪郭線とくっきりした影。ボタンは押すと沈みます。
 
-![stamp テーマ](../assets/theme-stamp.png)
+![stamp テーマ](../assets/ja/theme-stamp.png)
 
 ### `bubble`
 
 チャット風。コメントはすべて吹き出しになり、フォームはメッセージ入力バーになります。
 
-![bubble テーマ](../assets/theme-bubble.png)
+![bubble テーマ](../assets/ja/theme-bubble.png)
 
 ### `card`
 
 コメントごとに柔らかい印象のカード。返信は線からぶら下がる小さめのカードです。
 
-![card テーマ](../assets/theme-card.png)
+![card テーマ](../assets/ja/theme-card.png)
 
 ### `timeline`
 
 1 本の線の上にコメントごとの点が並び、日付が先頭に来ます。変更履歴のような見た目です。
 
-![timeline テーマ](../assets/theme-timeline.png)
+![timeline テーマ](../assets/ja/theme-timeline.png)
 
 ### `compact`
 
 長い議論に向いた高密度のレイアウト。メタ情報は小さな 1 行にまとめ、深さはインデントガイドで示します。
 
-![compact テーマ](../assets/theme-compact.png)
+![compact テーマ](../assets/ja/theme-compact.png)
 
 ### `forum`
 
 イシュートラッカー風。ヘッダー帯の付いたボックスの外側にアバターが置かれます。
 
-![forum テーマ](../assets/theme-forum.png)
+![forum テーマ](../assets/ja/theme-forum.png)
 
 ### `quote`
 
 コメントはすべて縦線の付いた引用文になり、その下に署名が入ります。
 
-![quote テーマ](../assets/theme-quote.png)
+![quote テーマ](../assets/ja/theme-quote.png)
 
 ### 書体
 
-テーマは `--chimein-font`、`--chimein-font-size`、`--chimein-line-height` を設定します。サイトの書体を使うには、`.chimein` でこれらを上書きします。たとえば `--chimein-font: inherit` のように指定します。
+テーマは `--chimein-font`、`--chimein-font-size`、`--chimein-line-height` を設定します。サイトの書体を使うには、`.chimein` でこれらを上書きします。たとえば `--chimein-font: inherit` のように指定します。テーマは中国語、日本語、韓国語のフォントを `--chimein-cjk` と `--chimein-cjk-serif` で指定しており、これらはコメント欄の言語に従います。
 
 ## パレット
 
-![10 のパレット](../assets/palettes.png)
+![10 のパレット](../assets/ja/palettes.png)
 
 ライト: `github-light`、`solarized-light`、`gruvbox-light`、`catppuccin-latte`、`rose-pine-dawn`。ダーク: `github-dark`、`dracula`、`nord`、`catppuccin-mocha`、`gruvbox-dark`。
 

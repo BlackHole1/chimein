@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
-    <img src="../assets/hero-light.png" alt="chimein: 個人部落格的留言系統，託管在你的 Cloudflare 帳號上" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-TW/hero-dark.png">
+    <img src="../assets/zh-TW/hero-light.png" alt="chimein: 個人部落格的留言系統，託管在你的 Cloudflare 帳號上" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 
 - **資料歸你**: 不用登入，沒有第三方嵌入，沒有追蹤。免費額度就夠用。
 - **對 SEO 友善**: 留言在建置時直接寫進靜態 HTML。
-- **先審後發**: 在終端機裡核准之前，留言不會公開。
+- **審核可選**: 可以讓新留言等你在終端機裡核准後再公開，也可以關掉審核，送出後直接公開。
 - **回覆與按讚**: 回覆最多巢狀 3 層，不需要帳號。
 - **草稿會保留**: 草稿、名字和信箱在重新整理後依然還在。
 - **10 個主題，10 個色調**: 從 GitHub 到 Dracula，也可以用 CSS 變數打造自己的。
@@ -33,22 +33,17 @@
 ## 運作方式
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/flow-dark.png">
-  <img src="../assets/flow-light.png" alt="讀者留言，你來審核，建置時寫入 HTML，瀏覽器補上最新留言" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-TW/flow-dark.png">
+  <img src="../assets/zh-TW/flow-light.png" alt="讀者留言，需要的話由你審核，建置時寫入 HTML，瀏覽器補上最新留言" width="100%">
 </picture>
-
-1. 讀者留言: 名字和信箱可以不填，Worker 把留言存進你的 D1。
-2. 你來審核: 用 `chimein review` 在終端機裡處理佇列，核准之前只有作者本人看得到。
-3. 建置時寫入: 核准的留言變成靜態 HTML，搜尋引擎可以讀到。
-4. 瀏覽器補齊: 頁面載入後，補上最近一次建置之後的新留言。
 
 ## 主題
 
 主題決定版面，色調決定 6 個顏色。任何主題都能搭配任何色調。[查看全部](../zh-TW/appearance.md)。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 個主題: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-TW/themes-dark.png">
+  <img src="../assets/zh-TW/themes-light.png" alt="10 個主題: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
 </picture>
 
 ## 快速開始
@@ -75,7 +70,9 @@ vp run deploy
 
 想把留言寫進靜態 HTML，請使用 [Astro 元件或 Hugo partial](../zh-TW/integrations.md)。
 
-**3. 審核留言**
+**3. 審核留言，或者關閉審核**
+
+預設開啟審核: 留言要等你用 CLI 核准後才公開。不想審核的話，在[設定](../zh-TW/deploy.md#設定)裡設定 `premoderation: false`，留言送出後直接公開，之後仍然可以用 CLI 刪除。
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest

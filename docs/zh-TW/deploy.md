@@ -31,7 +31,7 @@ Worker 在同一個來源 (origin) 下提供 API、小工具 (`/chimein.js`) 和
 | `minWords`         | `2`          | 最少字數。「你好」算 2，"hello world" 也算 2。           |
 | `showMinWordsHint` | `false`      | 在文字輸入框的 placeholder 裡顯示這條規則                |
 | `maxLength`        | `5000`       | 最大長度，以字元計                                       |
-| `premoderation`    | `true`       | 核准之前隱藏留言                                         |
+| `premoderation`    | `true`       | 留言先等你核准再公開。設為 `false` 則送出後直接公開。    |
 | `maxDepth`         | `3`          | 巢狀層數。設為 `1` 就會關閉回覆。                        |
 | `likes`            | `true`       | 顯示按讚按鈕                                             |
 | `rateLimit`        | `true`       | 已綁定 Rate Limiting 時使用該綁定                        |

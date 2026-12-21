@@ -13,7 +13,7 @@ vp run -r build
 vp run ready          # check + test + build, the same thing CI runs
 vp run dev            # Worker on http://127.0.0.1:8787 with a local D1
 vp run design         # writes design/themes.html: every theme with every palette
-vp run shots          # retakes docs/assets/*.png from design/showcase.ts (needs Chrome)
+vp run shots          # retakes the pictures in docs/assets, in every language (needs Chrome)
 cd cli && gofmt -l . && go vet ./... && go test ./...
 ```
 
@@ -36,7 +36,8 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 
 - **English only.** Code, comments, docs, commit messages, sample data and example sites are in
   English. The exceptions are real features: the locale strings in `packages/core/src/i18n.ts`,
-  tests of CJK word counting, and the translations in `docs/readme/` and `docs/<lang>/`.
+  tests of CJK word counting, the translations in `docs/readme/` and `docs/<lang>/`, and the
+  words of their pictures in `design/locales.ts`.
 - **One renderer.** All comment markup comes from `packages/core/src/render.ts`. The Worker, the
   widget, Astro and the design pages call it, so baked HTML and live HTML are identical. Do not
   build comment HTML anywhere else.
@@ -76,6 +77,15 @@ Everything is translated into `zh-CN`, `zh-TW` and `ja`: the README in
 `deploy.md`, `integrations.md`, `appearance.md`, `api.md`, `cli.md` and `contributing.md`. When the
 English text changes, update the three translations in the same change. Their links and pictures
 are relative to their own folder, and translated pages link to translated pages.
+
+The pictures are translated too. English ones sit in `docs/assets/`, the others in
+`docs/assets/<lang>/` under the same file names, and a translated page uses the pictures of its own
+language. Their words (the hero lines, the flow steps and the sample comments) come from
+`design/locales.ts`: when you change the English entry, change the other three and run
+`vp run shots`.
+
+Moderation is a setting (`premoderation`, on by default), not a requirement. Docs and pictures must
+not describe approval as a step every comment goes through.
 
 ## Releases
 

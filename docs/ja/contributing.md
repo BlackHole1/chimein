@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | [简体中文](../zh-CN/contributing.md) | [繁體中文](../zh-TW/contributing.md) | **日本語**
 
-Issue とプルリクエストを歓迎します。リポジトリ内のものはすべて英語で書かれています。唯一の例外は `docs/readme/` と `docs/<language>/` にある翻訳です。README やガイドを変更するときは、同じプルリクエストでその翻訳も更新してください。
+Issue とプルリクエストを歓迎します。リポジトリ内のものはすべて英語で書かれています。唯一の例外は `docs/readme/` と `docs/<language>/` にある翻訳と、`design/locales.ts` にある翻訳版の画像の文言です。README やガイドを変更するときは、同じプルリクエストでその翻訳も更新してください。
 
 ## 開発する
 
@@ -14,7 +14,7 @@ vp run dev            # Worker を http://127.0.0.1:8787 で起動 (ローカル
 vp run test           # すべてのユニットテスト
 vp check              # フォーマット、lint、型チェック
 vp run design         # すべてのテーマとパレットを design/themes.html でプレビュー
-vp run shots          # docs/assets の画像を撮り直す (Chrome が必要)
+vp run shots          # docs/assets の画像をすべての言語で撮り直す (Chrome が必要)
 vp run ready          # CI と同じ内容: check、test、build
 ```
 

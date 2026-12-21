@@ -3,8 +3,9 @@
 **English** | [简体中文](docs/zh-CN/contributing.md) | [繁體中文](docs/zh-TW/contributing.md) | [日本語](docs/ja/contributing.md)
 
 Issues and pull requests are welcome. Everything in the repository is written in English; the
-translations in `docs/readme/` and `docs/<language>/` are the one exception. When you change the
-README or a guide, update its translations in the same pull request.
+translations in `docs/readme/` and `docs/<language>/`, and the words of their pictures in
+`design/locales.ts`, are the one exception. When you change the README or a guide, update its
+translations in the same pull request.
 
 ## Develop
 
@@ -16,7 +17,7 @@ vp run dev            # Worker on http://127.0.0.1:8787 with a local D1 database
 vp run test           # all unit tests
 vp check              # format, lint, type check
 vp run design         # preview every theme and palette in design/themes.html
-vp run shots          # retake the pictures in docs/assets (needs Chrome)
+vp run shots          # retake the pictures in docs/assets, in every language (needs Chrome)
 vp run ready          # what CI runs: check, test, build
 ```
 

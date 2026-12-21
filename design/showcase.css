@@ -123,6 +123,8 @@ body {
 }
 .tile .chimein {
   inline-size: 390px;
+  /* Short comments must not leave a strip of the page under the palette. */
+  min-block-size: calc(100% / 0.618);
   zoom: 0.618;
   padding: 22px 22px 0;
 }

@@ -31,7 +31,7 @@ Worker 在同一个源下提供 API、挂件 (`/chimein.js`) 和它的样式表 
 | `minWords`         | `2`          | 最少字数。"你好" 算 2，"hello world" 也算 2。            |
 | `showMinWordsHint` | `false`      | 在输入框的 placeholder 里显示这条规则                    |
 | `maxLength`        | `5000`       | 最大长度，按字符计                                       |
-| `premoderation`    | `true`       | 评论通过审核前不公开                                     |
+| `premoderation`    | `true`       | 评论先等你批准再公开。设为 `false` 则提交后直接公开。    |
 | `maxDepth`         | `3`          | 嵌套层数。`1` 表示关闭回复。                             |
 | `likes`            | `true`       | 显示点赞按钮                                             |
 | `rateLimit`        | `true`       | 绑定了 Rate Limiting 时启用限流                          |

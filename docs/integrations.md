@@ -50,13 +50,15 @@ based generators.
 
 ## How rendering works
 
-1. **Build time**: the integration downloads all approved comments in one request and writes the
+1. **Build time**: the integration downloads all public comments in one request and writes the
    finished HTML into each page. Pages without comments still get the form.
 2. **In the browser**: the widget fetches the current comments of the page. If anything changed since
    the build it re-renders the thread, otherwise it leaves the HTML alone.
-3. **Your own comment**: after posting, the comment is stored in localStorage and shown with an
-   "Awaiting moderation" badge. On later visits the widget asks the Worker for its status by id.
-   Approved comments turn into regular ones, rejected ones are marked "Not approved".
+3. **Your own comment**: with `premoderation` on (the default), a new comment is stored in
+   localStorage and shown only to its author, with an "Awaiting moderation" badge. On later visits
+   the widget asks the Worker for its status by id. Approved comments turn into regular ones,
+   rejected ones are marked "Not approved". With `premoderation` off, a comment is public as soon
+   as it is posted.
 
 To keep the static HTML fresh without pushing commits, rebuild on a schedule. See
 [`examples/github-actions/refresh-comments.yml`](../examples/github-actions/refresh-comments.yml).

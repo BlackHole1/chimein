@@ -3,8 +3,8 @@
 [English](../appearance.md) | [简体中文](../zh-CN/appearance.md) | **繁體中文** | [日本語](../ja/appearance.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 個主題" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-TW/themes-dark.png">
+  <img src="../assets/zh-TW/themes-light.png" alt="10 個主題" width="100%">
 </picture>
 
 2 個各自獨立的選擇: **主題**決定版面，**色調**決定顏色。全都是套在同一份標記上的 CSS，所以切換時，建置時寫入的 HTML 完全不變。
@@ -27,69 +27,69 @@
 
 像郵遞論壇。等寬字型，沒有任何裝飾，回覆用框線字元畫成樹狀。
 
-![plaintext 主題](../assets/theme-plaintext.png)
+![plaintext 主題](../assets/zh-TW/theme-plaintext.png)
 
 ### `marginalia`
 
 像寫在文章頁邊的筆記。襯線字型，日期懸掛在左側，橫線紙底紋。
 
-![marginalia 主題](../assets/theme-marginalia.png)
+![marginalia 主題](../assets/zh-TW/theme-marginalia.png)
 
 ### `thread`
 
 圓形頭像由軸線串連，對話的脈絡一目了然。
 
-![thread 主題](../assets/theme-thread.png)
+![thread 主題](../assets/zh-TW/theme-thread.png)
 
 ### `stamp`
 
 粗外框搭配硬邊陰影，按鈕按下去會下沉。
 
-![stamp 主題](../assets/theme-stamp.png)
+![stamp 主題](../assets/zh-TW/theme-stamp.png)
 
 ### `bubble`
 
 像聊天室。每則留言都是對話泡泡，表單是訊息輸入列。
 
-![bubble 主題](../assets/theme-bubble.png)
+![bubble 主題](../assets/zh-TW/theme-bubble.png)
 
 ### `card`
 
 每則留言是一張柔和的卡片。回覆是掛在軸線上的較小卡片。
 
-![card 主題](../assets/theme-card.png)
+![card 主題](../assets/zh-TW/theme-card.png)
 
 ### `timeline`
 
 一條軸線，每則留言一個圓點，日期排在最前面，像變更紀錄。
 
-![timeline 主題](../assets/theme-timeline.png)
+![timeline 主題](../assets/zh-TW/theme-timeline.png)
 
 ### `compact`
 
 緊湊，適合長篇討論。中繼資訊只占一小行，用縮排參考線表示層級。
 
-![compact 主題](../assets/theme-compact.png)
+![compact 主題](../assets/zh-TW/theme-compact.png)
 
 ### `forum`
 
 像 issue 追蹤系統。頭像站在方框外，方框帶有標題列。
 
-![forum 主題](../assets/theme-forum.png)
+![forum 主題](../assets/zh-TW/theme-forum.png)
 
 ### `quote`
 
 每則留言都是直線旁的一段醒目引文，署名在下方。
 
-![quote 主題](../assets/theme-quote.png)
+![quote 主題](../assets/zh-TW/theme-quote.png)
 
 ### 文字排版
 
-主題會設定 `--chimein-font`、`--chimein-font-size` 和 `--chimein-line-height`。在 `.chimein` 上覆寫它們，就能沿用你網站的文字排版，例如 `--chimein-font: inherit`。
+主題會設定 `--chimein-font`、`--chimein-font-size` 和 `--chimein-line-height`。在 `.chimein` 上覆寫它們，就能沿用你網站的文字排版，例如 `--chimein-font: inherit`。主題透過 `--chimein-cjk` 和 `--chimein-cjk-serif` 指定中文、日文和韓文字型，它們會跟隨留言區的語言。
 
 ## 色調
 
-![10 個色調](../assets/palettes.png)
+![10 個色調](../assets/zh-TW/palettes.png)
 
 淺色: `github-light`、`solarized-light`、`gruvbox-light`、`catppuccin-latte`、`rose-pine-dawn`。深色: `github-dark`、`dracula`、`nord`、`catppuccin-mocha`、`gruvbox-dark`。
 

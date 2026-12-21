@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
-    <img src="../assets/hero-light.png" alt="chimein: 自分の Cloudflare アカウントで動かす、個人ブログのためのコメントシステム" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/ja/hero-dark.png">
+    <img src="../assets/ja/hero-light.png" alt="chimein: 自分の Cloudflare アカウントで動かす、個人ブログのためのコメントシステム" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 
 - **データは自分のもの**: ログイン不要、サードパーティの埋め込みなし、トラッカーなし。無料枠で十分に動きます。
 - **SEO に強い**: コメントはビルド時に静的 HTML へ書き込まれます。
-- **事前モデレーション**: ターミナルで承認するまで公開されません。
+- **モデレーションは任意**: ターミナルで承認するまで新しいコメントを保留することも、すぐに公開することもできます。
 - **返信といいね**: 返信は最大 3 階層まで、アカウント不要。
 - **下書きが消えない**: 下書き、名前、メールアドレスは再読み込みしても残ります。
 - **10 のテーマと 10 のパレット**: GitHub から Dracula まで。CSS 変数で独自のものも作れます。
@@ -33,22 +33,17 @@
 ## 仕組み
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/flow-dark.png">
-  <img src="../assets/flow-light.png" alt="読者が書き、あなたが承認し、ビルドが HTML に書き込み、ウィジェットが最新分を補う" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/ja/flow-dark.png">
+  <img src="../assets/ja/flow-light.png" alt="読者が書き、必要ならあなたが承認し、ビルドが HTML に書き込み、ウィジェットが最新分を補う" width="100%">
 </picture>
-
-1. 読者が書く: 名前とメールアドレスは任意です。Worker がコメントをあなたの D1 に保存します。
-2. あなたが承認する: `chimein review` でターミナルからキューを処理します。承認されるまでは投稿者本人にしか見えません。
-3. ビルドが書き込む: 承認されたコメントは静的 HTML になり、検索エンジンが読めます。
-4. ウィジェットが補う: ブラウザでは、最後のビルド以降に投稿されたコメントを追加します。
 
 ## テーマ
 
 テーマはレイアウトを、パレットは 6 つの色を決めます。どのテーマもどのパレットとも組み合わせられます。[すべて見る](../ja/appearance.md)。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 のテーマ: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/ja/themes-dark.png">
+  <img src="../assets/ja/themes-light.png" alt="10 のテーマ: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
 </picture>
 
 ## クイックスタート
@@ -75,7 +70,9 @@ vp run deploy
 
 コメントを静的 HTML に書き込むには、[Astro コンポーネントまたは Hugo partial](../ja/integrations.md) を使ってください。
 
-**3. コメントをモデレーションする**
+**3. コメントをモデレーションする、またはモデレーションを無効にする**
+
+事前モデレーションは既定で有効です。コメントは CLI で承認すると公開されます。モデレーションが不要なら、[設定](../ja/deploy.md#設定する)で `premoderation: false` を指定すると、コメントはすぐに公開されます。その場合も CLI で削除できます。
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest

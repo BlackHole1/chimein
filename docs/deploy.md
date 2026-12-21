@@ -33,7 +33,7 @@ Edit `packages/worker/chimein.config.ts`. Everything is optional.
 | `minWords`         | `2`          | Minimum number of words. "你好" is 2, "hello world" is 2.                  |
 | `showMinWordsHint` | `false`      | Show the rule in the textarea placeholder                                  |
 | `maxLength`        | `5000`       | Maximum length in characters                                               |
-| `premoderation`    | `true`       | Hide comments until approved                                               |
+| `premoderation`    | `true`       | Hold comments until you approve them. `false` publishes them at once.      |
 | `maxDepth`         | `3`          | Nesting levels. `1` turns replies off.                                     |
 | `likes`            | `true`       | Show the like button                                                       |
 | `rateLimit`        | `true`       | Use the Rate Limiting binding when it is bound                             |

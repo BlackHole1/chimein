@@ -89,17 +89,22 @@ export const comments: Array<PublicComment> = [
 ];
 
 const config = toPublicConfig(resolveConfig({}));
-const ctx = createContext(config, comments, "en");
+
+/** The conversation with the bodies of another language (see locales.ts). */
+export function translate(bodies: Record<string, string>): Array<PublicComment> {
+  return comments.map((comment) => ({ ...comment, body: bodies[comment.id] ?? comment.body }));
+}
 
 /** A section in the states the widget produces at runtime: one like given, one reply form open. */
 export function thread(
   list: Array<PublicComment>,
   appearance: Appearance,
   replyTo?: string,
+  locale = "en",
 ): string {
   let section = renderSection(
     { config, comments: list },
-    { page: PAGE, locale: "en", boxed: true, ...appearance },
+    { page: PAGE, locale, boxed: true, ...appearance },
   );
   section = section.replace(
     /(id="chimein-a6"[\s\S]*?data-action="like" aria-pressed=)"false"/,
@@ -109,7 +114,7 @@ export function thread(
   if (target) {
     section = section.replace(
       new RegExp(`(id="chimein-${target.id}"[\\s\\S]*?</article>)`),
-      `$1${renderForm(ctx, target)}`,
+      `$1${renderForm(createContext(config, list, locale), target)}`,
     );
   }
   return section;

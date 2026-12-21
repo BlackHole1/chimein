@@ -26,7 +26,7 @@ on one Cloudflare Worker and one D1 database. Inspired by
 
 - **Yours**: no logins, no third-party embeds, no trackers. Free-tier friendly.
 - **SEO-friendly**: comments are baked into your static HTML at build time.
-- **Pre-moderated**: nothing goes public until you approve it from the terminal.
+- **Moderation is optional**: hold new comments until you approve them from the terminal, or publish them right away.
 - **Replies and likes**: replies nest up to 3 levels, with no accounts needed.
 - **Persistent drafts**: your draft, name, and email survive a reload.
 - **10 themes, 10 palettes**: from GitHub to Dracula, plus plain CSS variables to build your own.
@@ -36,7 +36,7 @@ on one Cloudflare Worker and one D1 database. Inspired by
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.png">
-  <img src="docs/assets/flow-light.png" alt="A reader writes, you approve, the build bakes it in, and the widget catches up" width="100%">
+  <img src="docs/assets/flow-light.png" alt="A reader writes, you approve if you want to, the build bakes it in, and the widget catches up" width="100%">
 </picture>
 
 ## Themes
@@ -73,7 +73,11 @@ vp run deploy
 
 To bake comments into static HTML, use the [Astro component or Hugo partial](docs/integrations.md).
 
-**3. Moderate comments**
+**3. Moderate comments, or switch moderation off**
+
+Premoderation is on by default: a comment is public once you approve it with the CLI. To skip
+moderation, set `premoderation: false` in [the config](docs/deploy.md#configure) and comments appear
+right away. The CLI can still delete them.
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest

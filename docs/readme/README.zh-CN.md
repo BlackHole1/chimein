@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/hero-dark.png">
-    <img src="../assets/hero-light.png" alt="chimein: 属于你自己的博客评论系统，托管在你自己的 Cloudflare 账号上" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-CN/hero-dark.png">
+    <img src="../assets/zh-CN/hero-light.png" alt="chimein: 属于你自己的博客评论系统，托管在你自己的 Cloudflare 账号上" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 
 - **数据归你**: 不用登录，没有第三方嵌入，没有追踪。免费额度就够用。
 - **对 SEO 友好**: 评论在构建时直接写进静态 HTML。
-- **先审后发**: 在终端里批准之前，评论不会公开。
+- **审核可选**: 可以让新评论等你在终端里批准后再公开，也可以关掉审核，提交后直接公开。
 - **回复与点赞**: 回复最多嵌套 3 层，不需要账号。
 - **草稿不丢**: 草稿、名字和邮箱在刷新后依然还在。
 - **10 个主题，10 个色调**: 从 GitHub 到 Dracula，也可以用 CSS 变量写自己的。
@@ -33,22 +33,17 @@
 ## 工作方式
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/flow-dark.png">
-  <img src="../assets/flow-light.png" alt="读者留言，你来审核，构建时写入 HTML，浏览器补上最新评论" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-CN/flow-dark.png">
+  <img src="../assets/zh-CN/flow-light.png" alt="读者留言，需要的话由你审核，构建时写入 HTML，浏览器补上最新评论" width="100%">
 </picture>
-
-1. 读者留言: 名字和邮箱可以不填，Worker 把评论存进你的 D1。
-2. 你来审核: 用 `chimein review` 在终端里处理队列，通过之前只有作者本人能看到。
-3. 构建时写入: 通过的评论变成静态 HTML，搜索引擎可以读到。
-4. 浏览器补齐: 页面加载后，补上最近一次构建之后的新评论。
 
 ## 主题
 
 主题决定布局，色调决定 6 个颜色，两者可以任意组合。[查看全部](../zh-CN/appearance.md)。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 个主题: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-CN/themes-dark.png">
+  <img src="../assets/zh-CN/themes-light.png" alt="10 个主题: plaintext、marginalia、thread、stamp、bubble、card、timeline、compact、forum、quote" width="100%">
 </picture>
 
 ## 快速开始
@@ -75,7 +70,9 @@ vp run deploy
 
 想把评论写进静态 HTML，请使用 [Astro 组件或 Hugo partial](../zh-CN/integrations.md)。
 
-**3. 审核评论**
+**3. 审核评论，或者关闭审核**
+
+默认开启审核: 评论要等你用 CLI 批准后才公开。不想审核的话，在[配置](../zh-CN/deploy.md#配置)里设置 `premoderation: false`，评论提交后直接公开，之后仍然可以用 CLI 删除。
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest

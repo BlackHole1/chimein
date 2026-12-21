@@ -3,8 +3,8 @@
 [English](../appearance.md) | **简体中文** | [繁體中文](../zh-TW/appearance.md) | [日本語](../ja/appearance.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/themes-dark.png">
-  <img src="../assets/themes-light.png" alt="10 个主题" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-CN/themes-dark.png">
+  <img src="../assets/zh-CN/themes-light.png" alt="10 个主题" width="100%">
 </picture>
 
 有 2 个互相独立的选择: **主题**决定布局，**色调**决定颜色。两者都只是作用在同一份标记上的 CSS，所以切换时已经写进页面的 HTML 不会变。
@@ -27,69 +27,69 @@
 
 像邮件列表。等宽字体，没有任何装饰，回复用框线字符画成一棵树。
 
-![plaintext 主题](../assets/theme-plaintext.png)
+![plaintext 主题](../assets/zh-CN/theme-plaintext.png)
 
 ### `marginalia`
 
 像写在文章页边的批注。衬线字体，日期悬挂在左侧，带横线的纸面。
 
-![marginalia 主题](../assets/theme-marginalia.png)
+![marginalia 主题](../assets/zh-CN/theme-marginalia.png)
 
 ### `thread`
 
 圆形头像之间用连线串起来，对话的结构一眼就能看清。
 
-![thread 主题](../assets/theme-thread.png)
+![thread 主题](../assets/zh-CN/theme-thread.png)
 
 ### `stamp`
 
 粗描边加硬阴影，按钮可以按下去。
 
-![stamp 主题](../assets/theme-stamp.png)
+![stamp 主题](../assets/zh-CN/theme-stamp.png)
 
 ### `bubble`
 
 像聊天。每条评论是一个对话气泡，表单是一条消息输入栏。
 
-![bubble 主题](../assets/theme-bubble.png)
+![bubble 主题](../assets/zh-CN/theme-bubble.png)
 
 ### `card`
 
 每条评论是一张柔和的卡片。回复是挂在一条连线上的小一号卡片。
 
-![card 主题](../assets/theme-card.png)
+![card 主题](../assets/zh-CN/theme-card.png)
 
 ### `timeline`
 
 一条竖线，每条评论对应一个圆点，日期排在最前，像更新日志。
 
-![timeline 主题](../assets/theme-timeline.png)
+![timeline 主题](../assets/zh-CN/theme-timeline.png)
 
 ### `compact`
 
 紧凑，适合长讨论。元信息只占一小行，用缩进参考线表示层级。
 
-![compact 主题](../assets/theme-compact.png)
+![compact 主题](../assets/zh-CN/theme-compact.png)
 
 ### `forum`
 
 像 issue 跟踪器。头像在框外，框顶有一条标题栏。
 
-![forum 主题](../assets/theme-forum.png)
+![forum 主题](../assets/zh-CN/theme-forum.png)
 
 ### `quote`
 
 每条评论是一段带竖线的醒目引文，署名在下方。
 
-![quote 主题](../assets/theme-quote.png)
+![quote 主题](../assets/zh-CN/theme-quote.png)
 
 ### 字体
 
-主题会设置 `--chimein-font`、`--chimein-font-size` 和 `--chimein-line-height`；想用你站点自己的字体，就在 `.chimein` 上覆盖它们，例如 `--chimein-font: inherit`。
+主题会设置 `--chimein-font`、`--chimein-font-size` 和 `--chimein-line-height`；想用你站点自己的字体，就在 `.chimein` 上覆盖它们，例如 `--chimein-font: inherit`。主题通过 `--chimein-cjk` 和 `--chimein-cjk-serif` 指定中文、日文和韩文字体，它们会跟随评论区的语言。
 
 ## 色调
 
-![10 个色调](../assets/palettes.png)
+![10 个色调](../assets/zh-CN/palettes.png)
 
 浅色: `github-light`、`solarized-light`、`gruvbox-light`、`catppuccin-latte`、`rose-pine-dawn`。深色: `github-dark`、`dracula`、`nord`、`catppuccin-mocha`、`gruvbox-dark`。
 

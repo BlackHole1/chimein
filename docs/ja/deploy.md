@@ -31,7 +31,7 @@ Worker は API、ウィジェット (`/chimein.js`)、そのスタイルシー�
 | `minWords`         | `2`          | 最小の語数。"你好" は 2、"hello world" も 2 です。                     |
 | `showMinWordsHint` | `false`      | このルールを textarea のプレースホルダーに表示する                     |
 | `maxLength`        | `5000`       | 最大の長さ (文字数)                                                    |
-| `premoderation`    | `true`       | 承認されるまでコメントを非表示にする                                   |
+| `premoderation`    | `true`       | 承認するまでコメントを保留する。`false` にするとすぐに公開される       |
 | `maxDepth`         | `3`          | ネストの階層数。`1` にすると返信が無効になります。                     |
 | `likes`            | `true`       | いいねボタンを表示する                                                 |
 | `rateLimit`        | `true`       | Rate Limiting バインディングがバインドされていれば使う                 |
