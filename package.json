@@ -7,11 +7,11 @@
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run -r test && vp run -r build",
-    "dev": "vp run @chimein/worker#dev",
+    "dev": "vp run @chimein-js/worker#dev",
     "test": "vp run -r test",
     "build": "vp run -r build",
-    "design": "vp run --filter @chimein/widget build && node design/build.ts",
-    "shots": "vp run --filter @chimein/widget build && node design/shots.ts",
+    "design": "vp run --filter @chimein-js/widget build && node design/build.ts",
+    "shots": "vp run --filter @chimein-js/widget build && node design/shots.ts",
     "bump": "node scripts/bump.ts"
   },
   "devDependencies": {

@@ -1,4 +1,4 @@
-import type { AdminComment, PublicComment, UserConfig } from "@chimein/core";
+import type { AdminComment, PublicComment, UserConfig } from "@chimein-js/core";
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { createApp } from "../src/app.ts";

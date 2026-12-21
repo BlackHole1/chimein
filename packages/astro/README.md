@@ -1,10 +1,10 @@
-# @chimein/astro
+# @chimein-js/astro
 
 Astro component that bakes chimein comments into the page at build time and loads the widget.
 
 ```astro
 ---
-import Comments from "@chimein/astro/Comments.astro";
+import Comments from "@chimein-js/astro/Comments.astro";
 ---
 
 <Comments

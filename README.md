@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/BlackHole1/chimein/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BlackHole1/chimein/ci.yml?branch=main&label=ci" alt="CI"></a>
   <a href="https://github.com/BlackHole1/chimein/releases"><img src="https://img.shields.io/github/v/release/BlackHole1/chimein" alt="Release"></a>
-  <a href="https://www.npmjs.com/package/@chimein/astro"><img src="https://img.shields.io/npm/v/%40chimein%2Fastro?label=%40chimein%2Fastro" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/@chimein-js/astro"><img src="https://img.shields.io/npm/v/%40chimein-js%2Fastro?label=%40chimein-js%2Fastro" alt="npm"></a>
   <a href="https://pkg.go.dev/github.com/BlackHole1/chimein/cli"><img src="https://pkg.go.dev/badge/github.com/BlackHole1/chimein/cli.svg" alt="Go Reference"></a>
   <img src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare Workers and D1">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/BlackHole1/chimein" alt="License"></a>

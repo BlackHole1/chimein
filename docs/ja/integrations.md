@@ -7,12 +7,12 @@
 ## Astro
 
 ```bash
-npm install @chimein/astro
+npm install @chimein-js/astro
 ```
 
 ```astro
 ---
-import Comments from "@chimein/astro/Comments.astro";
+import Comments from "@chimein-js/astro/Comments.astro";
 ---
 
 <Comments api="https://comments.example.com" light="solarized-light" dark="dracula" />
@@ -41,7 +41,7 @@ dark = "dracula"
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-この方法では、すべてをブラウザで描画します。コメントを静的 HTML に含めるには、ビルド時に `/api/comments.html?page=/your/page/` (1 ページ分) または `/api/export?html=1` (サイト全体) を取得し、結果をページに埋め込みます。JavaScript 製のジェネレーター向けに、`@chimein/core` が `fetchExport` と `renderPage` をエクスポートしています。
+この方法では、すべてをブラウザで描画します。コメントを静的 HTML に含めるには、ビルド時に `/api/comments.html?page=/your/page/` (1 ページ分) または `/api/export?html=1` (サイト全体) を取得し、結果をページに埋め込みます。JavaScript 製のジェネレーター向けに、`@chimein-js/core` が `fetchExport` と `renderPage` をエクスポートしています。
 
 ## 描画の仕組み
 

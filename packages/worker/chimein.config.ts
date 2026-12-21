@@ -1,4 +1,4 @@
-import { defineConfig } from "@chimein/core";
+import { defineConfig } from "@chimein-js/core";
 
 // Everything here is optional. The values below are the defaults.
 export default defineConfig({

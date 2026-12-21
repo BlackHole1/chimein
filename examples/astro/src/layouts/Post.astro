@@ -1,12 +1,12 @@
 ---
-import Comments from "@chimein/astro/Comments.astro";
+import Comments from "@chimein-js/astro/Comments.astro";
 
 interface Props {
   title: string;
 }
 
 const { title } = Astro.props;
-// Point this at your own Worker. The example talks to `vp run --filter @chimein/worker dev`.
+// Point this at your own Worker. The example talks to `vp run --filter @chimein-js/worker dev`.
 const api = import.meta.env.CHIMEIN_API ?? "http://127.0.0.1:8787";
 ---
 

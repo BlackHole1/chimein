@@ -4,7 +4,7 @@ import { cpSync, existsSync } from "node:fs";
 const from = new URL("../../widget/dist/", import.meta.url);
 if (!existsSync(from)) {
   console.error(
-    "chimein: packages/widget/dist is missing. Run `vp run --filter @chimein/widget build` first.",
+    "chimein: packages/widget/dist is missing. Run `vp run --filter @chimein-js/widget build` first.",
   );
   process.exit(1);
 }

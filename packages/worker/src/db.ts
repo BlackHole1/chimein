@@ -1,4 +1,4 @@
-import type { AdminComment, CommentStatus, PublicComment } from "@chimein/core";
+import type { AdminComment, CommentStatus, PublicComment } from "@chimein-js/core";
 
 export interface Row {
   id: string;

@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@chimein/core";
+import type { ErrorCode } from "@chimein-js/core";
 
 export class HttpError extends Error {
   constructor(

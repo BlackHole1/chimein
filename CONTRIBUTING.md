@@ -22,7 +22,7 @@ vp run ready          # what CI runs: check, test, build
 ```
 
 Create `packages/worker/.dev.vars` with `ADMIN_TOKEN=dev-token` and run
-`vp run --filter @chimein/worker migrate:local` once before the first `vp run dev`.
+`vp run --filter @chimein-js/worker migrate:local` once before the first `vp run dev`.
 
 ## Repository layout
 

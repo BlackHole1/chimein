@@ -7,12 +7,12 @@
 ## Astro
 
 ```bash
-npm install @chimein/astro
+npm install @chimein-js/astro
 ```
 
 ```astro
 ---
-import Comments from "@chimein/astro/Comments.astro";
+import Comments from "@chimein-js/astro/Comments.astro";
 ---
 
 <Comments api="https://comments.example.com" light="solarized-light" dark="dracula" />
@@ -41,7 +41,7 @@ dark = "dracula"
 <script defer src="https://comments.example.com/chimein.js"></script>
 ```
 
-這樣所有內容都在瀏覽器裡渲染。想把留言寫進靜態 HTML，請在建置時抓取 `/api/comments.html?page=/your/page/` (單一頁面) 或 `/api/export?html=1` (整個網站)，再把結果內嵌進頁面。`@chimein/core` 匯出了 `fetchExport` 和 `renderPage`，供以 JavaScript 為基礎的產生器使用。
+這樣所有內容都在瀏覽器裡渲染。想把留言寫進靜態 HTML，請在建置時抓取 `/api/comments.html?page=/your/page/` (單一頁面) 或 `/api/export?html=1` (整個網站)，再把結果內嵌進頁面。`@chimein-js/core` 匯出了 `fetchExport` 和 `renderPage`，供以 JavaScript 為基礎的產生器使用。
 
 ## 渲染流程
 

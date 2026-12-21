@@ -1,5 +1,5 @@
-import { renderSection, resolveConfig, toPublicConfig } from "@chimein/core";
-import type { PublicComment, UserConfig } from "@chimein/core";
+import { renderSection, resolveConfig, toPublicConfig } from "@chimein-js/core";
+import type { PublicComment, UserConfig } from "@chimein-js/core";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { mount } from "../src/index.ts";
 

@@ -12,8 +12,8 @@ import {
   revision,
   toPublicConfig,
   validateComment,
-} from "@chimein/core";
-import type { CommentStatus, LocaleSettings, PublicComment, PublicConfig } from "@chimein/core";
+} from "@chimein-js/core";
+import type { CommentStatus, LocaleSettings, PublicComment, PublicConfig } from "@chimein-js/core";
 import { followPage } from "./scheme.ts";
 import { Drafts, Store } from "./store.ts";
 import "./styles/index.css";

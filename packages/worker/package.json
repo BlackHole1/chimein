@@ -1,5 +1,5 @@
 {
-  "name": "@chimein/worker",
+  "name": "@chimein-js/worker",
   "version": "0.0.0",
   "private": true,
   "description": "Cloudflare Worker that stores and serves chimein comments.",
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "assets": "vp run --filter @chimein/widget build && node scripts/assets.ts",
+    "assets": "vp run --filter @chimein-js/widget build && node scripts/assets.ts",
     "dev": "vp run assets && wrangler dev",
     "deploy": "vp run assets && wrangler deploy",
     "migrate": "wrangler d1 migrations apply chimein --remote",
@@ -18,7 +18,7 @@
     "test": "vp test"
   },
   "dependencies": {
-    "@chimein/core": "workspace:*"
+    "@chimein-js/core": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",

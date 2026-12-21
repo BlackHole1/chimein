@@ -224,7 +224,7 @@ importers:
 
   examples/astro:
     dependencies:
-      '@chimein/astro':
+      '@chimein-js/astro':
         specifier: workspace:*
         version: link:../../packages/astro
       astro:
@@ -233,7 +233,7 @@ importers:
 
   packages/astro:
     dependencies:
-      '@chimein/core':
+      '@chimein-js/core':
         specifier: workspace:*
         version: link:../core
       astro:
@@ -254,7 +254,7 @@ importers:
 
   packages/widget:
     dependencies:
-      '@chimein/core':
+      '@chimein-js/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -273,7 +273,7 @@ importers:
 
   packages/worker:
     dependencies:
-      '@chimein/core':
+      '@chimein-js/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:

@@ -18,7 +18,7 @@ vp run shots          # 重拍 docs/assets 里所有语言的图片 (需要 Chro
 vp run ready          # CI 跑的内容: check、test、build
 ```
 
-首次 `vp run dev` 之前，先创建 `packages/worker/.dev.vars`，内容为 `ADMIN_TOKEN=dev-token`，并运行 1 次 `vp run --filter @chimein/worker migrate:local`。
+首次 `vp run dev` 之前，先创建 `packages/worker/.dev.vars`，内容为 `ADMIN_TOKEN=dev-token`，并运行 1 次 `vp run --filter @chimein-js/worker migrate:local`。
 
 ## 仓库结构
 

@@ -1,4 +1,4 @@
-import type { PublicComment } from "@chimein/core";
+import type { PublicComment } from "@chimein-js/core";
 
 export interface StoreData {
   /** The visitor's own comments that are still pending or were rejected. */

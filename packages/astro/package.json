@@ -1,5 +1,5 @@
 {
-  "name": "@chimein/astro",
+  "name": "@chimein-js/astro",
   "version": "0.0.0",
   "description": "Astro component that bakes chimein comments into the page at build time.",
   "keywords": [
@@ -33,7 +33,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@chimein/core": "workspace:*"
+    "@chimein-js/core": "workspace:*"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

@@ -18,7 +18,7 @@ vp run shots          # docs/assets の画像をすべての言語で撮り直�
 vp run ready          # CI と同じ内容: check、test、build
 ```
 
-初めて `vp run dev` を実行する前に、`ADMIN_TOKEN=dev-token` と書いた `packages/worker/.dev.vars` を作成し、`vp run --filter @chimein/worker migrate:local` を 1 回実行してください。
+初めて `vp run dev` を実行する前に、`ADMIN_TOKEN=dev-token` と書いた `packages/worker/.dev.vars` を作成し、`vp run --filter @chimein-js/worker migrate:local` を 1 回実行してください。
 
 ## リポジトリの構成
 

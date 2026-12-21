@@ -7,12 +7,12 @@ All three ways take the same [appearance options](appearance.md).
 ## Astro
 
 ```bash
-npm install @chimein/astro
+npm install @chimein-js/astro
 ```
 
 ```astro
 ---
-import Comments from "@chimein/astro/Comments.astro";
+import Comments from "@chimein-js/astro/Comments.astro";
 ---
 
 <Comments api="https://comments.example.com" light="solarized-light" dark="dracula" />
@@ -45,7 +45,7 @@ dark = "dracula"
 
 This renders everything in the browser. To get the comments into your static HTML, fetch
 `/api/comments.html?page=/your/page/` (one page) or `/api/export?html=1` (the whole site) during your
-build and inline the result. `@chimein/core` exports `fetchExport` and `renderPage` for JavaScript
+build and inline the result. `@chimein-js/core` exports `fetchExport` and `renderPage` for JavaScript
 based generators.
 
 ## How rendering works

@@ -1,5 +1,5 @@
-import { fetchExport } from "@chimein/core";
-import type { ExportData } from "@chimein/core";
+import { fetchExport } from "@chimein-js/core";
+import type { ExportData } from "@chimein-js/core";
 
 const CACHE_MS = 30_000;
 const cache = new Map<string, { at: number; data: Promise<ExportData | null> }>();

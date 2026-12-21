@@ -90,7 +90,7 @@ not describe approval as a step every comment goes through.
 ## Releases
 
 One version for everything. `vp run bump 1.2.3`, commit, then push the tag `v1.2.3`.
-`.github/workflows/release.yml` publishes `@chimein/core`, `@chimein/widget` and
-`@chimein/astro` to npm, attaches CLI binaries to a GitHub release and adds the tag
+`.github/workflows/release.yml` publishes `@chimein-js/core`, `@chimein-js/widget` and
+`@chimein-js/astro` to npm, attaches CLI binaries to a GitHub release and adds the tag
 `cli/v1.2.3`, which is what `go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest`
 resolves. Never publish or tag by hand.

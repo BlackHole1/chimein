@@ -7,7 +7,7 @@ import {
   resolveConfig,
   toPublicConfig,
   validateComment,
-} from "@chimein/core";
+} from "@chimein-js/core";
 import type {
   Appearance,
   ChimeinConfig,
@@ -17,7 +17,7 @@ import type {
   PublicConfig,
   RenderOptions,
   UserConfig,
-} from "@chimein/core";
+} from "@chimein-js/core";
 import * as db from "./db.ts";
 import {
   applyCors,

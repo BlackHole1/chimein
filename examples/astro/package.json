@@ -9,7 +9,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@chimein/astro": "workspace:*",
+    "@chimein-js/astro": "workspace:*",
     "astro": "^7.5.2"
   }
 }
