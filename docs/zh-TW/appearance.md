@@ -99,6 +99,8 @@
 
 ## 自訂色調
 
+在 [Playground](https://chimein.bugs.cc/zh-tw/playground/) 裡可以直接調: 選顏色，看對比度，複製 CSS。
+
 一個色調就是 6 個自訂屬性。不論樣式表的順序如何，`.chimein` 上的規則一定優先於內建色調:
 
 ```css

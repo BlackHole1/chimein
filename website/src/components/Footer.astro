@@ -1,0 +1,26 @@
+---
+import { REPO, repoFile } from "../i18n/index.ts";
+import type { Dict } from "../i18n/index.ts";
+
+interface Props {
+  dict: Dict;
+}
+const { dict } = Astro.props;
+---
+
+<footer class="foot">
+  <p>
+    <a href={repoFile("LICENSE")}>{dict.footer.license}</a>
+    <span>
+      {dict.footer.inspired}{" "}
+      <a href="https://medv.io/blog/your-personal-blog-should-have-comments" lang="en">
+        {dict.footer.essay}
+      </a>
+    </span>
+  </p>
+  <p>
+    <a href={REPO}>GitHub</a>
+    <a href={`${REPO}/releases`}>{dict.footer.releases}</a>
+    <a href="https://www.npmjs.com/org/chimein-js">npm</a>
+  </p>
+</footer>

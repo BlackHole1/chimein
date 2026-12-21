@@ -117,6 +117,9 @@ a `palette`.
 
 ## Your own palette
 
+The [playground](https://chimein.bugs.cc/playground/) does this in the browser: pick the colors, see the contrast, copy
+the CSS.
+
 A palette is six custom properties. Rules on `.chimein` always win over the built-in palettes,
 whatever the order of the stylesheets:
 

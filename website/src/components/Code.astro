@@ -1,0 +1,36 @@
+---
+// A code block with a copy button. With more than one entry it gets tabs.
+interface Props {
+  blocks: Array<{ label: string; code: string; key?: string }>;
+  copy: string;
+  copied: string;
+}
+const { blocks, copy, copied } = Astro.props;
+---
+
+<div class="code" data-tabs data-copy-root>
+  <div class="code-bar">
+    <div class="code-tabs">
+      {blocks.length > 1 ? (
+        blocks.map(({ label }, index) => (
+          <button type="button" data-tab={label} aria-pressed={index === 0 ? "true" : "false"}>
+            {label}
+          </button>
+        ))
+      ) : (
+        <span>{blocks[0]?.label}</span>
+      )}
+    </div>
+    <button type="button" class="copy" data-copy data-done={copied}>
+      {copy}
+    </button>
+  </div>
+  {blocks.map(({ label, code, key }, index) => (
+    <pre
+      tabindex="0"
+      data-panel={label}
+      data-copy-source
+      hidden={index > 0}
+    ><code data-snippet={key}>{code}</code></pre>
+  ))}
+</div>

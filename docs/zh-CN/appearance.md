@@ -99,6 +99,8 @@
 
 ## 自定义色调
 
+在 [Playground](https://chimein.bugs.cc/zh-cn/playground/) 里可以直接调: 选颜色，看对比度，复制 CSS。
+
 一个色调就是 6 个自定义属性。无论样式表的先后顺序如何，写在 `.chimein` 上的规则总是优先于内置色调:
 
 ```css

@@ -15,6 +15,10 @@
 </p>
 
 <p align="center">
+  <a href="https://chimein.bugs.cc/zh-tw/"><b>官網</b></a> | <a href="https://chimein.bugs.cc/zh-tw/playground/"><b>Playground</b></a>
+</p>
+
+<p align="center">
   <a href="../../README.md">English</a> | <a href="README.zh-CN.md">简体中文</a> | <b>繁體中文</b> | <a href="README.ja.md">日本語</a>
 </p>
 

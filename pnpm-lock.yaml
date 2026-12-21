@@ -296,6 +296,22 @@ importers:
         specifier: 'catalog:'
         version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
+  website:
+    dependencies:
+      '@chimein-js/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@chimein-js/widget':
+        specifier: workspace:*
+        version: link:../packages/widget
+      astro:
+        specifier: ^7.5.2
+        version: 7.5.2(@types/node@26.6.12)(esbuild@0.28.2)(typescript@7.1.2)(yaml@2.9.1)
+    devDependencies:
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.11.1(@astrojs/compiler-rs@0.6.0)(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(happy-dom@21.0.4)(typescript@7.1.2)(yaml@2.9.1)
+
 packages:
 
   '@astrojs/compiler-binding-android-arm64@0.6.0':

@@ -1,0 +1,23 @@
+---
+// One dot per palette. Picking one dresses the whole page (scripts/site.ts).
+import { palettes } from "../lib/palettes.ts";
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="swatches" role="group" aria-label={label}>
+  {palettes.map(({ name, scheme, colors }) => (
+    <button
+      type="button"
+      title={name}
+      aria-label={name}
+      aria-pressed="false"
+      data-swatch={name}
+      data-scheme={scheme}
+      style={`--one:${colors.bg};--two:${colors.accent}`}
+    />
+  ))}
+</div>

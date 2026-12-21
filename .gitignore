@@ -46,6 +46,8 @@ examples/hugo/resources
 examples/hugo/.hugo_build.lock
 examples/astro/dist
 examples/astro/.astro
+website/dist
+website/.astro
 design/themes.html
 design/showcase.html
 design/showcase.json

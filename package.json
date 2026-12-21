@@ -10,6 +10,7 @@
     "dev": "vp run @chimein-js/worker#dev",
     "test": "vp run -r test",
     "build": "vp run -r build",
+    "site": "vp run chimein-website#dev",
     "design": "vp run --filter @chimein-js/widget build && node design/build.ts",
     "shots": "vp run --filter @chimein-js/widget build && node design/shots.ts",
     "bump": "node scripts/bump.ts"

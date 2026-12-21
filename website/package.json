@@ -1,0 +1,21 @@
+{
+  "name": "chimein-website",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The chimein website: https://chimein.bugs.cc",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@chimein-js/core": "workspace:*",
+    "@chimein-js/widget": "workspace:*",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

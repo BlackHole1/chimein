@@ -13,6 +13,7 @@ vp run -r build
 vp run ready          # check + test + build, the same thing CI runs
 vp run dev            # Worker on http://127.0.0.1:8787 with a local D1
 vp run design         # writes design/themes.html: every theme with every palette
+vp run site           # the website on http://localhost:4321
 vp run shots          # retakes the pictures in docs/assets, in every language (needs Chrome)
 cd cli && gofmt -l . && go vet ./... && go test ./...
 ```
@@ -29,6 +30,7 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 | `packages/astro`    | Astro component                                                           |
 | `integrations/hugo` | Hugo partials                                                             |
 | `cli`               | Moderation CLI in Go, standard library only, its own module               |
+| `website`           | The site at chimein.bugs.cc: static Astro, home page and playground       |
 | `design`            | Preview pages and the generator of the pictures in `docs/assets`          |
 | `docs`              | Guides. Translations: READMEs in `docs/readme/`, guides in `docs/<lang>/` |
 
@@ -36,8 +38,8 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 
 - **English only.** Code, comments, docs, commit messages, sample data and example sites are in
   English. The exceptions are real features: the locale strings in `packages/core/src/i18n.ts`,
-  tests of CJK word counting, the translations in `docs/readme/` and `docs/<lang>/`, and the
-  words of their pictures in `design/locales.ts`.
+  tests of CJK word counting, the translations in `docs/readme/` and `docs/<lang>/`, the
+  words of their pictures in `design/locales.ts` and the text of the site in `website/src/i18n/`.
 - **One renderer.** All comment markup comes from `packages/core/src/render.ts`. The Worker, the
   widget, Astro and the design pages call it, so baked HTML and live HTML are identical. Do not
   build comment HTML anywhere else.
@@ -92,6 +94,19 @@ language. Their words (the hero lines, the flow steps and the sample comments) c
 
 Moderation is a setting (`premoderation`, on by default), not a requirement. Docs and pictures must
 not describe approval as a step every comment goes through.
+
+## Website
+
+`website/` is a private package, built by Astro into plain files and deployed to GitHub Pages by
+`.github/workflows/website.yml` on every push to `main`. It has no server.
+
+- The comment sections on it are the real widget and the real renderer. They talk to
+  `website/src/demo/server.ts`, which answers the public API inside the page. When a route or a rule
+  of the Worker changes, change it there too.
+- The page wears the chosen palette: `tokens.css` maps the palette variables to the site, so a new
+  color in the site is a palette variable, not a literal.
+- Its text is in `website/src/i18n/`, one file per language with the same keys. English is at `/`,
+  the others at `/zh-cn/`, `/zh-tw/` and `/ja/`. A new theme needs a summary in all four.
 
 ## Releases
 

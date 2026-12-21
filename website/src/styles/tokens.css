@@ -1,0 +1,78 @@
+/* The page takes its six colors from a chimein palette (see lib/palettes.ts) and derives the rest
+   the way the widget does. */
+:root {
+  color-scheme: light dark;
+  --cjk: "PingFang SC", "Microsoft YaHei";
+  --cjk-serif: "Songti SC", "Noto Serif CJK SC";
+  --sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, var(--cjk),
+    sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, var(--cjk-serif), serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+:root:lang(zh-TW) {
+  --cjk: "PingFang TC", "Microsoft JhengHei";
+  --cjk-serif: "Songti TC", "Noto Serif CJK TC";
+}
+:root:lang(ja) {
+  --cjk: "Hiragino Sans", "Yu Gothic UI", Meiryo;
+  --cjk-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP";
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 var(--sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-block-size: 100dvb;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Computed again wherever other palette colors come in, as in the preview of the playground. */
+:root,
+.wears {
+  --bg: light-dark(var(--l-bg), var(--d-bg));
+  --text: light-dark(var(--l-text), var(--d-text));
+  --muted: light-dark(var(--l-muted), var(--d-muted));
+  --border: light-dark(var(--l-border), var(--d-border));
+  --accent: light-dark(var(--l-accent), var(--d-accent));
+  --danger: light-dark(var(--l-danger), var(--d-danger));
+  --surface: color-mix(in srgb, var(--bg) 94%, var(--text));
+  --on-accent: var(--bg);
+}
+
+/* Every comment section on the site wears what the page wears. */
+.chimein {
+  --chimein-light-bg: var(--l-bg);
+  --chimein-light-text: var(--l-text);
+  --chimein-light-muted: var(--l-muted);
+  --chimein-light-border: var(--l-border);
+  --chimein-light-accent: var(--l-accent);
+  --chimein-light-danger: var(--l-danger);
+  --chimein-dark-bg: var(--d-bg);
+  --chimein-dark-text: var(--d-text);
+  --chimein-dark-muted: var(--d-muted);
+  --chimein-dark-border: var(--d-border);
+  --chimein-dark-accent: var(--d-accent);
+  --chimein-dark-danger: var(--d-danger);
+}

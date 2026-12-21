@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | [简体中文](../zh-CN/contributing.md) | **繁體中文** | [日本語](../ja/contributing.md)
 
-歡迎提出 issue 和 pull request。儲存庫裡的一切都以英文撰寫，唯一的例外是 `docs/readme/` 和 `docs/<language>/` 裡的翻譯，以及 `design/locales.ts` 裡翻譯版配圖的文案。修改 README 或任何一份文件時，請在同一個 pull request 裡更新它的翻譯。
+歡迎提出 issue 和 pull request。儲存庫裡的一切都以英文撰寫，唯一的例外是 `docs/readme/` 和 `docs/<language>/` 裡的翻譯，`design/locales.ts` 裡翻譯版配圖的文案，以及 `website/src/i18n/` 裡官網的文案。修改 README 或任何一份文件時，請在同一個 pull request 裡更新它的翻譯。
 
 ## 開發
 
@@ -22,17 +22,18 @@ vp run ready          # CI 執行的內容: check、test、build
 
 ## 儲存庫結構
 
-| 路徑                | 說明                                                     |
-| ------------------- | -------------------------------------------------------- |
-| `packages/core`     | 設定、字數計算、驗證、i18n 和 HTML 渲染器                |
-| `packages/worker`   | Cloudflare Worker: 公開 API、管理 API、D1 遷移           |
-| `packages/widget`   | 瀏覽器指令碼，負責 hydrate HTML 並處理留言送出和按讚     |
-| `packages/astro`    | Astro 元件                                               |
-| `integrations/hugo` | Hugo partial                                             |
-| `cli`               | `chimein`，審核用的 CLI (Go)                             |
-| `examples`          | 最精簡的 Astro 和 Hugo 網站，以及定時重新建置的 workflow |
-| `design`            | 主題預覽，以及用來拍 README 圖片的頁面                   |
-| `docs`              | 文件、圖片，以及 README 和文件的翻譯                     |
+| 路徑                | 說明                                                               |
+| ------------------- | ------------------------------------------------------------------ |
+| `packages/core`     | 設定、字數計算、驗證、i18n 和 HTML 渲染器                          |
+| `packages/worker`   | Cloudflare Worker: 公開 API、管理 API、D1 遷移                     |
+| `packages/widget`   | 瀏覽器指令碼，負責 hydrate HTML 並處理留言送出和按讚               |
+| `packages/astro`    | Astro 元件                                                         |
+| `integrations/hugo` | Hugo partial                                                       |
+| `cli`               | `chimein`，審核用的 CLI (Go)                                       |
+| `examples`          | 最精簡的 Astro 和 Hugo 網站，以及定時重新建置的 workflow           |
+| `website`           | 官網 chimein.bugs.cc: 以 Astro 靜態建置，頁面裡自帶一個模擬 Worker |
+| `design`            | 主題預覽，以及用來拍 README 圖片的頁面                             |
+| `docs`              | 文件、圖片，以及 README 和文件的翻譯                               |
 
 ## 調整外觀
 

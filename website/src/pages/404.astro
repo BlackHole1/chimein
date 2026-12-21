@@ -1,0 +1,19 @@
+---
+import { dicts, href } from "../i18n/index.ts";
+import Base from "../layouts/Base.astro";
+
+const dict = dicts[0]!;
+---
+
+<Base dict={dict} title={dict.meta.notFound} description={dict.meta.description} page="404">
+  <section class="row missing">
+    <h1>{dict.meta.notFound}</h1>
+    <p>
+      {dicts.map((other) => (
+        <a href={href(other)} lang={other.locale}>
+          {other.meta.backHome}
+        </a>
+      ))}
+    </p>
+  </section>
+</Base>

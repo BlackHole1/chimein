@@ -1,0 +1,213 @@
+---
+import { colorNames } from "../../../../packages/widget/src/palettes.ts";
+import { themes } from "../../../../packages/widget/src/themes.ts";
+import Code from "../../components/Code.astro";
+import { dictFor, localePaths } from "../../i18n/index.ts";
+import Base from "../../layouts/Base.astro";
+import { fontStacks, newDesign, reading, toSnippets } from "../../lib/design.ts";
+import { palettes } from "../../lib/palettes.ts";
+import { baked, conversation } from "../../lib/sample.ts";
+
+export const getStaticPaths = localePaths;
+
+const dict = dictFor(Astro.params.locale);
+const { playground: t, gallery, common } = dict;
+const design = newDesign();
+const snippets = toSnippets(design);
+const schemes = ["light", "dark"] as const;
+---
+
+<Base
+  dict={dict}
+  page="playground"
+  title={dict.meta.playgroundTitle}
+  description={dict.meta.playgroundDescription}
+>
+  <div data-playground>
+    <section class="row">
+      <div class="head">
+        <h1>{t.title}</h1>
+        <p>{t.lead}</p>
+      </div>
+      <div class="chips wrap" role="group" aria-label={t.theme}>
+        {themes.map(({ name }) => (
+          <button
+            type="button"
+            data-theme-name={name}
+            aria-pressed={name === design.theme ? "true" : "false"}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <p class="summary">
+        {themes.map(({ name }) => (
+          <span data-summary={name} hidden={name !== design.theme}>
+            {gallery.summaries[name]}
+          </span>
+        ))}
+      </p>
+    </section>
+
+    <section class="bench row">
+      <div class="controls">
+        <fieldset>
+          <legend>{t.palette}</legend>
+          <div class="segments">
+            {schemes.map((scheme) => (
+              <button type="button" data-side={scheme} aria-pressed="false">
+                {t[scheme]}
+              </button>
+            ))}
+          </div>
+          <label class="field">
+            <span>{t.base}</span>
+            <select data-base autocomplete="off">
+              {schemes.map((scheme) => (
+                <optgroup label={t[scheme]} data-scheme={scheme}>
+                  {palettes
+                    .filter((palette) => palette.scheme === scheme)
+                    .map(({ name }) => (
+                      <option value={name}>{name}</option>
+                    ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <div class="colors">
+            {colorNames.map((name) => {
+              const needs = reading(design.light.colors, name)?.needs;
+              return (
+                <div data-color={name}>
+                  <input type="color" aria-label={t.colors[name]} autocomplete="off" />
+                  <label>
+                    <span>{t.colors[name]}</span>
+                    <input
+                      type="text"
+                      spellcheck="false"
+                      autocomplete="off"
+                      maxlength="7"
+                      size="8"
+                    />
+                  </label>
+                  {needs && (
+                    <span
+                      class="ratio"
+                      data-ratio
+                      title={`${t.contrast}, ${t.needs.replace("{n}", String(needs))}`}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <p class="verdict-line" aria-live="polite">
+            <span data-verdict-ok>{t.ok}</span>
+            <span data-verdict-low hidden>
+              {t.low}
+            </span>
+          </p>
+          <label class="field">
+            <span>{t.name}</span>
+            <input
+              type="text"
+              data-name-field
+              maxlength="32"
+              spellcheck="false"
+              autocomplete="off"
+            />
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>{t.type}</legend>
+          <label class="field">
+            <span>{t.font}</span>
+            <select data-font autocomplete="off">
+              {(Object.keys(fontStacks) as Array<keyof typeof fontStacks>).map((name) => (
+                <option value={name}>{t.fonts[name]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>
+              {t.size} <output data-size-value></output>
+            </span>
+            <input type="range" min="0.75" max="1.5" step="0.0625" data-size autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>
+              {t.lineHeight} <output data-line-value></output>
+            </span>
+            <input type="range" min="1.2" max="2.2" step="0.05" data-line autocomplete="off" />
+          </label>
+          <label class="check">
+            <input type="checkbox" data-boxed autocomplete="off" />
+            <span>
+              {t.boxed}
+              <small>{t.boxedHint}</small>
+            </span>
+          </label>
+        </fieldset>
+        <div class="controls-foot">
+          <button type="button" class="button" data-reset>
+            {t.reset}
+          </button>
+          <button type="button" class="button primary" data-share data-done={t.shared}>
+            {t.share}
+          </button>
+        </div>
+      </div>
+      <div
+        class="preview wears"
+        data-preview
+        role="region"
+        aria-label={t.preview}
+        set:html={baked(
+          dict.locale,
+          conversation(dict.locale),
+          { theme: design.theme },
+          {
+            privateComments: true,
+          },
+        )}
+      />
+    </section>
+
+    <section class="row">
+      <div class="head">
+        <h2>{t.output}</h2>
+        <p>{t.outputNote}</p>
+      </div>
+      <div class="output">
+        <Code
+          blocks={[
+            { label: "Astro", code: snippets.astro, key: "astro" },
+            { label: "Hugo", code: snippets.hugo, key: "hugo" },
+            { label: "HTML", code: snippets.html, key: "html" },
+          ]}
+          {...common}
+        />
+        <div>
+          <p class="nothing" data-css-none>
+            {t.nothing}
+          </p>
+          <div class="code" data-copy-root data-css-block hidden>
+            <div class="code-bar">
+              <div class="code-tabs">
+                <span>{t.css}</span>
+              </div>
+              <button type="button" class="copy" data-copy data-done={common.copied}>
+                {common.copy}
+              </button>
+            </div>
+            <pre tabindex="0" data-copy-source><code data-css /></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/playground.ts";
+</script>

@@ -1,0 +1,76 @@
+---
+import "../../../packages/widget/src/styles/index.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { dicts, href } from "../i18n/index.ts";
+import type { Dict } from "../i18n/index.ts";
+import { sitePaletteCss } from "../lib/palettes.ts";
+import "../styles/tokens.css";
+import "../styles/site.css";
+
+interface Props {
+  dict: Dict;
+  title: string;
+  description: string;
+  /** The page inside a language: "" for the home page, "playground" for the playground. */
+  page?: string;
+}
+const { dict, title, description, page = "" } = Astro.props;
+const site = Astro.site ?? new URL("https://chimein.bugs.cc");
+const absolute = (path: string) => new URL(path, site).href;
+---
+
+<!doctype html>
+<html lang={dict.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Before the first paint: the scheme and the palettes the visitor chose last time.
+      try {
+        const root = document.documentElement;
+        const scheme = localStorage.getItem("chimein-site:scheme");
+        if (scheme === "light" || scheme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
+          root.dataset.theme = scheme;
+        }
+        for (const key of ["light", "dark"]) {
+          const palette = localStorage.getItem(`chimein-site:${key}`);
+          if (palette) root.dataset[key] = palette;
+        }
+      } catch {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absolute(href(dict, page))} />
+    {
+      dicts.map((other) => (
+        <link rel="alternate" hreflang={other.locale} href={absolute(href(other, page))} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={absolute(href(dicts[0]!, page))} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chimein" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(href(dict, page))} />
+    <meta property="og:image" content={absolute("/social-preview.png")} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={sitePaletteCss()}></style>
+  </head>
+  <body>
+    <a class="skip" href="#main">{dict.nav.skip}</a>
+    <div class="frame">
+      <Header dict={dict} page={page} />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer dict={dict} />
+    </div>
+    <script>
+      import "../scripts/site.ts";
+    </script>
+  </body>
+</html>

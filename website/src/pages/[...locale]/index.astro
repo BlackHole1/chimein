@@ -1,0 +1,243 @@
+---
+import { copies } from "../../../../design/locales.ts";
+import { themes } from "../../../../packages/widget/src/themes.ts";
+import Code from "../../components/Code.astro";
+import Swatches from "../../components/Swatches.astro";
+import { REPO, dictFor, href, localePaths, repoFile } from "../../i18n/index.ts";
+import Base from "../../layouts/Base.astro";
+import { newDesign, toSnippets } from "../../lib/design.ts";
+import { baked, conversation, ownerConversation, still } from "../../lib/sample.ts";
+
+export const getStaticPaths = localePaths;
+
+const dict = dictFor(Astro.params.locale);
+const { hero, flow, owner, gallery, start, common } = dict;
+const steps = copies.find((copy) => copy.locale === dict.locale)!.steps;
+const snippets = toSnippets(newDesign());
+const guides = Object.values(dict.guides);
+
+const deploy = `git clone ${REPO} && cd chimein
+vp install
+cd packages/worker
+
+# copy the database_id it prints into wrangler.jsonc
+npx wrangler d1 create chimein
+vp run migrate
+
+# any long random string
+npx wrangler secret put ADMIN_TOKEN
+vp run deploy`;
+const moderate = `go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
+chimein login --endpoint https://comments.example.com
+chimein review`;
+
+const switches = [
+  ["premoderation", owner.premoderation, true],
+  ["privateComments", owner.privateComments, false],
+  ["selfDelete", owner.selfDelete, true],
+] as const;
+---
+
+<Base dict={dict} title={dict.meta.title} description={dict.meta.description}>
+  <section class="hero row">
+    <div class="hero-copy">
+      <a class="news" href={`${REPO}/releases/tag/v0.2.0`}>
+        {hero.news}
+      </a>
+      <h1>
+        <span>{hero.title[0]}</span> <span>{hero.title[1]}</span>
+      </h1>
+      <p class="lead">{hero.lead}</p>
+      <div class="actions">
+        <a class="button primary" href="#start">
+          {hero.primary}
+        </a>
+        <a class="button" href={href(dict, "playground")}>
+          {hero.secondary}
+        </a>
+      </div>
+      <Code blocks={[{ label: "Astro", code: snippets.astro }]} {...common} />
+    </div>
+    <div class="demo" data-demo>
+      <div class="chips" role="group" aria-label={hero.theme}>
+        {themes.map(({ name }, index) => (
+          <button
+            type="button"
+            data-theme-name={name}
+            aria-pressed={index === 0 ? "true" : "false"}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div
+        class="stage"
+        set:html={baked(dict.locale, conversation(dict.locale), { theme: "plaintext" })}
+      />
+      <div class="demo-foot">
+        <Swatches label={hero.palette} />
+        <p>{hero.caption}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts row">
+    {dict.facts.map(([title, text]) => (
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="row">
+    <div class="head">
+      <h2>{flow.title}</h2>
+      <p>{flow.lead}</p>
+    </div>
+    <ol class="flow">
+      {steps.map(([title, text]) => (
+        <li>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="row">
+    <div class="head">
+      <h2>{owner.title}</h2>
+      <p>{owner.lead}</p>
+    </div>
+    <div class="owner">
+      <div class="pane">
+        <h3>{owner.reader}</h3>
+        <div
+          class="stage"
+          data-owner
+          set:html={baked(dict.locale, ownerConversation(dict.locale), { theme: "thread" })}
+        />
+      </div>
+      <div class="pane">
+        <h3>{owner.config}</h3>
+        <div class="switches">
+          {switches.map(([key, label, on]) => (
+            <label>
+              <input type="checkbox" data-config={key} checked={on} />
+              <span>
+                {label}
+                <code>{key}</code>
+              </span>
+            </label>
+          ))}
+        </div>
+        <h3>{owner.queue}</h3>
+        <div class="queue" aria-live="polite">
+          <p data-queue-empty>{owner.empty}</p>
+          <ul data-queue></ul>
+        </div>
+        <template data-queue-item>
+          <li>
+            <p class="who">
+              <b data-name>{owner.anonymous}</b>
+              <span class="tag" data-pending>
+                {owner.pending}
+              </span>
+              <span class="tag" data-secret>
+                {owner.secret}
+              </span>
+            </p>
+            <p class="what" data-body></p>
+            <p class="verdict">
+              <button type="button" class="button primary" data-review="approved">
+                {owner.approve}
+              </button>
+              <button type="button" class="button" data-review="rejected">
+                {owner.reject}
+              </button>
+            </p>
+          </li>
+        </template>
+        <p class="hint">{owner.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" id="themes">
+    <div class="head">
+      <h2>{gallery.title}</h2>
+      <p>{gallery.lead}</p>
+      <Swatches label={hero.palette} />
+    </div>
+    <div class="gallery">
+      {themes.map(({ name }) => (
+        <article>
+          <h3>
+            <a href={`${href(dict, "playground")}#theme=${name}`}>{name}</a>
+          </h3>
+          <p>{gallery.summaries[name]}</p>
+          <div class="still" inert set:html={still(dict.locale, name)} />
+        </article>
+      ))}
+    </div>
+    <p class="more">
+      <a href={href(dict, "playground")}>{gallery.more}</a>
+    </p>
+  </section>
+
+  <section class="row" id="start">
+    <div class="head">
+      <h2>{start.title}</h2>
+      <p>{start.lead}</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <div>
+          <h3>{start.deploy}</h3>
+          <p>{start.deployNote}</p>
+        </div>
+        <Code blocks={[{ label: "Shell", code: deploy }]} {...common} />
+      </li>
+      <li>
+        <div>
+          <h3>{start.add}</h3>
+          <p>{start.addNote}</p>
+        </div>
+        <Code
+          blocks={[
+            { label: "Astro", code: `npm install @chimein-js/astro\n\n${snippets.astro}` },
+            { label: "Hugo", code: snippets.hugo },
+            { label: "HTML", code: snippets.html },
+          ]}
+          {...common}
+        />
+      </li>
+      <li>
+        <div>
+          <h3>{start.moderate}</h3>
+          <p>{start.moderateNote}</p>
+        </div>
+        <Code blocks={[{ label: "Shell", code: moderate }]} {...common} />
+      </li>
+    </ol>
+  </section>
+
+  <section class="row">
+    <h2 class="sr">{start.guides}</h2>
+    <ul class="guides">
+      {start.guideList.map(([title, covers], index) => (
+        <li>
+          <a href={repoFile(guides[index]!)}>
+            <b>{title}</b>
+            <span>{covers}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import "../../scripts/home.ts";
+</script>

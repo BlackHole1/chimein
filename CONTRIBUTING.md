@@ -4,7 +4,7 @@
 
 Issues and pull requests are welcome. Everything in the repository is written in English; the
 translations in `docs/readme/` and `docs/<language>/`, and the words of their pictures in
-`design/locales.ts`, are the one exception. When you change the README or a guide, update its
+`design/locales.ts` and the site text in `website/src/i18n/`, are the one exception. When you change the README or a guide, update its
 translations in the same pull request.
 
 ## Develop
@@ -35,6 +35,7 @@ Create `packages/worker/.dev.vars` with `ADMIN_TOKEN=dev-token` and run
 | `integrations/hugo` | Hugo partial                                                            |
 | `cli`               | `chimein`, the moderation CLI (Go)                                      |
 | `examples`          | Minimal Astro and Hugo sites, and a scheduled rebuild workflow          |
+| `website`           | The site at chimein.bugs.cc: Astro, static, with a Worker in the page   |
 | `design`            | The theme preview and the pages the README pictures are taken from      |
 | `docs`              | Guides, pictures, and the translations of the README and the guides     |
 
