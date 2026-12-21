@@ -40,7 +40,8 @@ export function revision(comments: Array<PublicComment>): string {
   let hash = 0x81_1c_9d_c5;
   const sorted = [...comments].sort((a, b) => a.id.localeCompare(b.id));
   for (const comment of sorted) {
-    const part = `${comment.id}:${comment.likes}:${comment.status ?? ""};`;
+    const flags = (comment.deleted ? "d" : "") + (comment.private ? "p" : "");
+    const part = `${comment.id}:${comment.likes}:${comment.status ?? ""}${flags};`;
     for (let i = 0; i < part.length; i++) {
       hash ^= part.charCodeAt(i);
       hash = Math.imul(hash, 0x01_00_01_93);

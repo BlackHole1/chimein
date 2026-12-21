@@ -65,6 +65,13 @@
   .chimein-input:focus {
     background: color-mix(in srgb, var(--chimein-accent) 8%, transparent);
   }
+  .chimein-check {
+    inline-size: auto;
+    margin: 0;
+    border-block-start: 1px solid var(--chimein-border);
+    padding: 0.55rem var(--_pad);
+    font-size: 0.875rem;
+  }
   .chimein-form-footer {
     margin: 0;
     border-block-start: 1px solid var(--chimein-border);

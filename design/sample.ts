@@ -119,3 +119,66 @@ export function thread(
   }
   return section;
 }
+
+// What 0.2 added: a comment the visitor can delete, one waiting for the second click, a private
+// one, and the place a deleted comment keeps for its replies. Not part of the pictures.
+const stateComments: Array<PublicComment> = [
+  c("s1", {
+    name: "Sam",
+    likes: 3,
+    createdAt: day(18),
+    body: "My own comment, public. This browser has its token, so it can be deleted.",
+  }),
+  c("s2", {
+    name: "Sam",
+    parentId: "s1",
+    replyToId: "s1",
+    depth: 1,
+    createdAt: day(18, 14),
+    body: "The first click on delete asks once more.",
+  }),
+  c("s3", { deleted: true, createdAt: day(19) }),
+  c("s4", {
+    name: "Priya",
+    parentId: "s3",
+    replyToId: "s3",
+    depth: 1,
+    likes: 1,
+    createdAt: day(19, 12),
+    body: "The comment above was deleted by its author. This reply stays where it was.",
+  }),
+  c("s5", {
+    name: "Sam",
+    private: true,
+    status: "approved",
+    createdAt: day(20),
+    body: "A typo in the second paragraph: recieve. No need to publish this.",
+  }),
+];
+
+const privateConfig = toPublicConfig(resolveConfig({ privateComments: true }));
+
+/** The section as the widget leaves it for a visitor who owns three of the comments. */
+export function states(appearance: Appearance): string {
+  const section = renderSection(
+    { config: privateConfig, comments: stateComments },
+    { page: PAGE, boxed: true, ...appearance },
+  );
+  const context = createContext(privateConfig, stateComments, "en");
+  const strings = context.settings.strings;
+  const answered = stateComments.find((comment) => comment.id === "s4");
+  return ["s1", "s2", "s5"]
+    .reduce(
+      (html, id) =>
+        html.replace(new RegExp(`(id="chimein-${id}"[\\s\\S]*?data-action="delete") hidden`), "$1"),
+      section,
+    )
+    .replace(
+      new RegExp(`(id="chimein-s2"[\\s\\S]*?data-action="delete")>${strings.delete}<`),
+      `$1 data-armed="1">${strings.deleteConfirm}<`,
+    )
+    .replace(
+      /(id="chimein-s4"[\s\S]*?<\/article>)/,
+      `$1${answered ? renderForm(context, answered) : ""}`,
+    );
+}

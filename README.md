@@ -28,9 +28,10 @@ on one Cloudflare Worker and one D1 database. Inspired by
 - **SEO-friendly**: comments are baked into your static HTML at build time.
 - **Moderation is optional**: hold new comments until you approve them from the terminal, or publish them right away.
 - **Replies and likes**: replies nest up to 3 levels, with no accounts needed.
+- **Delete and private**: readers can delete their own comments, and send one to you alone if you allow it.
 - **Persistent drafts**: your draft, name, and email survive a reload.
 - **10 themes, 10 palettes**: from GitHub to Dracula, plus plain CSS variables to build your own.
-- **Lightweight**: a 10 kB gzipped script with zero dependencies. Works with Astro, Hugo, or any HTML page.
+- **Lightweight**: a 11 kB gzipped script with zero dependencies. Works with Astro, Hugo, or any HTML page.
 
 ## How it works
 

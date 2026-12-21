@@ -186,13 +186,15 @@
     color: var(--chimein-on-accent);
   }
   .chimein-reply,
-  .chimein-dismiss {
+  .chimein-dismiss,
+  .chimein-delete {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.2em;
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration-color: var(--chimein-accent);
   }
   .chimein-replies {

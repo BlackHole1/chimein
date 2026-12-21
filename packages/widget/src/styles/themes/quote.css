@@ -34,6 +34,7 @@
   }
   .chimein-replying,
   .chimein-fields,
+  .chimein-check,
   .chimein-form-footer,
   .chimein-meta,
   .chimein-actions,
@@ -68,6 +69,10 @@
   .chimein-input:focus {
     border-color: var(--chimein-accent);
     box-shadow: 0 1px 0 var(--chimein-accent);
+  }
+  .chimein-check {
+    margin-block-start: 0.9rem;
+    margin-inline-start: calc(var(--_bar) + var(--_inset));
   }
   .chimein-form-footer {
     gap: 1.25rem;
@@ -133,7 +138,8 @@
     gap: 1rem;
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration: underline;
   }
   .chimein-replies {

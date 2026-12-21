@@ -16,6 +16,10 @@ export interface PublicComment {
   createdAt: number;
   /** Only set by the widget for the visitor's own not yet approved comments. */
   status?: CommentStatus;
+  /** The author deleted it, and it stays as an empty placeholder because it has replies. */
+  deleted?: boolean;
+  /** Sent to the site owner only. Never part of a public list: only its author's browser holds it. */
+  private?: boolean;
 }
 
 /** A comment as exposed by the admin API. */
@@ -24,6 +28,8 @@ export interface AdminComment extends PublicComment {
   status: CommentStatus;
   locale: string | null;
   reviewedAt: number | null;
+  deleted: boolean;
+  private: boolean;
 }
 
 export interface CommentInput {
@@ -34,6 +40,8 @@ export interface CommentInput {
   /** Id of the comment being replied to. */
   replyTo?: string | null;
   locale?: string | null;
+  /** Send it to the site owner only. Needs privateComments in the config. */
+  private?: boolean;
 }
 
 export type ErrorCode =
@@ -47,6 +55,9 @@ export type ErrorCode =
   | "parent_not_found"
   | "replies_disabled"
   | "likes_disabled"
+  | "delete_disabled"
+  | "private_disabled"
+  | "forbidden"
   | "rate_limited"
   | "not_found"
   | "unauthorized"

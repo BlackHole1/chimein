@@ -48,6 +48,20 @@ This renders everything in the browser. To get the comments into your static HTM
 build and inline the result. `@chimein-js/core` exports `fetchExport` and `renderPage` for JavaScript
 based generators.
 
+## Turning the delete button off
+
+Readers can delete their own comments unless `selfDelete` is off in the
+[Worker config](deploy.md#configure). To hide the button on a site and leave the Worker alone:
+
+| Where | How                                           |
+| ----- | --------------------------------------------- |
+| Astro | `<Comments selfDelete={false} />`             |
+| Hugo  | `selfDelete = false` under `[params.chimein]` |
+| HTML  | `data-self-delete="off"` on the section       |
+
+This hides the button and nothing more. The Worker still accepts a deletion from whoever holds the
+token of a comment, until `selfDelete` is off there too.
+
 ## How rendering works
 
 1. **Build time**: the integration downloads all public comments in one request and writes the
@@ -58,7 +72,8 @@ based generators.
    localStorage and shown only to its author, with an "Awaiting moderation" badge. On later visits
    the widget asks the Worker for its status by id. Approved comments turn into regular ones,
    rejected ones are marked "Not approved". With `premoderation` off, a comment is public as soon
-   as it is posted.
+   as it is posted. A private comment stays in localStorage: it is never public, so that copy is
+   the one its author sees.
 
 To keep the static HTML fresh without pushing commits, rebuild on a schedule. See
 [`examples/github-actions/refresh-comments.yml`](../examples/github-actions/refresh-comments.yml).

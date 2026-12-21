@@ -59,14 +59,24 @@ func (a *App) writeComment(w io.Writer, c api.Comment, full bool) {
 	if c.ParentID != nil {
 		meta = append(meta, fmt.Sprintf("reply (depth %d)", c.Depth))
 	}
+	if c.Private {
+		meta = append(meta, p.yellow("private"))
+	}
 	fmt.Fprintln(w, strings.Join(meta, "  "))
 
+	if c.Deleted {
+		writeBody(w, deletedNote)
+		return
+	}
 	body := cleanBody(c.Body)
 	if !full {
 		body = truncate(body, bodyMaxRunes)
 	}
 	writeBody(w, body)
 }
+
+// A comment its author deleted has no text left. It is kept because it has replies.
+const deletedNote = "(deleted by its author, kept for its replies)"
 
 func writeBody(w io.Writer, body string) {
 	for _, line := range wrap(body, bodyWidth) {
@@ -104,7 +114,14 @@ func (a *App) writeDetail(w io.Writer, c api.Comment) {
 		field("reply to", clean(*c.ReplyToID))
 	}
 	field("depth", fmt.Sprint(c.Depth))
+	if c.Private {
+		field("visible", "to you only, never published")
+	}
 	fmt.Fprintln(w)
+	if c.Deleted {
+		writeBody(w, deletedNote)
+		return
+	}
 	writeBody(w, cleanBody(c.Body))
 }
 

@@ -85,8 +85,15 @@
   .chimein-form-footer {
     display: contents;
   }
-  .chimein-error {
+  .chimein-check {
     grid-row: 3;
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0.1rem 0.65rem 0.2rem;
+    font-size: 0.8125rem;
+  }
+  .chimein-error {
+    grid-row: 4;
     grid-column: 1 / -1;
     padding: 0 0.65rem 0.2rem;
     font-size: 0.8125rem;
@@ -127,8 +134,31 @@
     .chimein-fields {
       grid-row: 3;
     }
-    .chimein-error {
+    .chimein-check {
       grid-row: 4;
+    }
+    .chimein-error {
+      grid-row: 5;
+    }
+  }
+  /* On a phone a nested reply is too narrow for text and two buttons side by side. */
+  @media (max-width: 30rem) {
+    .chimein-form[data-reply-to] {
+      .chimein-textarea {
+        grid-column: 1 / -1;
+      }
+      .chimein-button {
+        grid-row: 3;
+      }
+      .chimein-fields {
+        grid-row: 4;
+      }
+      .chimein-check {
+        grid-row: 5;
+      }
+      .chimein-error {
+        grid-row: 6;
+      }
     }
   }
   .chimein-form noscript {
@@ -185,7 +215,8 @@
     font-size: 0.8125rem;
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration: underline;
   }
   .chimein-replies {

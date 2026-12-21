@@ -91,3 +91,8 @@ export function newId(): string {
   }
   return id;
 }
+
+/** 40 random characters. Handed to the author of a comment once, and it deletes that comment only. */
+export function newToken(): string {
+  return newId() + newId();
+}

@@ -43,6 +43,8 @@ describe("config", () => {
     expect(config.maxDepth).toBe(3);
     expect(config.premoderation).toBe(true);
     expect(config.likes).toBe(true);
+    expect(config.selfDelete).toBe(true);
+    expect(config.privateComments).toBe(false);
   });
 
   test("rejects invalid values", () => {
@@ -105,6 +107,13 @@ describe("validateComment", () => {
     const input = normalizeInput({ page: "/a", body: "x", name: "Eve", email: "e@e.dev" }, config);
     expect(input.name).toBeNull();
     expect(input.email).toBeNull();
+  });
+
+  test("a private comment needs the setting", () => {
+    expect(check({ body: "hi there", private: true })).toBe("private_disabled");
+    expect(check({ body: "hi there", private: true }, { privateComments: true })).toBeUndefined();
+    // Anything but true is a public comment.
+    expect(check({ body: "hi there", private: "yes" })).toBeUndefined();
   });
 
   test("length", () => {
@@ -243,6 +252,58 @@ describe("render", () => {
     expect(html).toContain("Not approved");
     expect(html).toContain('data-action="dismiss"');
     expect(html).not.toContain('data-action="like"');
+  });
+
+  test("the delete button is baked into every comment and hidden", () => {
+    const html = renderSection({ config, comments: [comment("a")] }, { page: "/a" });
+    expect(html).toMatch(/data-action="delete" hidden>Delete</);
+    expect(html).not.toContain("data-self-delete");
+
+    const off = toPublicConfig(resolveConfig({ selfDelete: false }));
+    expect(renderSection({ config: off, comments: [comment("a")] }, { page: "/a" })).not.toContain(
+      'data-action="delete"',
+    );
+    // The site can hide it on its own, without the Worker's say.
+    expect(
+      renderSection({ config, comments: [comment("a")] }, { page: "/a", selfDelete: false }),
+    ).toContain('data-self-delete="off"');
+  });
+
+  test("a deleted comment keeps its place without text or actions", () => {
+    const html = renderSection(
+      {
+        config,
+        comments: [
+          comment("a", { deleted: true, body: "" }),
+          comment("b", { parentId: "a", depth: 1 }),
+        ],
+      },
+      { page: "/a" },
+    );
+    const first = html.slice(html.indexOf('id="chimein-a"'), html.indexOf('id="chimein-b"'));
+    expect(first).toContain("data-deleted");
+    expect(first).toContain("This comment was deleted by its author.");
+    expect(first).not.toContain("data-action");
+    expect(html.slice(html.indexOf('id="chimein-b"'))).toContain('data-action="reply"');
+  });
+
+  test("private comments: a checkbox when allowed, a badge for the author, never counted", () => {
+    expect(renderSection({ config, comments: [] }, { page: "/a" })).not.toContain('name="private"');
+    const html = renderSection(
+      {
+        config: toPublicConfig(resolveConfig({ privateComments: true })),
+        comments: [comment("a"), comment("b", { private: true, status: "approved" })],
+      },
+      { page: "/a" },
+    );
+    expect(html).toMatch(/type="checkbox" name="private"/);
+    expect(html).toContain("Only the site owner can see this");
+    const own = html.slice(html.indexOf('id="chimein-b"'));
+    expect(own).toContain('data-status="private"');
+    expect(own).toContain(">Private<");
+    expect(own).not.toContain('data-action="like"');
+    expect(own).not.toContain('data-action="reply"');
+    expect(html).toContain("data-chimein-count>1<");
   });
 
   test("tree sorting", () => {

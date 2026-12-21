@@ -12,6 +12,7 @@ type listCmd struct {
 	conn   connFlags
 	status string
 	page   string
+	secret bool
 	limit  int
 	offset int
 	json   bool
@@ -23,10 +24,11 @@ func (c *listCmd) info() cmdInfo {
 		name:    "list",
 		aliases: []string{"ls"},
 		summary: "List comments, newest first",
-		usage:   "list [--status STATUS] [--page KEY] [--limit N] [--offset N] [--full] [--json]",
+		usage:   "list [--status STATUS] [--page KEY] [--private] [--limit N] [--offset N] [--full] [--json]",
 		examples: []string{
 			"chimein list",
 			"chimein ls --status all --page /blog/hello/ --limit 20",
+			"chimein ls --status all --private",
 		},
 	}
 }
@@ -35,6 +37,7 @@ func (c *listCmd) register(fs *flag.FlagSet) {
 	c.conn.register(fs)
 	fs.StringVar(&c.status, "status", "pending", "show only this `status`: pending, approved, rejected or all")
 	fs.StringVar(&c.page, "page", "", "show only comments of this page `key`, e.g. /blog/hello/")
+	fs.BoolVar(&c.secret, "private", false, "show only comments sent to you alone (needs privateComments on the Worker)")
 	fs.IntVar(&c.limit, "limit", 0, "return at most `n` comments, 1 to 200 (the server defaults to 50)")
 	fs.IntVar(&c.offset, "offset", 0, "skip the first `n` comments")
 	fs.BoolVar(&c.full, "full", false, "do not truncate long comment bodies")
@@ -61,7 +64,7 @@ func (c *listCmd) run(ctx context.Context, a *App, fs *flag.FlagSet) error {
 	if err != nil {
 		return err
 	}
-	res, err := client.ListComments(ctx, api.ListParams{Status: c.status, Page: c.page, Limit: c.limit, Offset: c.offset})
+	res, err := client.ListComments(ctx, api.ListParams{Status: c.status, Page: c.page, Private: c.secret, Limit: c.limit, Offset: c.offset})
 	if err != nil {
 		return err
 	}

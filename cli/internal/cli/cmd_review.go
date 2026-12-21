@@ -29,7 +29,10 @@ func (c *reviewCmd) info() cmdInfo {
 		long: `Walks through the pending comments, oldest first. For each one, type a letter
 and press Enter: a to approve, r to reject, d to delete it permanently (with
 its replies), s to skip, q to quit. Answers are read from standard input, so
-they can also be piped in. The loop ends at the last comment or at end of input.`,
+they can also be piped in. The loop ends at the last comment or at end of input.
+
+A comment marked private was sent to you alone. Approving it takes it out of
+the queue and nothing more: it is never published.`,
 		examples: []string{
 			"chimein review",
 			"chimein review --page /blog/hello/",
@@ -89,6 +92,9 @@ loop:
 			case "a", "approve":
 				_, err = client.Approve(ctx, comment.ID)
 				result = p.green("approved")
+				if comment.Private {
+					result += " " + p.dim("(stays private)")
+				}
 				c.count(&tally.approved, &tally, err)
 			case "r", "reject":
 				_, err = client.Reject(ctx, comment.ID)

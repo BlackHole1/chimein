@@ -217,6 +217,237 @@ describe("replies", () => {
   });
 });
 
+describe("deleting your own comment", () => {
+  type Api = ReturnType<typeof client>;
+  const send = async (api: Api, input: Record<string, unknown> = {}) =>
+    (await api.call("POST", "/api/comments", { page: "/post/", body: "hello world", ...input }))
+      .data as { comment: PublicComment; token?: string };
+  const remove = (api: Api, id: string, token?: string) =>
+    api.call(
+      "DELETE",
+      `/api/comments/${id}`,
+      undefined,
+      token === undefined ? {} : { authorization: `Bearer ${token}` },
+    );
+
+  test("the token that comes with a post deletes that comment and no other", async () => {
+    const api = client({ premoderation: false });
+    const a = await send(api);
+    const b = await send(api);
+    expect(a.token).toMatch(/^[a-z0-9]{40}$/);
+    expect(a.token).not.toBe(b.token);
+    expect(a.comment).not.toHaveProperty("token");
+
+    expect((await remove(api, b.comment.id, a.token)).data.error.code).toBe("forbidden");
+    expect((await remove(api, a.comment.id)).status).toBe(403);
+    expect((await remove(api, a.comment.id, "")).status).toBe(403);
+    expect((await remove(api, "missing", a.token)).status).toBe(404);
+    expect(await api.list()).toHaveLength(2);
+
+    expect((await remove(api, a.comment.id, a.token)).data).toEqual({
+      id: a.comment.id,
+      removed: true,
+    });
+    expect((await api.list()).map((comment) => comment.id)).toEqual([b.comment.id]);
+    expect((await remove(api, a.comment.id, a.token)).status).toBe(404);
+  });
+
+  test("only a hash of the token is stored and no answer carries it", async () => {
+    const api = client();
+    const { comment, token } = await send(api);
+    const stored = await (env as unknown as Env).DB.prepare(
+      "SELECT delete_hash FROM comments WHERE id = ?",
+    )
+      .bind(comment.id)
+      .first<{ delete_hash: string }>();
+    expect(stored?.delete_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(stored?.delete_hash).not.toContain(token);
+    const everything = JSON.stringify([
+      (await api.admin("GET", `/admin/comments/${comment.id}`)).data,
+      (await api.admin("GET", "/admin/comments?status=all")).data,
+      (await api.call("GET", `/api/status?ids=${comment.id}`)).data,
+    ]);
+    expect(everything).not.toContain(token);
+    expect(everything).not.toContain(stored?.delete_hash);
+    // A comment that is still waiting for approval can be taken back as well.
+    expect((await remove(api, comment.id, token)).data.removed).toBe(true);
+    expect((await api.admin("GET", "/admin/stats")).data.pending).toBe(0);
+  });
+
+  test("a comment with replies leaves an empty placeholder and the replies stay", async () => {
+    const api = client({ premoderation: false });
+    const a = await send(api, { name: "Ann", email: "ann@example.com", body: "my words" });
+    const b = await send(api, { replyTo: a.comment.id, body: "an answer" });
+    await api.call("POST", `/api/comments/${a.comment.id}/like`);
+
+    const gone = (await remove(api, a.comment.id, a.token)).data;
+    expect(gone).toMatchObject({
+      id: a.comment.id,
+      removed: false,
+      comment: { id: a.comment.id, deleted: true, body: "", name: null, likes: 0 },
+    });
+    const listed = await api.list();
+    expect(listed.map((comment) => [comment.id, comment.deleted ?? false])).toEqual([
+      [a.comment.id, true],
+      [b.comment.id, false],
+    ]);
+    expect(JSON.stringify((await api.call("GET", "/api/export?html=1")).data)).not.toContain(
+      "my words",
+    );
+    expect((await api.admin("GET", `/admin/comments/${a.comment.id}`)).data.comment).toMatchObject({
+      deleted: true,
+      email: null,
+      body: "",
+    });
+    // The placeholder is not a comment anymore: no second deletion, no likes, no new replies.
+    expect((await remove(api, a.comment.id, a.token)).status).toBe(403);
+    expect((await api.call("POST", `/api/comments/${a.comment.id}/like`)).status).toBe(404);
+    const reply = await api.call("POST", "/api/comments", {
+      page: "/post/",
+      body: "too late now",
+      replyTo: a.comment.id,
+    });
+    expect(reply.data.error.code).toBe("parent_not_found");
+    // The reply is still its author's to delete, and then nothing holds the placeholder's place open.
+    expect((await remove(api, b.comment.id, b.token)).data.removed).toBe(true);
+    expect(await api.list()).toEqual([]);
+    expect((await api.admin("GET", "/admin/comments?status=all")).data.total).toBe(0);
+  });
+
+  test("an emptied comment goes when its last reply does, all the way up", async () => {
+    const api = client({ premoderation: false });
+    const a = await send(api);
+    const b = await send(api, { replyTo: a.comment.id });
+    const c = await send(api, { replyTo: b.comment.id });
+    const other = await send(api, { body: "an unrelated comment" });
+    expect((await remove(api, a.comment.id, a.token)).data.removed).toBe(false);
+    expect((await remove(api, b.comment.id, b.token)).data.removed).toBe(false);
+    expect((await api.list()).map((comment) => comment.deleted ?? false)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // The moderator removes the last real reply: both empty places above it go as well.
+    expect((await api.admin("DELETE", `/admin/comments/${c.comment.id}`)).data).toEqual({
+      deleted: 1,
+    });
+    expect((await api.list()).map((comment) => comment.id)).toEqual([other.comment.id]);
+    expect((await api.admin("GET", "/admin/comments?status=all")).data.total).toBe(1);
+  });
+
+  test("no place is kept in public for replies nobody can see", async () => {
+    const api = client({ premoderation: false, privateComments: true });
+    const a = await send(api);
+    const secret = await send(api, { replyTo: a.comment.id, private: true });
+    const b = await send(api, { replyTo: a.comment.id, body: "a reply to reject" });
+    await api.admin("POST", `/admin/comments/${b.comment.id}/reject`);
+    // To its author the comment is simply gone, though the row stays for the two replies.
+    expect((await remove(api, a.comment.id, a.token)).data).toEqual({
+      id: a.comment.id,
+      removed: true,
+    });
+    expect(await api.list()).toEqual([]);
+    expect((await api.call("GET", "/api/export")).data.pages).toEqual({});
+    expect((await api.admin("GET", `/admin/comments/${secret.comment.id}`)).status).toBe(200);
+    // Approved again, the reply brings the empty place back with it.
+    await api.approve(b.comment.id);
+    expect((await api.list()).map((comment) => [comment.id, comment.deleted ?? false])).toEqual([
+      [a.comment.id, true],
+      [b.comment.id, false],
+    ]);
+  });
+
+  test("turned off in the Worker config: no token, and a valid one is refused", async () => {
+    const on = client({ premoderation: false });
+    const a = await send(on);
+    const off = client({ premoderation: false, selfDelete: false });
+    expect((await remove(off, a.comment.id, a.token)).data.error.code).toBe("delete_disabled");
+    expect(await off.list()).toHaveLength(1);
+    expect(await send(off)).not.toHaveProperty("token");
+    const html = (await off.call("GET", "/api/comments.html?page=/post/")).data as string;
+    expect(html).not.toContain('data-action="delete"');
+    expect((await on.call("GET", "/api/comments.html?page=/post/")).data).toContain(
+      'data-action="delete" hidden',
+    );
+    // Bots get a token as well, so the honeypot looks like any other post.
+    expect((await send(on, { website: "https://spam.example" })).token).toMatch(/^[a-z0-9]{40}$/);
+    expect(await send(off, { website: "https://spam.example" })).not.toHaveProperty("token");
+  });
+});
+
+describe("private comments", () => {
+  const SECRET = "for your eyes only";
+
+  test("refused unless the setting is on", async () => {
+    const api = client({ premoderation: false });
+    const response = await api.call("POST", "/api/comments", {
+      page: "/post/",
+      body: SECRET,
+      private: true,
+    });
+    expect(response.status).toBe(422);
+    expect(response.data.error.code).toBe("private_disabled");
+    expect((await api.admin("GET", "/admin/comments?status=all")).data.total).toBe(0);
+  });
+
+  test("never public, whatever the status", async () => {
+    const api = client({ premoderation: false, privateComments: true });
+    const open = await api.post({ body: "public words" });
+    const secret = await api.post({ body: SECRET, private: true });
+    expect(secret).toMatchObject({ private: true, status: "approved" });
+    expect(open).not.toHaveProperty("private");
+
+    expect((await api.list()).map((comment) => comment.id)).toEqual([open.id]);
+    expect((await api.call("GET", "/api/comments.html?page=/post/")).data).not.toContain(SECRET);
+    expect(JSON.stringify((await api.call("GET", "/api/export?html=1")).data)).not.toContain(
+      SECRET,
+    );
+    expect((await api.call("POST", `/api/comments/${secret.id}/like`)).status).toBe(404);
+    const reply = await api.call("POST", "/api/comments", {
+      page: "/post/",
+      body: "an answer",
+      replyTo: secret.id,
+    });
+    expect(reply.data.error.code).toBe("parent_not_found");
+    // Its author can still follow it by id.
+    expect((await api.call("GET", `/api/status?ids=${secret.id}`)).data.statuses).toEqual({
+      [secret.id]: "approved",
+    });
+
+    expect((await api.admin("GET", `/admin/comments/${secret.id}`)).data.comment).toMatchObject({
+      private: true,
+      body: SECRET,
+    });
+    const onlyPrivate = (await api.admin("GET", "/admin/comments?status=all&private=1")).data;
+    expect(onlyPrivate.comments.map((comment: AdminComment) => comment.id)).toEqual([secret.id]);
+    expect((await api.admin("GET", "/admin/stats")).data).toMatchObject({
+      approved: 2,
+      private: 1,
+    });
+  });
+
+  test("with premoderation it waits in the queue, and approving it does not publish it", async () => {
+    const api = client({ privateComments: true });
+    const secret = await api.post({ body: SECRET, private: true });
+    expect(secret.status).toBe("pending");
+    expect((await api.admin("GET", "/admin/comments")).data.comments[0]).toMatchObject({
+      id: secret.id,
+      private: true,
+    });
+    expect((await api.approve(secret.id)).status).toBe("approved");
+    expect(await api.list()).toEqual([]);
+    expect((await api.call("GET", "/api/export")).data.pages).toEqual({});
+  });
+
+  test("a private reply to a public comment stays out of the thread", async () => {
+    const api = client({ premoderation: false, privateComments: true });
+    const open = await api.post({ body: "public words" });
+    await api.post({ body: SECRET, private: true, replyTo: open.id });
+    expect((await api.list()).map((comment) => comment.id)).toEqual([open.id]);
+  });
+});
+
 describe("likes", () => {
   test("one like per visitor, removable", async () => {
     const api = client({ premoderation: false });
@@ -355,6 +586,7 @@ describe("admin", () => {
       pending: 2,
       approved: 1,
       rejected: 0,
+      private: 0,
       pages: 2,
     });
     expect((await api.admin("GET", "/admin/config")).data.config).toMatchObject({

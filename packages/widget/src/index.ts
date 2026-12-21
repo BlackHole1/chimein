@@ -15,7 +15,7 @@ import {
 } from "@chimein-js/core";
 import type { CommentStatus, LocaleSettings, PublicComment, PublicConfig } from "@chimein-js/core";
 import { followPage } from "./scheme.ts";
-import { Drafts, Store } from "./store.ts";
+import { Drafts, MAX_TOKENS, Store } from "./store.ts";
 import "./styles/index.css";
 
 export interface MountOptions {
@@ -35,14 +35,24 @@ export interface MountOptions {
   dark?: string;
   /** Paints the palette's own background behind the section. */
   boxed?: boolean;
+  /**
+   * False hides the delete button on this page. That is all it does: the Worker keeps accepting
+   * deletions until selfDelete is turned off in its own config.
+   */
+  selfDelete?: boolean;
 }
 
 const REFRESH_AFTER_MS = 60_000;
+const DISARM_AFTER_MS = 4000;
 const mounted = new WeakMap<HTMLElement, Chimein>();
 let errorIds = 0;
 let leaving = false;
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
+
+function isCheckbox(field: unknown): field is HTMLInputElement {
+  return field instanceof HTMLInputElement && field.type === "checkbox";
+}
 
 class Chimein {
   private readonly api: string;
@@ -73,6 +83,9 @@ class Chimein {
       "data-chimein-boxed",
       options.boxed ?? el.hasAttribute("data-chimein-boxed"),
     );
+    if (options.selfDelete === false) {
+      el.dataset.selfDelete = "off";
+    }
     followPage(el);
     this.store = new Store(`chimein:${this.api}`);
     this.drafts = new Drafts(`chimein:${this.api}:draft:${this.page}`);
@@ -159,8 +172,13 @@ class Chimein {
             return [comment];
           }
           const status = statuses[comment.id];
-          // Approved comments now arrive with everyone else's. Missing ones were deleted by the moderator.
-          if (status === undefined || status === "approved") {
+          // Missing ones were deleted. Approved ones now arrive with everyone else's, except a
+          // private one: it is never in that list, so this copy is the only one its author has.
+          if (status === undefined) {
+            delete data.tokens[comment.id];
+            return [];
+          }
+          if (status === "approved" && !comment.private) {
             return [];
           }
           return [{ ...comment, status }];
@@ -219,6 +237,12 @@ class Chimein {
     for (const button of this.el.querySelectorAll<HTMLElement>('[data-action="like"]')) {
       const id = button.closest<HTMLElement>("[data-id]")?.dataset.id ?? "";
       button.setAttribute("aria-pressed", String(liked.has(id)));
+    }
+    const tokens = this.store.data.tokens;
+    const offered = this.el.dataset.selfDelete !== "off";
+    for (const button of this.el.querySelectorAll<HTMLElement>('[data-action="delete"]')) {
+      const id = button.closest<HTMLElement>("[data-id]")?.dataset.id ?? "";
+      button.hidden = !(offered && Object.hasOwn(tokens, id));
     }
     for (const form of this.el.querySelectorAll<HTMLFormElement>("[data-chimein-form]")) {
       this.prefill(form);
@@ -291,7 +315,10 @@ class Chimein {
       return {
         replyTo: form.dataset.replyTo ?? null,
         values: Object.fromEntries(
-          Array.from(form.querySelectorAll<Field>("[name]"), (field) => [field.name, field.value]),
+          Array.from(form.querySelectorAll<Field>("[name]"), (field) => [
+            field.name,
+            isCheckbox(field) ? (field.checked ? "1" : "") : field.value,
+          ]),
         ),
         focused:
           active instanceof HTMLElement && form.contains(active)
@@ -309,7 +336,12 @@ class Chimein {
       }
       for (const [name, value] of Object.entries(draft.values)) {
         const field = form.elements.namedItem(name);
-        if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && value) {
+        if (isCheckbox(field)) {
+          field.checked = value === "1";
+        } else if (
+          (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
+          value
+        ) {
           field.value = value;
         }
       }
@@ -375,13 +407,71 @@ class Chimein {
         break;
       }
       case "dismiss":
-        this.store.update((data) => {
-          data.mine = data.mine.filter((comment) => comment.id !== id);
-        });
+        this.forget(id ?? "");
         this.render();
+        break;
+      case "delete":
+        if (id) {
+          void this.deleteOwn(id, button);
+        }
         break;
       default:
         break;
+    }
+  }
+
+  /** Drops everything this browser keeps about one comment. */
+  private forget(id: string): void {
+    this.store.update((data) => {
+      data.mine = data.mine.filter((comment) => comment.id !== id);
+      delete data.tokens[id];
+    });
+    this.comments = this.comments.filter((comment) => comment.id !== id);
+  }
+
+  /** The first click arms the button and asks, the second one deletes. */
+  private async deleteOwn(id: string, button: HTMLElement): Promise<void> {
+    const strings = this.settings.strings;
+    const disarm = () => {
+      delete button.dataset.armed;
+      button.textContent = strings.delete;
+    };
+    if (button.dataset.busy) {
+      return;
+    }
+    if (!button.dataset.armed) {
+      button.dataset.armed = "1";
+      button.textContent = strings.deleteConfirm;
+      setTimeout(() => {
+        if (!button.dataset.busy) {
+          disarm();
+        }
+      }, DISARM_AFTER_MS);
+      return;
+    }
+    button.dataset.busy = "1";
+    try {
+      const response = await fetch(`${this.api}/api/comments/${id}`, {
+        method: "DELETE",
+        headers: { authorization: `Bearer ${this.store.data.tokens[id] ?? ""}` },
+      });
+      // 404: a moderator was faster. Either way the comment is gone.
+      if (!response.ok && response.status !== 404) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = (await response.json()) as { removed?: boolean; comment?: PublicComment };
+      const placeholder = response.ok && data.removed === false ? data.comment : undefined;
+      this.forget(id);
+      if (placeholder) {
+        // It has replies, so it stays in the thread without its text.
+        this.comments.push(placeholder);
+      }
+      this.render();
+    } catch {
+      delete button.dataset.busy;
+      delete button.dataset.armed;
+      button.textContent = strings.errorDelete;
+      setTimeout(disarm, DISARM_AFTER_MS);
     }
   }
 
@@ -473,6 +563,7 @@ class Chimein {
     };
     const settings = this.settings;
     const rules = this.config ?? toPublicConfig(defaultConfig);
+    const secret = form.elements.namedItem("private");
     const input = normalizeInput(
       {
         page: this.page,
@@ -480,6 +571,7 @@ class Chimein {
         name: value("name"),
         email: value("email"),
         replyTo: form.dataset.replyTo ?? null,
+        private: isCheckbox(secret) && secret.checked,
       },
       rules,
     );
@@ -508,6 +600,7 @@ class Chimein {
       );
       const data = (await response.json()) as {
         comment?: PublicComment;
+        token?: string;
         error?: { code: string; message: string; field?: string | null };
       };
       if (!response.ok || !data.comment) {
@@ -518,7 +611,7 @@ class Chimein {
         );
         return;
       }
-      this.accept(form, data.comment, input.name, input.email);
+      this.accept(form, data.comment, data.token, input.name, input.email);
     } catch {
       this.showError(form, settings.strings.errorNetwork, null);
     } finally {
@@ -533,14 +626,21 @@ class Chimein {
   private accept(
     form: HTMLFormElement,
     comment: PublicComment,
+    token: string | undefined,
     name: string | null,
     email: string | null,
   ): void {
-    const published = comment.status === "approved" || comment.status === undefined;
+    // A private comment is never in the public list, so it lives with the visitor's own ones.
+    const published =
+      !comment.private && (comment.status === "approved" || comment.status === undefined);
     this.store.update((data) => {
       data.author = { name: name ?? undefined, email: email ?? undefined };
       if (!published) {
         data.mine.push(comment);
+      }
+      if (token) {
+        const kept = Object.entries(data.tokens).slice(1 - MAX_TOKENS);
+        data.tokens = Object.fromEntries([...kept, [comment.id, token]]);
       }
     });
     if (published) {
@@ -555,6 +655,10 @@ class Chimein {
       const body = form.elements.namedItem("body");
       if (body instanceof HTMLTextAreaElement) {
         body.value = "";
+      }
+      const secret = form.elements.namedItem("private");
+      if (isCheckbox(secret)) {
+        secret.checked = false;
       }
       this.clearError(form);
     }

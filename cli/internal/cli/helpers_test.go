@@ -161,7 +161,7 @@ func (f *fake) list(w http.ResponseWriter, r *http.Request) {
 
 	matched := []api.Comment{}
 	for _, c := range f.comments {
-		if (status == "all" || c.Status == status) && (q.Get("page") == "" || c.Page == q.Get("page")) {
+		if (status == "all" || c.Status == status) && (q.Get("page") == "" || c.Page == q.Get("page")) && (q.Get("private") == "" || c.Private) {
 			matched = append(matched, c)
 		}
 	}
@@ -217,9 +217,13 @@ func (f *fake) stats(w http.ResponseWriter, r *http.Request) {
 	for _, c := range f.comments {
 		counts[c.Status]++
 		pages[c.Page] = true
+		if c.Private {
+			counts["private"]++
+		}
 	}
 	json.NewEncoder(w).Encode(map[string]int{
-		"pending": counts["pending"], "approved": counts["approved"], "rejected": counts["rejected"], "pages": len(pages),
+		"pending": counts["pending"], "approved": counts["approved"], "rejected": counts["rejected"],
+		"private": counts["private"], "pages": len(pages),
 	})
 }
 

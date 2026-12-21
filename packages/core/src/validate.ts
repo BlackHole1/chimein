@@ -23,9 +23,10 @@ export interface NormalizedInput {
   name: string | null;
   email: string | null;
   replyTo: string | null;
+  private: boolean;
 }
 
-type Rules = Pick<ChimeinConfig, "fields" | "maxLength">;
+type Rules = Pick<ChimeinConfig, "fields" | "maxLength" | "privateComments">;
 
 function clean(value: unknown): string | null {
   if (typeof value !== "string") {
@@ -43,6 +44,7 @@ export function normalizeInput(input: CommentInput, config: Rules): NormalizedIn
     name: config.fields.name === "hidden" ? null : clean(input.name),
     email: config.fields.email === "hidden" ? null : (clean(input.email)?.toLowerCase() ?? null),
     replyTo: typeof input.replyTo === "string" && input.replyTo !== "" ? input.replyTo : null,
+    private: input.private === true,
   };
 }
 
@@ -73,6 +75,10 @@ export function validateComment(
   if (input.email !== null && (input.email.length > EMAIL_MAX_LENGTH || !EMAIL.test(input.email))) {
     return { code: "email_invalid", field: "email" };
   }
+  // A form baked before the setting was turned off can still send the flag. It must not be published instead.
+  if (input.private && !config.privateComments) {
+    return { code: "private_disabled", field: null };
+  }
   return null;
 }
 
@@ -94,6 +100,8 @@ export function errorMessage(error: { code: string; n?: number }, strings: Strin
       return strings.errorRateLimited;
     case "parent_not_found":
       return strings.errorParentNotFound;
+    case "private_disabled":
+      return strings.errorPrivateDisabled;
     default:
       return strings.errorNetwork;
   }

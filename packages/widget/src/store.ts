@@ -7,9 +7,14 @@ export interface StoreData {
   liked: Array<string>;
   /** Remembered as it is typed, so nobody retypes their name. */
   author: { name?: string; email?: string };
+  /** Comment id to the token that deletes it. The Worker hands one out with every post. */
+  tokens: Record<string, string>;
 }
 
-const empty = (): StoreData => ({ mine: [], liked: [], author: {} });
+/** Old tokens go first once there are this many, so the entry cannot grow without end. */
+export const MAX_TOKENS = 300;
+
+const empty = (): StoreData => ({ mine: [], liked: [], author: {}, tokens: {} });
 
 /** The object stored under a key, or null when there is none. Throws when storage is blocked. */
 function readObject(key: string): Record<string, unknown> | null {
@@ -35,6 +40,7 @@ export class Store {
         mine: Array.isArray(parsed.mine) ? parsed.mine : [],
         liked: Array.isArray(parsed.liked) ? parsed.liked : [],
         author: parsed.author && typeof parsed.author === "object" ? parsed.author : {},
+        tokens: parsed.tokens && typeof parsed.tokens === "object" ? parsed.tokens : {},
       };
     } catch {
       return null;

@@ -14,7 +14,7 @@
     },
   ],
   // Remove this block (or set rateLimit: false in chimein.config.ts) to turn throttling off.
-  // period must be 10 or 60 seconds. The limit applies per visitor, separately for posting and liking.
+  // period must be 10 or 60 seconds. The limit applies per visitor, separately for posting, liking and deleting.
   "ratelimits": [
     { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
   ],

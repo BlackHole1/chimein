@@ -11,6 +11,7 @@
       dark = "github-dark"                   # optional, palette on a dark page
       palette = ""                           # optional, pins one palette and ignores light / dark
       boxed = false                          # optional, paint the palette's own background
+      selfDelete = true                      # optional, false hides the delete button on this site only
       assets = true                          # optional, set false to load chimein.js / chimein.css yourself
 
   Approved comments are baked into the page at build time. Two sources are supported:
@@ -35,6 +36,8 @@
   {{- end -}}
 {{- end -}}
 {{- if $config.boxed }}{{ $look = printf "%s data-chimein-boxed" $look }}{{ end -}}
+{{- /* Hides the button and nothing more: the Worker decides whether a deletion is accepted. */ -}}
+{{- if eq $config.selfDelete false }}{{ $look = printf `%s data-self-delete="off"` $look }}{{ end -}}
 
 {{- $data := hugo.Data.chimein | default dict -}}
 {{- if not $data -}}

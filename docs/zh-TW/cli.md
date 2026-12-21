@@ -79,14 +79,15 @@ chimein ls --status all --page /blog/hello/ --limit 20 --offset 20
 chimein list --status approved --json
 ```
 
-| 旗標       | 說明                                              |
-| ---------- | ------------------------------------------------- |
-| `--status` | `pending` (預設)、`approved`、`rejected` 或 `all` |
-| `--page`   | 只列出這個頁面 key 的留言                         |
-| `--limit`  | 1 到 200，伺服器預設為 50                         |
-| `--offset` | 略過這麼多則留言                                  |
-| `--full`   | 不截斷超過約 600 個字元的內文                     |
-| `--json`   | 以 JSON 印出伺服器的回應                          |
+| 旗標        | 說明                                              |
+| ----------- | ------------------------------------------------- |
+| `--status`  | `pending` (預設)、`approved`、`rejected` 或 `all` |
+| `--page`    | 只列出這個頁面 key 的留言                         |
+| `--private` | 只列出只傳給你的私密留言                          |
+| `--limit`   | 1 到 200，伺服器預設為 50                         |
+| `--offset`  | 略過這麼多則留言                                  |
+| `--full`    | 不截斷超過約 600 個字元的內文                     |
+| `--json`    | 以 JSON 印出伺服器的回應                          |
 
 輸出範例:
 
@@ -99,6 +100,8 @@ pending   k3j2x9  2h ago (2026-12-21 10:00)
 ```
 
 內文大約在 80 欄處換行。長 URL 會保持在同一行，方便複製。留言文字是訪客寫的，所以其中的控制字元會印成 `\u001b` 這類看得見的跳脫序列，而不會送進你的終端機。
+
+只傳給你的留言會在第二行帶上 `private`，`--private` 只列出這類留言。不論狀態如何，這類留言都不會公開。作者刪除了自己的留言而它還有回覆時，這則留言會不帶內文列出，顯示為 `(deleted by its author, kept for its replies)`。
 
 ### show
 
@@ -156,9 +159,11 @@ chimein review --page /blog/hello/
 printf 'a\na\ns\n' | chimein review
 ```
 
+帶 `private` 標記的留言是只傳給你的。核准它只是把它移出佇列: 它永遠不會公開。
+
 ### stats
 
-顯示待審核、已核准和已拒絕的留言數，以及頁面數。
+顯示待審核、已核准、已拒絕和私密的留言數，以及頁面數。
 
 ```sh
 chimein stats

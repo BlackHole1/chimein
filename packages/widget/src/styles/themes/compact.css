@@ -42,9 +42,32 @@
   .chimein-form[data-reply-to] .chimein-textarea {
     min-block-size: 2lh;
   }
+  /* The rows are named, so the checkbox gets one of its own under the fields and the button. */
   .chimein-fields {
+    grid-row: 2;
+    grid-column: 1;
     gap: 0.4rem;
     margin: 0;
+  }
+  .chimein-button {
+    grid-row: 2;
+  }
+  .chimein-check {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .chimein-form[data-reply-to] {
+    .chimein-fields,
+    .chimein-button {
+      grid-row: 3;
+    }
+    .chimein-check {
+      grid-row: 4;
+    }
+    .chimein-error {
+      grid-row: 5;
+    }
   }
   .chimein-field {
     flex-basis: 8rem;
@@ -115,7 +138,8 @@
     margin-block-start: 0.4em;
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration: underline;
   }
   .chimein-replies {

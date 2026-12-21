@@ -153,6 +153,22 @@
   color: var(--chimein-muted);
   font-weight: 400;
 }
+.chimein .chimein-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: fit-content;
+  margin-block-start: 0.6rem;
+  color: var(--chimein-muted);
+  cursor: pointer;
+}
+.chimein .chimein-checkbox {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--chimein-accent);
+}
 .chimein .chimein-form-footer {
   display: flex;
   align-items: center;
@@ -173,6 +189,7 @@
   border-radius: 0;
   background: none;
   padding: 0;
+  white-space: nowrap;
 }
 
 /* Comments */
@@ -227,6 +244,11 @@
 .chimein .chimein-text {
   overflow-wrap: anywhere;
 }
+/* What is left of a comment its author deleted. It keeps its place for the replies below it. */
+.chimein .chimein-deleted {
+  color: var(--chimein-muted);
+  font-style: italic;
+}
 .chimein .chimein-text p + p {
   margin-block-start: 0.6em;
 }
@@ -251,10 +273,19 @@
   background: none;
   padding: 0;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .chimein .chimein-action:hover,
 .chimein .chimein-like[aria-pressed="true"] {
   color: var(--chimein-accent);
+}
+/* The delete button is in every comment and hidden in all but the visitor's own. A row with nothing to show leaves no gap. */
+.chimein .chimein-actions:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.chimein .chimein-actions .chimein-action.chimein-delete:hover,
+.chimein .chimein-actions .chimein-action.chimein-delete[data-armed] {
+  color: var(--chimein-danger);
 }
 .chimein .chimein-icon {
   flex: none;

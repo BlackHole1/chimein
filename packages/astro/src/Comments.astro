@@ -20,6 +20,11 @@ interface Props {
   /** Paints the palette's own background behind the section. */
   boxed?: boolean;
   headingLevel?: 2 | 3 | 4;
+  /**
+   * False hides the delete button on this site. The Worker keeps accepting deletions until
+   * selfDelete is turned off in its own config.
+   */
+  selfDelete?: boolean;
   /** Set to false when you bundle the widget script and stylesheet yourself. */
   assets?: boolean;
 }

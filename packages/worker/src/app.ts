@@ -25,6 +25,7 @@ import {
   HttpError,
   json,
   newId,
+  newToken,
   readJson,
   safeEqual,
   sha256Hex,
@@ -57,6 +58,7 @@ const routes: Array<[method: string, pattern: RegExp, handler: Handler, admin?: 
   ["POST", /^\/api\/comments$/, createComment],
   ["GET", /^\/api\/status$/, commentStatus],
   ["GET", /^\/api\/export$/, exportAll],
+  ["DELETE", /^\/api\/comments\/([a-z0-9]+)$/, deleteOwn],
   ["POST", /^\/api\/comments\/([a-z0-9]+)\/like$/, (ctx, params) => like(ctx, params, true)],
   ["DELETE", /^\/api\/comments\/([a-z0-9]+)\/like$/, (ctx, params) => like(ctx, params, false)],
   ["GET", /^\/admin\/comments$/, adminList, true],
@@ -244,7 +246,10 @@ async function createComment(ctx: Context): Promise<Response> {
 
   // Bots fill every input. Pretend it worked so they do not learn to skip the trap.
   if (typeof body.website === "string" && body.website !== "") {
-    return json({ comment: fakeComment(input.page, input.body, now) }, 201);
+    return posted(
+      fakeComment(input.page, input.body, now),
+      ctx.config.selfDelete ? newToken() : null,
+    );
   }
 
   const visitor = await visitorHash(ctx);
@@ -265,7 +270,13 @@ async function createComment(ctx: Context): Promise<Response> {
       throw new HttpError(422, "replies_disabled", "Replies are turned off.");
     }
     let parent = await db.getRow(ctx.env.DB, input.replyTo);
-    if (!parent || parent.status !== "approved" || parent.page !== input.page) {
+    if (
+      !parent ||
+      parent.status !== "approved" ||
+      parent.visibility !== "public" ||
+      parent.deleted_at !== null ||
+      parent.page !== input.page
+    ) {
       throw new HttpError(
         422,
         "parent_not_found",
@@ -285,6 +296,8 @@ async function createComment(ctx: Context): Promise<Response> {
   }
 
   const status: CommentStatus = ctx.config.premoderation ? "pending" : "approved";
+  // Only its hash is stored, so reading the database does not let anyone delete a comment.
+  const token = ctx.config.selfDelete ? newToken() : null;
   const row: db.Row = {
     id: newId(),
     page: input.page,
@@ -300,9 +313,64 @@ async function createComment(ctx: Context): Promise<Response> {
     ip_hash: visitor,
     created_at: now,
     reviewed_at: status === "approved" ? now : null,
+    delete_hash: token === null ? null : await sha256Hex(token, 64),
+    deleted_at: null,
+    visibility: input.private ? "private" : "public",
   };
   await db.insertComment(ctx.env.DB, row);
-  return json({ comment: { ...db.toPublic(row), status } }, 201);
+  return posted({ ...db.toPublic(row), status }, token);
+}
+
+interface Posted {
+  comment: PublicComment;
+  /** Deletes this comment and no other. Missing when selfDelete is off. */
+  token?: string;
+}
+
+function posted(comment: PublicComment, token: string | null): Response {
+  const body: Posted = { comment };
+  if (token !== null) {
+    body.token = token;
+  }
+  return json(body, 201);
+}
+
+/**
+ * Lets an author take back their own comment. The token came with the answer to their post and
+ * fits that one comment only.
+ */
+async function deleteOwn(ctx: Context, [id]: Array<string>): Promise<Response> {
+  if (!ctx.config.selfDelete) {
+    throw new HttpError(403, "delete_disabled", "Deleting your own comment is turned off.");
+  }
+  await throttle(ctx, "delete", await visitorHash(ctx));
+  const header = ctx.request.headers.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const row = id ? await db.getRow(ctx.env.DB, id) : null;
+  if (!row) {
+    throw new HttpError(404, "not_found", "Comment not found.");
+  }
+  if (
+    token === "" ||
+    row.delete_hash === null ||
+    !(await safeEqual(await sha256Hex(token, 64), row.delete_hash))
+  ) {
+    throw new HttpError(403, "forbidden", "This token does not delete this comment.");
+  }
+  const emptied = await db.deleteOwn(ctx.env.DB, row.id, Date.now());
+  if (!emptied) {
+    await db.dropEmptied(ctx.env.DB, row.parent_id);
+    return json({ id: row.id, removed: true });
+  }
+  // It has replies, but perhaps none anyone can see: then no place is kept for it in public.
+  const shown = (await db.approvedForPage(ctx.env.DB, row.page)).some(
+    (other) => other.id === row.id,
+  );
+  return json(
+    shown
+      ? { id: row.id, removed: false, comment: db.toPublic(emptied) }
+      : { id: row.id, removed: true },
+  );
 }
 
 function fakeComment(page: string, body: string, now: number): PublicComment {
@@ -370,6 +438,7 @@ async function adminList(ctx: Context): Promise<Response> {
   const { rows, total } = await db.listForAdmin(ctx.env.DB, {
     status,
     page: params.get("page"),
+    privateOnly: ["1", "true"].includes(params.get("private") ?? ""),
     limit: int("limit", 50, 1, 200),
     offset: int("offset", 0, 0, Number.MAX_SAFE_INTEGER),
   });

@@ -12,4 +12,26 @@ Worker は 1 つのオリジンで応答します。公開ルートは `allowedO
 | `POST /api/comments`                     | コメントまたは返信を作成する                           |
 | `GET /api/status?ids=a,b`                | 自分のコメントのモデレーションステータス               |
 | `POST` / `DELETE /api/comments/:id/like` | いいねとその取り消し                                   |
+| `DELETE /api/comments/:id`               | 投稿時に受け取ったトークンで自分のコメントを削除する   |
 | `/admin/*`                               | モデレーション。`Authorization: Bearer <token>` が必要 |
+
+## 自分のコメントを削除する
+
+`POST /api/comments` はコメントを返し、`selfDelete` が無効でなければトークンも返します。
+
+```json
+{ "comment": { "id": "k3j2x9", "body": "Hello there" }, "token": "9f2c..." }
+```
+
+このトークンで削除できるのは、そのコメント 1 件だけです。Worker は SHA-256 ハッシュしか保存しないため、トークンが現れるのはこのレスポンスだけです。コメントを削除するには、トークンを付けて送ります。
+
+```bash
+curl -X DELETE https://comments.example.com/api/comments/k3j2x9 \
+  -H "Authorization: Bearer 9f2c..."
+```
+
+返信のないコメントは削除され、`{ "id": "k3j2x9", "removed": true }` が返ります。返信のあるコメントは、スレッドが読めるように場所だけが残ります。本文、名前、メールアドレスは消去され、`{ "id": "k3j2x9", "removed": false, "comment": { ... } }` が返り、コメントには `deleted: true` が付きます。トークンが違う場合は `403 forbidden`、`selfDelete` が無効な場合はすべてのリクエストに `403 delete_disabled` が返ります。
+
+## 非公開コメント
+
+`privateComments` が有効なとき、`POST /api/comments` は `"private": true` を受け付けます。そのコメントはサイト管理者にだけ届きます。ステータスにかかわらず公開ルートには現れず、`GET /admin/comments?private=1` で非公開コメントだけを一覧できます。設定が無効なときは `422 private_disabled` で拒否されます。

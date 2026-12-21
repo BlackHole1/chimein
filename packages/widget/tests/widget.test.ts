@@ -25,6 +25,8 @@ interface Server {
   comments: Array<PublicComment>;
   statuses: Record<string, string>;
   calls: Array<{ method: string; path: string; body?: any }>;
+  /** The Authorization header of every call, in the same order as calls. */
+  auth: Array<string | null>;
   respond?: (
     method: string,
     path: string,
@@ -66,12 +68,19 @@ const texts = (el: HTMLElement) =>
 
 beforeEach(() => {
   localStorage.clear();
-  server = { config: toPublicConfig(resolveConfig()), comments: [], statuses: {}, calls: [] };
+  server = {
+    config: toPublicConfig(resolveConfig()),
+    comments: [],
+    statuses: {},
+    calls: [],
+    auth: [],
+  };
   vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
     const url = new URL(input);
     const method = init.method ?? "GET";
     const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
     server.calls.push({ method, path: url.pathname + url.search, body });
+    server.auth.push(new Headers(init.headers).get("authorization"));
     const custom = server.respond?.(method, url.pathname, body);
     if (custom) {
       return Response.json(custom.data, { status: custom.status });
@@ -88,7 +97,16 @@ beforeEach(() => {
       if (body.replyTo) {
         Object.assign(created, { parentId: body.replyTo, replyToId: body.replyTo, depth: 1 });
       }
-      return Response.json({ comment: created }, { status: 201 });
+      if (body.private) {
+        created.private = true;
+      }
+      const answer = server.config.selfDelete
+        ? { comment: created, token: "tok-n" }
+        : { comment: created };
+      return Response.json(answer, { status: 201 });
+    }
+    if (method === "DELETE" && /^\/api\/comments\/\w+$/.test(url.pathname)) {
+      return Response.json({ id: url.pathname.split("/").pop(), removed: true });
     }
     if (url.pathname.endsWith("/like")) {
       return Response.json({ likes: method === "POST" ? 5 : 4, liked: method === "POST" });
@@ -385,5 +403,197 @@ describe("likes", () => {
     expect(button.querySelector(".chimein-like-count")!.textContent).toBe("4");
     expect(JSON.parse(localStorage.getItem(KEY)!).liked).toEqual([]);
     vi.useRealTimers();
+  });
+});
+
+describe("deleting your own comment", () => {
+  const deleteButton = (el: HTMLElement, id: string) =>
+    el.querySelector<HTMLElement>(`#chimein-${id} > .chimein-item [data-action="delete"]`)!;
+  const stored = () => JSON.parse(localStorage.getItem(KEY)!);
+
+  test("the button shows only on comments this browser has a token for", async () => {
+    server.comments = [comment("a"), comment("b")];
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    const el = setup({}, server.comments);
+    // Already on the baked HTML, before any request.
+    expect(deleteButton(el, "a").hidden).toBe(false);
+    expect(deleteButton(el, "b").hidden).toBe(true);
+    await settle();
+    expect(deleteButton(el, "a").hidden).toBe(false);
+    expect(deleteButton(el, "b").hidden).toBe(true);
+  });
+
+  test("posting keeps the token, and two clicks delete the comment and the token", async () => {
+    const el = setup({ premoderation: false });
+    await settle();
+    submit(el, "hello there");
+    await settle();
+    expect(stored().tokens).toEqual({ n: "tok-n" });
+
+    const button = deleteButton(el, "n");
+    expect(button.hidden).toBe(false);
+    button.click();
+    expect(button.textContent).toBe("Delete for good?");
+    expect(server.calls.some((call) => call.method === "DELETE")).toBe(false);
+    button.click();
+    await settle();
+    expect(server.calls.at(-1)).toMatchObject({ method: "DELETE", path: "/api/comments/n" });
+    expect(server.auth.at(-1)).toBe("Bearer tok-n");
+    expect(texts(el)).toEqual([]);
+    expect(el.querySelector("[data-chimein-count]")!.textContent).toBe("");
+    expect(stored().tokens).toEqual({});
+  });
+
+  test("a pending comment can be taken back too", async () => {
+    const el = setup();
+    await settle();
+    submit(el, "hello there");
+    await settle();
+    expect(texts(el)).toEqual(["pending:hello there"]);
+    deleteButton(el, "n").click();
+    deleteButton(el, "n").click();
+    await settle();
+    expect(texts(el)).toEqual([]);
+    expect(stored()).toMatchObject({ mine: [], tokens: {} });
+  });
+
+  test("a comment with replies turns into a placeholder", async () => {
+    server.comments = [comment("a"), comment("b", { parentId: "a", depth: 1 })];
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    server.respond = (method) =>
+      method === "DELETE"
+        ? {
+            status: 200,
+            data: {
+              id: "a",
+              removed: false,
+              comment: comment("a", { deleted: true, body: "", name: null }),
+            },
+          }
+        : undefined;
+    const el = setup({}, server.comments);
+    await settle();
+    deleteButton(el, "a").click();
+    deleteButton(el, "a").click();
+    await settle();
+    expect(texts(el)).toEqual([
+      "public:This comment was deleted by its author.",
+      "public:comment b",
+    ]);
+    expect(el.querySelector("#chimein-a")!.hasAttribute("data-deleted")).toBe(true);
+    expect(deleteButton(el, "a")).toBeNull();
+    expect(stored().tokens).toEqual({});
+  });
+
+  test("a refused deletion keeps the comment and says so", async () => {
+    server.comments = [comment("a")];
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    server.respond = (method) =>
+      method === "DELETE"
+        ? { status: 403, data: { error: { code: "forbidden", message: "No." } } }
+        : undefined;
+    const el = setup({}, server.comments);
+    await settle();
+    deleteButton(el, "a").click();
+    deleteButton(el, "a").click();
+    await settle();
+    expect(texts(el)).toEqual(["public:comment a"]);
+    expect(deleteButton(el, "a").textContent).toBe("Could not delete the comment. Try again.");
+    expect(stored().tokens).toEqual({ a: "tok-a" });
+  });
+
+  test("a comment the moderator already removed just disappears", async () => {
+    server.comments = [comment("a")];
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    server.respond = (method) =>
+      method === "DELETE"
+        ? { status: 404, data: { error: { code: "not_found", message: "Gone." } } }
+        : undefined;
+    const el = setup({}, server.comments);
+    await settle();
+    deleteButton(el, "a").click();
+    deleteButton(el, "a").click();
+    await settle();
+    expect(texts(el)).toEqual([]);
+    expect(stored().tokens).toEqual({});
+  });
+
+  test("switched off on the page only: no button, but the token is still kept", async () => {
+    server.comments = [comment("a")];
+    server.config = toPublicConfig(resolveConfig({ defaultLocale: "en", premoderation: false }));
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    document.body.innerHTML = renderSection(
+      { config: server.config, comments: server.comments },
+      { page: PAGE, api: API, selfDelete: false },
+    );
+    const el = document.querySelector<HTMLElement>("[data-chimein]")!;
+    mount(el);
+    await settle();
+    expect(deleteButton(el, "a").hidden).toBe(true);
+    submit(el, "hello there");
+    await settle();
+    expect(deleteButton(el, "n").hidden).toBe(true);
+    expect(stored().tokens).toEqual({ a: "tok-a", n: "tok-n" });
+  });
+
+  test("switched off in the Worker config: there is no button at all", async () => {
+    server.comments = [comment("a")];
+    localStorage.setItem(KEY, JSON.stringify({ tokens: { a: "tok-a" } }));
+    const el = setup({ selfDelete: false, premoderation: false }, server.comments);
+    await settle();
+    expect(el.querySelector('[data-action="delete"]')).toBeNull();
+    submit(el, "hello there");
+    await settle();
+    expect(stored().tokens).toEqual({ a: "tok-a" });
+  });
+});
+
+describe("private comments", () => {
+  const box = (el: HTMLElement) => el.querySelector<HTMLInputElement>('input[name="private"]');
+
+  test("the checkbox is there only when the Worker allows it", async () => {
+    const off = setup();
+    await settle();
+    expect(box(off)).toBeNull();
+    const on = setup({ privateComments: true });
+    await settle();
+    expect(box(on)).not.toBeNull();
+  });
+
+  test("a private comment stays with its author, marked, also once it is approved", async () => {
+    const config = { privateComments: true, premoderation: false };
+    const el = setup(config);
+    await settle();
+    box(el)!.checked = true;
+    submit(el, "just for you");
+    await settle();
+    expect(server.calls.at(-1)!.body).toMatchObject({ body: "just for you", private: true });
+    expect(texts(el)).toEqual(["private:just for you"]);
+    expect(el.querySelector(".chimein-badge")!.textContent).toBe("Private");
+    expect(el.querySelector("[data-chimein-count]")!.textContent).toBe("");
+    expect(box(el)!.checked).toBe(false);
+    expect(el.querySelector('#chimein-n [data-action="like"]')).toBeNull();
+
+    // A later visit. The server says approved, and the comment is in no public list.
+    server.statuses = { n: "approved" };
+    const again = setup(config);
+    await settle();
+    expect(texts(again)).toEqual(["private:just for you"]);
+
+    // The site owner deleted it.
+    server.statuses = {};
+    const last = setup(config);
+    await settle();
+    expect(texts(last)).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ mine: [], tokens: {} });
+  });
+
+  test("an ordinary comment posted next to the box is public", async () => {
+    const el = setup({ privateComments: true, premoderation: false });
+    await settle();
+    submit(el, "hello there");
+    await settle();
+    expect(server.calls.at(-1)!.body.private).toBe(false);
+    expect(texts(el)).toEqual(["public:hello there"]);
   });
 });

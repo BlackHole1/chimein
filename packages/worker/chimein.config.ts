@@ -8,6 +8,8 @@ export default defineConfig({
   premoderation: true,
   maxDepth: 3,
   likes: true,
+  selfDelete: true,
+  privateComments: false,
   rateLimit: true,
   sort: "oldest",
   formPosition: "top",

@@ -28,6 +28,11 @@ export interface RenderOptions extends Appearance {
   locale?: string | null;
   /** Heading level of the section title. Defaults to 2. */
   headingLevel?: 2 | 3 | 4;
+  /**
+   * False hides the delete button on this site only. The Worker still accepts deletions until
+   * selfDelete is turned off in its own config.
+   */
+  selfDelete?: boolean | null;
 }
 
 export interface RenderContext {
@@ -121,16 +126,32 @@ function formatDate(ms: number, locale: string): string {
 export function renderComment(node: CommentNode, ctx: RenderContext): string {
   const { config, settings } = ctx;
   const s = settings.strings;
-  const name = node.name ?? s.anonymous;
+  const deleted = node.deleted === true;
+  // Nobody wrote the placeholder: it has no author to mark up, and no initial in its avatar.
+  const name = deleted ? s.deletedAuthor : (node.name ?? s.anonymous);
   const iso = new Date(node.createdAt).toISOString();
-  const own = node.status === "pending" || node.status === "rejected";
+  // What only the author sees, and why: a rejected comment says so even when it was private.
+  const state =
+    node.status === "rejected"
+      ? "rejected"
+      : node.private
+        ? "private"
+        : node.status === "pending"
+          ? "pending"
+          : null;
+  const own = state !== null;
   const replyTarget =
     node.replyToId && node.replyToId !== node.parentId ? ctx.byId.get(node.replyToId) : undefined;
 
-  const badge = own
-    ? `<span class="chimein-badge" data-status="${node.status}" title="${escapeHtml(
-        node.status === "pending" ? s.pendingNote : s.rejectedNote,
-      )}">${escapeHtml(node.status === "pending" ? s.pending : s.rejected)}</span>`
+  const labels = {
+    pending: { text: s.pending, note: s.pendingNote },
+    rejected: { text: s.rejected, note: s.rejectedNote },
+    private: { text: s.private, note: s.privateNote },
+  };
+  const badge = state
+    ? `<span class="chimein-badge" data-status="${state}" title="${escapeHtml(
+        labels[state].note,
+      )}">${escapeHtml(labels[state].text)}</span>`
     : "";
 
   const mention = replyTarget
@@ -140,23 +161,32 @@ export function renderComment(node: CommentNode, ctx: RenderContext): string {
     : "";
 
   const actions: Array<string> = [];
-  if (!own && config.likes) {
+  if (!own && !deleted && config.likes) {
     actions.push(
       `<button type="button" class="chimein-action chimein-like" data-action="like" aria-pressed="false" aria-label="${escapeHtml(
         s.like,
       )}">${HEART}<span class="chimein-like-count">${node.likes > 0 ? node.likes : ""}</span></button>`,
     );
   }
-  if (!own && config.maxDepth > 1) {
+  if (!own && !deleted && config.maxDepth > 1) {
     actions.push(
       `<button type="button" class="chimein-action chimein-reply" data-action="reply">${escapeHtml(s.reply)}</button>`,
     );
   }
-  if (node.status === "rejected") {
+  if (state === "rejected" || state === "private") {
     actions.push(
       `<button type="button" class="chimein-action chimein-dismiss" data-action="dismiss">${escapeHtml(s.dismiss)}</button>`,
     );
   }
+  // Baked into every comment and hidden: only the browser that wrote one holds its token, and shows it.
+  if (!deleted && config.selfDelete) {
+    actions.push(
+      `<button type="button" class="chimein-action chimein-delete" data-action="delete" hidden>${escapeHtml(s.delete)}</button>`,
+    );
+  }
+  const text = deleted
+    ? `<div class="chimein-text chimein-deleted"><p>${escapeHtml(s.deleted)}</p></div>`
+    : `<div class="chimein-text" itemprop="text">${mention ? renderBody(node.body).replace("<p>", `<p>${mention}`) : renderBody(node.body)}</div>`;
 
   const replies =
     node.replies.length > 0
@@ -165,18 +195,21 @@ export function renderComment(node: CommentNode, ctx: RenderContext): string {
 
   return (
     `<li class="chimein-comment" id="chimein-${node.id}" data-id="${node.id}" data-depth="${node.depth}"` +
-    (own ? ` data-status="${node.status}"` : "") +
+    (state ? ` data-status="${state}"` : "") +
+    (deleted ? " data-deleted" : "") +
     (node.parentId ? ' itemprop="comment"' : "") +
     ' itemscope itemtype="https://schema.org/Comment">' +
     '<article class="chimein-item">' +
     `<span class="chimein-avatar" style="--chimein-avatar-hue:${hue(name)}" aria-hidden="true">${escapeHtml(initial(node.name))}</span>` +
     '<div class="chimein-main">' +
     '<header class="chimein-meta">' +
-    `<span class="chimein-author" itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(name)}</span></span>` +
+    (deleted
+      ? `<span class="chimein-author">${escapeHtml(name)}</span>`
+      : `<span class="chimein-author" itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(name)}</span></span>`) +
     `<a class="chimein-time" href="#chimein-${node.id}"><time itemprop="dateCreated" datetime="${iso}">${escapeHtml(formatDate(node.createdAt, settings.locale))}</time></a>` +
     badge +
     "</header>" +
-    `<div class="chimein-text" itemprop="text">${mention ? renderBody(node.body).replace("<p>", `<p>${mention}`) : renderBody(node.body)}</div>` +
+    text +
     (actions.length > 0 ? `<footer class="chimein-actions">${actions.join("")}</footer>` : "") +
     "</div>" +
     "</article>" +
@@ -236,6 +269,9 @@ export function renderForm(ctx: RenderContext, replyTo?: PublicComment): string 
       : "") +
     `<textarea class="chimein-textarea" name="body" rows="${replyTo ? 3 : 4}" maxlength="${config.maxLength}" required aria-label="${escapeHtml(base)}" placeholder="${escapeHtml(placeholder)}"></textarea>` +
     (fields ? `<div class="chimein-fields">${fields}</div>` : "") +
+    (config.privateComments
+      ? `<label class="chimein-check"><input class="chimein-checkbox" type="checkbox" name="private" value="1"><span>${escapeHtml(s.privateLabel)}</span></label>`
+      : "") +
     '<input class="chimein-hp" type="text" name="website" tabindex="-1" autocomplete="off" hidden>' +
     '<div class="chimein-form-footer">' +
     '<p class="chimein-error" role="alert" hidden></p>' +
@@ -251,7 +287,7 @@ export function renderForm(ctx: RenderContext, replyTo?: PublicComment): string 
 
 /** Number of comments everyone can see. The visitor's own unapproved comments do not count. */
 export function countPublic(comments: Array<PublicComment>): number {
-  return comments.filter((comment) => comment.status === undefined).length;
+  return comments.filter((comment) => comment.status === undefined && !comment.private).length;
 }
 
 /** Renders the complete comment section. The same function produces the build-time HTML and the live widget DOM. */
@@ -272,6 +308,11 @@ export function appearanceAttributes(appearance: Appearance): Array<string> {
   return attrs;
 }
 
+/** Attributes for what the site itself switched off, whatever the Worker allows. */
+export function behaviorAttributes(options: Pick<RenderOptions, "selfDelete">): Array<string> {
+  return options.selfDelete === false ? ['data-self-delete="off"'] : [];
+}
+
 export function renderSection(
   data: { config: PublicConfig; comments: Array<PublicComment> },
   options: RenderOptions,
@@ -284,6 +325,7 @@ export function renderSection(
     `data-page="${escapeHtml(options.page)}"`,
     options.api ? `data-api="${escapeHtml(options.api)}"` : "",
     ...appearanceAttributes(options),
+    ...behaviorAttributes(options),
     `data-form="${data.config.formPosition}"`,
     `data-config-rev="${configRevision(data.config, ctx.settings.locale)}"`,
     // Only claim a language the caller asked for. Otherwise the widget takes the page's own.

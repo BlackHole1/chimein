@@ -34,6 +34,8 @@ Worker 在同一個來源 (origin) 下提供 API、小工具 (`/chimein.js`) 和
 | `premoderation`    | `true`       | 留言先等你核准再公開。設為 `false` 則送出後直接公開。    |
 | `maxDepth`         | `3`          | 巢狀層數。設為 `1` 就會關閉回覆。                        |
 | `likes`            | `true`       | 顯示按讚按鈕                                             |
+| `selfDelete`       | `true`       | 允許訪客刪除自己的留言                                   |
+| `privateComments`  | `false`      | 在表單裡提供一個核取方塊，勾選後留言只會傳給你           |
 | `rateLimit`        | `true`       | 已綁定 Rate Limiting 時使用該綁定                        |
 | `sort`             | `"oldest"`   | 頂層留言的排序                                           |
 | `formPosition`     | `"top"`      | 表單在留言串的上方或下方                                 |
@@ -53,4 +55,24 @@ export default defineConfig({
 
 內建英文、簡體中文、繁體中文和日文的介面文字。小工具會採用頁面的 `lang` 屬性。
 
-限流在 `wrangler.jsonc` (`ratelimits`) 裡設定。限制以每位訪客為單位，發表留言和按讚分開計算。移除綁定或設定 `rateLimit: false` 就能關閉。
+限流在 `wrangler.jsonc` (`ratelimits`) 裡設定。限制以每位訪客為單位，發表留言、按讚和刪除分開計算。移除綁定或設定 `rateLimit: false` 就能關閉。
+
+## 刪除自己的留言
+
+每則新留言都會附帶一個 token，由瀏覽器存在 localStorage 裡。它只能刪除這一則留言，所以刪除按鈕只會出現在寫下這則留言的瀏覽器裡。有回覆的留言會保留位置，但內文、名字和信箱會被清空。已經建置進靜態 HTML 的留言會保留到下次建置，小工具載入後會立即把它從頁面上移除。
+
+`selfDelete: false` 會讓 Worker 拒絕所有刪除請求，也不再發放 token。如果只想隱藏按鈕而不動 Worker，可以改成[在網站上關閉](integrations.md#關閉刪除按鈕)。
+
+## 私密留言
+
+`privateComments: true` 會在表單裡加上一個核取方塊:「僅站長可見」。私密留言永遠不會公開，即使你核准了它也一樣。你用 [CLI](cli.md) 檢視 (`chimein list --private`)，作者在自己的瀏覽器裡仍然看得到它，並帶著「私密」標籤。
+
+## 升級
+
+新版本可能會更動資料庫。部署之前先套用遷移:
+
+```bash
+cd packages/worker
+vp run migrate
+vp run deploy
+```

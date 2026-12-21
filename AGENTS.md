@@ -59,6 +59,12 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
   `docs/appearance.md`, and new pictures (`vp run shots`).
 - **Rules live in the Worker.** Minimum words, field requirements, depth and rate limits are
   enforced in `packages/worker`; the widget only mirrors them for feedback.
+- **A private comment is never public.** Every query behind a public route filters on
+  `visibility = 'public'`, whatever the status. A new public route needs the same filter and a test
+  in `packages/worker/tests/app.test.ts` that looks for a private body in its answer.
+- **The delete button is baked into every comment, hidden.** Only the widget shows it, for the
+  comments whose token it holds, so baked and live HTML stay identical. The token itself is never
+  stored: the Worker keeps its SHA-256 hash.
 - **The lint is strict** (`@cloudflare/oxlint-config`): no `unknown` leaking out of a function,
   no widening casts. Parse at the boundary and return a named type.
 - **Visual changes** get looked at, not just tested: run `vp run design`, open

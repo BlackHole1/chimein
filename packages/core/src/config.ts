@@ -25,6 +25,13 @@ export interface ChimeinConfig {
   maxDepth: number;
   /** Show the like button. */
   likes: boolean;
+  /**
+   * Lets visitors delete their own comments. Posting returns a token that deletes that one
+   * comment and nothing else, and the browser keeps it.
+   */
+  selfDelete: boolean;
+  /** Offers a checkbox that sends the comment to the site owner only. Such a comment is never public. */
+  privateComments: boolean;
   /** Use the Rate Limiting binding (if bound) for posting and liking. */
   rateLimit: boolean;
   /** Order of top level comments. Replies are always oldest first. */
@@ -54,6 +61,8 @@ export const defaultConfig: ChimeinConfig = {
   premoderation: true,
   maxDepth: 3,
   likes: true,
+  selfDelete: true,
+  privateComments: false,
   rateLimit: true,
   sort: "oldest",
   formPosition: "top",

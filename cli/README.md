@@ -101,6 +101,7 @@ chimein list --status approved --json
 | --- | --- |
 | `--status` | `pending` (default), `approved`, `rejected` or `all` |
 | `--page` | only comments of this page key |
+| `--private` | only comments sent to you alone |
 | `--limit` | 1 to 200; the server default is 50 |
 | `--offset` | skip this many comments |
 | `--full` | do not cut bodies longer than about 600 characters |
@@ -120,6 +121,11 @@ Bodies are wrapped at about 80 columns; a long URL is kept on one line so it
 can still be copied. Comment text is written by visitors, so control
 characters in it are printed as visible escapes such as `\u001b` instead of
 being sent to your terminal.
+
+A comment that was sent to you alone has `private` on its second line, and
+`--private` lists only those. Such a comment is never published, whatever its
+status. A comment its author deleted while it had replies is listed without
+text, as `(deleted by its author, kept for its replies)`.
 
 ### show
 
@@ -184,10 +190,13 @@ can be piped in, and the loop stops cleanly at the end of input:
 printf 'a\na\ns\n' | chimein review
 ```
 
+A comment marked `private` was sent to you alone. Approving it takes it out
+of the queue and nothing more: it is never published.
+
 ### stats
 
-Shows the number of pending, approved and rejected comments and the number of
-pages.
+Shows the number of pending, approved, rejected and private comments and the
+number of pages.
 
 ```sh
 chimein stats

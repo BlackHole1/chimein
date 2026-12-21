@@ -94,7 +94,8 @@
     gap: 0.6ch;
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration: underline;
   }
   /* The tree. Each reply is prefixed with a branch character and a continuous trunk runs past it. */

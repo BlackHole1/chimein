@@ -130,7 +130,8 @@
     font-variant-numeric: lining-nums;
   }
   .chimein-reply,
-  .chimein-dismiss {
+  .chimein-dismiss,
+  .chimein-delete {
     font-style: italic;
   }
   .chimein-replies {

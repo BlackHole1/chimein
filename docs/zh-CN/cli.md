@@ -79,14 +79,15 @@ chimein ls --status all --page /blog/hello/ --limit 20 --offset 20
 chimein list --status approved --json
 ```
 
-| 选项       | 含义                                              |
-| ---------- | ------------------------------------------------- |
-| `--status` | `pending` (默认)、`approved`、`rejected` 或 `all` |
-| `--page`   | 只列出这个页面 key 下的评论                       |
-| `--limit`  | 1 到 200；服务端默认值是 50                       |
-| `--offset` | 跳过这么多条评论                                  |
-| `--full`   | 不截断超过约 600 个字符的正文                     |
-| `--json`   | 把服务端响应以 JSON 打印出来                      |
+| 选项        | 含义                                              |
+| ----------- | ------------------------------------------------- |
+| `--status`  | `pending` (默认)、`approved`、`rejected` 或 `all` |
+| `--page`    | 只列出这个页面 key 下的评论                       |
+| `--private` | 只列出只发给你的私密评论                          |
+| `--limit`   | 1 到 200；服务端默认值是 50                       |
+| `--offset`  | 跳过这么多条评论                                  |
+| `--full`    | 不截断超过约 600 个字符的正文                     |
+| `--json`    | 把服务端响应以 JSON 打印出来                      |
 
 输出示例:
 
@@ -99,6 +100,8 @@ pending   k3j2x9  2h ago (2026-12-21 10:00)
 ```
 
 正文在大约 80 列处换行；长 URL 会保持在一行，方便复制。评论内容由访客写入，所以其中的控制字符会打印成 `\u001b` 这样的可见转义，而不是直接发给你的终端。
+
+只发给你的评论会在第二行带上 `private`，`--private` 只列出这类评论。不论状态如何，这类评论都不会公开。作者删除了自己的评论而它还有回复时，这条评论会不带正文列出，显示为 `(deleted by its author, kept for its replies)`。
 
 ### show
 
@@ -156,9 +159,11 @@ chimein review --page /blog/hello/
 printf 'a\na\ns\n' | chimein review
 ```
 
+带 `private` 标记的评论是只发给你的。通过它只是把它移出队列: 它永远不会公开。
+
 ### stats
 
-显示待审核、已通过和已拒绝的评论数，以及页面数。
+显示待审核、已通过、已拒绝和私密的评论数，以及页面数。
 
 ```sh
 chimein stats

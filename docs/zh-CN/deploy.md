@@ -34,6 +34,8 @@ Worker 在同一个源下提供 API、挂件 (`/chimein.js`) 和它的样式表 
 | `premoderation`    | `true`       | 评论先等你批准再公开。设为 `false` 则提交后直接公开。    |
 | `maxDepth`         | `3`          | 嵌套层数。`1` 表示关闭回复。                             |
 | `likes`            | `true`       | 显示点赞按钮                                             |
+| `selfDelete`       | `true`       | 允许访客删除自己的评论                                   |
+| `privateComments`  | `false`      | 在表单里提供一个复选框，勾选后评论只发给你               |
 | `rateLimit`        | `true`       | 绑定了 Rate Limiting 时启用限流                          |
 | `sort`             | `"oldest"`   | 顶层评论的排序                                           |
 | `formPosition`     | `"top"`      | 表单在评论列表的上方还是下方                             |
@@ -53,4 +55,24 @@ export default defineConfig({
 
 内置英文、简体中文、繁体中文和日文的界面文字。挂件根据页面的 `lang` 属性选择语言。
 
-限流在 `wrangler.jsonc` (`ratelimits`) 里配置。限制按访客计算，发评论和点赞分开计。删掉这个绑定或设置 `rateLimit: false` 即可关闭。
+限流在 `wrangler.jsonc` (`ratelimits`) 里配置。限制按访客计算，发评论、点赞和删除分开计。删掉这个绑定或设置 `rateLimit: false` 即可关闭。
+
+## 删除自己的评论
+
+每条新评论都会带回一个 token，由浏览器存在 localStorage 里。它只能删除这一条评论，所以删除按钮只出现在写下这条评论的浏览器里。有回复的评论会保留位置，但正文、名字和邮箱会被清空。已经构建进静态 HTML 的评论会留到下次构建，挂件加载后会立即把它从页面上移除。
+
+`selfDelete: false` 会让 Worker 拒绝所有删除请求，也不再发放 token。如果只想隐藏按钮而不改 Worker，可以改为[在站点上关闭](integrations.md#关闭删除按钮)。
+
+## 私密评论
+
+`privateComments: true` 会在表单里加一个复选框: "仅站长可见"。私密评论永远不会公开，即使你通过了它也一样。你用 [CLI](cli.md) 查看 (`chimein list --private`)，作者在自己的浏览器里仍然能看到它，并带着 "私密" 标记。
+
+## 升级
+
+新版本可能会改动数据库。部署之前先应用迁移:
+
+```bash
+cd packages/worker
+vp run migrate
+vp run deploy
+```

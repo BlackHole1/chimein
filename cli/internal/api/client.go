@@ -30,6 +30,10 @@ type Comment struct {
 	Status     string  `json:"status"`
 	Locale     *string `json:"locale"`
 	ReviewedAt *int64  `json:"reviewedAt"`
+	// Private comments were sent to the site owner only and are never public.
+	Private bool `json:"private,omitempty"`
+	// Deleted comments were emptied by their author and stay for their replies.
+	Deleted bool `json:"deleted,omitempty"`
 }
 
 // Each result keeps the response body as received so --json output can show
@@ -50,6 +54,7 @@ type Stats struct {
 	Pending  int             `json:"pending"`
 	Approved int             `json:"approved"`
 	Rejected int             `json:"rejected"`
+	Private  int             `json:"private"`
 	Pages    int             `json:"pages"`
 	Raw      json.RawMessage `json:"-"`
 }
@@ -60,10 +65,11 @@ type ServerConfig struct {
 }
 
 type ListParams struct {
-	Status string
-	Page   string
-	Limit  int
-	Offset int
+	Status  string
+	Page    string
+	Private bool
+	Limit   int
+	Offset  int
 }
 
 type ExportParams struct {
@@ -110,6 +116,9 @@ func (c *Client) ListComments(ctx context.Context, p ListParams) (*CommentList, 
 	}
 	if p.Page != "" {
 		q.Set("page", p.Page)
+	}
+	if p.Private {
+		q.Set("private", "1")
 	}
 	if p.Limit > 0 {
 		q.Set("limit", strconv.Itoa(p.Limit))

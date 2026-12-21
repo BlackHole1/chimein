@@ -1,5 +1,5 @@
 import type { PublicConfig } from "./config.ts";
-import { appearanceAttributes, escapeHtml, renderSection } from "./render.ts";
+import { appearanceAttributes, behaviorAttributes, escapeHtml, renderSection } from "./render.ts";
 import type { RenderOptions } from "./render.ts";
 import type { PublicComment } from "./types.ts";
 
@@ -44,6 +44,7 @@ export function renderPage(
       `data-page="${escapeHtml(options.page)}"`,
       `data-api="${escapeHtml(api)}"`,
       ...appearanceAttributes(options),
+      ...behaviorAttributes(options),
       options.locale ? `lang="${escapeHtml(options.locale)}"` : "",
     ].filter(Boolean);
     return `<section ${attrs.join(" ")}></section>`;

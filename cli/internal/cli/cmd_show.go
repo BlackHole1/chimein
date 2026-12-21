@@ -85,6 +85,7 @@ func (c *statsCmd) run(ctx context.Context, a *App, fs *flag.FlagSet) error {
 	fmt.Fprintf(a.Stdout, "%s %d\n", p.yellow("pending: "), stats.Pending)
 	fmt.Fprintf(a.Stdout, "%s %d\n", p.green("approved:"), stats.Approved)
 	fmt.Fprintf(a.Stdout, "%s %d\n", p.red("rejected:"), stats.Rejected)
+	fmt.Fprintf(a.Stdout, "%s %d\n", "private: ", stats.Private)
 	fmt.Fprintf(a.Stdout, "%s %d\n", "pages:   ", stats.Pages)
 	return nil
 }

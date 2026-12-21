@@ -140,13 +140,13 @@ func TestCommands(t *testing.T) {
 			name:         "stats",
 			args:         []string{"stats"},
 			wantRequests: []string{"GET /admin/stats"},
-			wantStdout:   []string{"pending:  2\napproved: 1\nrejected: 1\npages:    2\n"},
+			wantStdout:   []string{"pending:  2\napproved: 1\nrejected: 1\nprivate:  0\npages:    2\n"},
 		},
 		{
 			name:         "stats as json",
 			args:         []string{"stats", "--json"},
 			wantRequests: []string{"GET /admin/stats"},
-			wantStdout:   []string{"{\n  \"approved\": 1,\n  \"pages\": 2,\n  \"pending\": 2,\n  \"rejected\": 1\n}\n"},
+			wantStdout:   []string{"{\n  \"approved\": 1,\n  \"pages\": 2,\n  \"pending\": 2,\n  \"private\": 0,\n  \"rejected\": 1\n}\n"},
 		},
 		{
 			name:         "config prints the object in server order",

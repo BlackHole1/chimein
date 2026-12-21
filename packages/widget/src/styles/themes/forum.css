@@ -66,6 +66,10 @@
   .chimein-input:focus {
     border-color: var(--chimein-accent);
   }
+  .chimein-check {
+    margin: 0 var(--_pad) 0.7rem;
+    font-size: 0.875rem;
+  }
   .chimein-form-footer {
     margin: 0;
     border-block-start: 1px solid var(--chimein-border);
@@ -204,7 +208,8 @@
     background: var(--chimein-surface);
   }
   .chimein-reply:hover,
-  .chimein-dismiss:hover {
+  .chimein-dismiss:hover,
+  .chimein-delete:hover {
     text-decoration: underline;
   }
   .chimein-replies {

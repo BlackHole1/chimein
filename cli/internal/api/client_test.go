@@ -57,11 +57,11 @@ func TestRequests(t *testing.T) {
 			name: "list with every filter",
 			body: `{"comments":[],"total":0}`,
 			call: func(c *Client) error {
-				_, err := c.ListComments(ctx, ListParams{Status: "all", Page: "/blog/a b/", Limit: 20, Offset: 40})
+				_, err := c.ListComments(ctx, ListParams{Status: "all", Page: "/blog/a b/", Private: true, Limit: 20, Offset: 40})
 				return err
 			},
 			wantMeth: "GET", wantPath: "/admin/comments",
-			wantQuery: "limit=20&offset=40&page=%2Fblog%2Fa+b%2F&status=all", wantAuth: "Bearer s3cret",
+			wantQuery: "limit=20&offset=40&page=%2Fblog%2Fa+b%2F&private=1&status=all", wantAuth: "Bearer s3cret",
 		},
 		{
 			name: "list sends only what is set",

@@ -1,7 +1,7 @@
 // Generates themes.html: every theme with every palette, drawn by the real renderer and the real
 // stylesheet. Build the widget first, then run: node design/build.ts
 import { readFileSync, writeFileSync } from "node:fs";
-import { comments, thread } from "./sample.ts";
+import { comments, states, thread } from "./sample.ts";
 import { palettes } from "../packages/widget/src/palettes.ts";
 import { themes } from "../packages/widget/src/themes.ts";
 
@@ -89,6 +89,19 @@ ${themes
 </section>`,
   )
   .join("")}
+
+<section class="block" id="states">
+  <h2>Own, private and deleted <span>what a returning visitor sees</span></h2>
+  <p>The visitor's own comments carry a delete button, the second one after the first click. The third comment was deleted and keeps its place for its reply. The last one is private.</p>
+  ${themes
+    .map(
+      (theme) => `<div class="grid two">
+    ${panel(`${theme.name}, github-light`, states({ theme: theme.name, palette: "github-light" }))}
+    ${panel(`${theme.name}, github-dark`, states({ theme: theme.name, palette: "github-dark" }))}
+  </div>`,
+    )
+    .join("")}
+</section>
 
 <section class="block" id="empty">
   <h2>Empty <span>before the first comment</span></h2>

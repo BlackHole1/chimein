@@ -22,6 +22,17 @@ export interface Strings {
   rejected: string;
   rejectedNote: string;
   dismiss: string;
+  delete: string;
+  /** The delete button after the first click. A second click deletes. */
+  deleteConfirm: string;
+  /** Stands in for a comment its author deleted. */
+  deleted: string;
+  /** Stands where the name was, on a comment its author deleted. */
+  deletedAuthor: string;
+  /** Label of the checkbox that sends a comment to the site owner only. */
+  privateLabel: string;
+  private: string;
+  privateNote: string;
   noscript: string;
   errorTooShort: string;
   errorTooLong: string;
@@ -30,6 +41,8 @@ export interface Strings {
   errorEmailInvalid: string;
   errorRateLimited: string;
   errorParentNotFound: string;
+  errorPrivateDisabled: string;
+  errorDelete: string;
   errorNetwork: string;
 }
 
@@ -55,6 +68,13 @@ const en: Strings = {
   rejected: "Not approved",
   rejectedNote: "This comment was not approved and is visible only to you.",
   dismiss: "Dismiss",
+  delete: "Delete",
+  deleteConfirm: "Delete for good?",
+  deleted: "This comment was deleted by its author.",
+  deletedAuthor: "Deleted",
+  privateLabel: "Only the site owner can see this",
+  private: "Private",
+  privateNote: "Only you and the site owner can see this.",
   noscript: "Enable JavaScript to post a comment.",
   errorTooShort: "Please write at least {n} words.",
   errorTooLong: "That is too long. Keep it under {n} characters.",
@@ -63,6 +83,8 @@ const en: Strings = {
   errorEmailInvalid: "That email address does not look right.",
   errorRateLimited: "You are posting too fast. Try again in a minute.",
   errorParentNotFound: "The comment you are replying to no longer exists.",
+  errorPrivateDisabled: "Private comments are turned off here. Untick the box to post it publicly.",
+  errorDelete: "Could not delete the comment. Try again.",
   errorNetwork: "Could not reach the server. Your text is still here, try again.",
 };
 
@@ -88,6 +110,13 @@ const zh: Strings = {
   rejected: "未通过",
   rejectedNote: "这条评论未通过审核，只有你自己能看到。",
   dismiss: "移除",
+  delete: "删除",
+  deleteConfirm: "确认删除?",
+  deleted: "这条评论已被作者删除。",
+  deletedAuthor: "已删除",
+  privateLabel: "仅站长可见",
+  private: "私密",
+  privateNote: "只有你和站长能看到。",
   noscript: "需要启用 JavaScript 才能发表评论。",
   errorTooShort: "至少需要 {n} 个字。",
   errorTooLong: "内容太长了，请控制在 {n} 个字符以内。",
@@ -96,6 +125,8 @@ const zh: Strings = {
   errorEmailInvalid: "邮箱格式不正确。",
   errorRateLimited: "发送太频繁了，请一分钟后再试。",
   errorParentNotFound: "你回复的评论已不存在。",
+  errorPrivateDisabled: "这里已关闭私密评论，取消勾选后可公开发表。",
+  errorDelete: "删除失败，请重试。",
   errorNetwork: "无法连接服务器，内容还在，请重试。",
 };
 
@@ -121,6 +152,13 @@ const zhTW: Strings = {
   rejected: "未通過",
   rejectedNote: "這則留言未通過審核，只有你自己看得到。",
   dismiss: "移除",
+  delete: "刪除",
+  deleteConfirm: "確認刪除?",
+  deleted: "這則留言已被作者刪除。",
+  deletedAuthor: "已刪除",
+  privateLabel: "僅站長可見",
+  private: "私密",
+  privateNote: "只有你和站長看得到。",
   noscript: "需要啟用 JavaScript 才能留言。",
   errorTooShort: "至少需要 {n} 個字。",
   errorTooLong: "內容太長了，請控制在 {n} 個字元以內。",
@@ -129,6 +167,8 @@ const zhTW: Strings = {
   errorEmailInvalid: "電子郵件格式不正確。",
   errorRateLimited: "傳送太頻繁了，請一分鐘後再試。",
   errorParentNotFound: "你回覆的留言已不存在。",
+  errorPrivateDisabled: "這裡已關閉私密留言，取消勾選後可公開送出。",
+  errorDelete: "刪除失敗，請重試。",
   errorNetwork: "無法連線到伺服器，內容還在，請重試。",
 };
 
@@ -153,7 +193,14 @@ const ja: Strings = {
   pendingNote: "承認されるまであなたにだけ表示されます。",
   rejected: "非承認",
   rejectedNote: "このコメントは承認されませんでした。あなたにだけ表示されています。",
-  dismiss: "削除",
+  dismiss: "閉じる",
+  delete: "削除",
+  deleteConfirm: "本当に削除しますか?",
+  deleted: "このコメントは投稿者によって削除されました。",
+  deletedAuthor: "削除済み",
+  privateLabel: "サイト管理者にのみ表示",
+  private: "非公開",
+  privateNote: "あなたとサイト管理者にのみ表示されます。",
   noscript: "コメントするには JavaScript を有効にしてください。",
   errorTooShort: "{n} 文字以上で入力してください。",
   errorTooLong: "長すぎます。{n} 文字以内にしてください。",
@@ -162,6 +209,8 @@ const ja: Strings = {
   errorEmailInvalid: "メールアドレスの形式が正しくありません。",
   errorRateLimited: "投稿が早すぎます。1 分後にもう一度お試しください。",
   errorParentNotFound: "返信先のコメントは存在しません。",
+  errorPrivateDisabled: "ここでは非公開コメントが無効です。チェックを外すと公開で投稿できます。",
+  errorDelete: "削除できませんでした。もう一度お試しください。",
   errorNetwork: "サーバーに接続できません。入力内容は残っています。もう一度お試しください。",
 };
 
