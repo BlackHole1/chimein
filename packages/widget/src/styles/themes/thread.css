@@ -67,6 +67,11 @@
   .chimein-input:focus {
     border-color: var(--chimein-accent);
   }
+  .chimein-check {
+    margin-block-start: 0.5rem;
+    padding-inline: 0.9rem;
+    font-size: 0.875rem;
+  }
   .chimein-form-footer {
     gap: 0.5rem;
     margin: 0;

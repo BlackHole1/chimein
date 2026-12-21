@@ -103,7 +103,7 @@
   /* Text first, signature and actions on one line below it. */
   .chimein-main {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
     gap: 0.5rem 1rem;
     align-items: baseline;
   }
@@ -135,6 +135,8 @@
   }
   .chimein-actions {
     grid-area: 2 / 2;
+    align-self: start;
+    justify-content: flex-end;
     gap: 1rem;
   }
   .chimein-reply:hover,

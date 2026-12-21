@@ -261,6 +261,7 @@
 }
 .chimein .chimein-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   color: var(--chimein-muted);
@@ -282,6 +283,11 @@
 /* The delete button is in every comment and hidden in all but the visitor's own. A row with nothing to show leaves no gap. */
 .chimein .chimein-actions:not(:has(> :not([hidden]))) {
   display: none;
+}
+/* It also says when deleting failed, and that sentence has to fit a nested reply on a phone. */
+.chimein .chimein-actions .chimein-delete {
+  text-align: start;
+  white-space: normal;
 }
 .chimein .chimein-actions .chimein-action.chimein-delete:hover,
 .chimein .chimein-actions .chimein-action.chimein-delete[data-armed] {
