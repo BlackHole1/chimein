@@ -16,6 +16,8 @@ export interface Shot {
   height: number;
   /** Folder under docs/assets: empty for English, otherwise the language. */
   dir: string;
+  /** Device pixels per CSS pixel. Left out, shots.ts uses its default. */
+  scale?: number;
 }
 
 const SCHEMES = ["light", "dark"] as const;
@@ -148,6 +150,35 @@ for (const copy of copies) {
   }
 }
 
+// The social preview of the repository: 1280x640 real pixels, opaque, English only. GitHub does
+// not read it from the repository. Upload it under Settings > General > Social preview.
+// "wall" shows the themes of the hero, "solo" one thread in the default theme.
+interface Social {
+  layout: "wall" | "solo";
+  scheme: Scheme;
+}
+const SOCIAL: Social = { layout: "wall", scheme: "dark" };
+{
+  const [english] = copies;
+  const art =
+    SOCIAL.layout === "wall"
+      ? `<div class="wall"><div class="tilt">${wall
+          .map(([theme, palette]) => thread(original, { theme, palette }))
+          .join("")}</div></div>`
+      : `<div class="solo">${thread(original, {
+          theme: "plaintext",
+          palette: SOCIAL.scheme === "dark" ? "github-dark" : "github-light",
+        })}</div>`;
+  shots.push({
+    id: "social-preview",
+    height: 640,
+    dir: "",
+    scale: 1,
+    html: `<section class="shot hero social" id="social-preview" data-scheme="${SOCIAL.scheme}" style="height:640px">${art}
+<div class="mark"><b>chimein</b><p>${english.tagline.join("<br>")}</p><small>${english.promise}</small></div></section>`,
+  });
+}
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -167,6 +198,6 @@ ${shots.map((entry) => entry.html).join("\n")}
 writeFileSync(new URL("showcase.html", here), html);
 writeFileSync(
   new URL("showcase.json", here),
-  JSON.stringify(shots.map(({ id, height, dir }) => ({ id, height, dir }))),
+  JSON.stringify(shots.map(({ id, height, dir, scale }) => ({ id, height, dir, scale }))),
 );
 console.log(`wrote showcase.html (${shots.length} shots, ${(html.length / 1024).toFixed(1)} KB)`);

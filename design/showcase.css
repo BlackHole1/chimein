@@ -104,6 +104,48 @@ body {
   display: none;
 }
 
+/* Social preview: the hero on an opaque page, with room around the words because every site
+   crops it differently. */
+.social {
+  background: #ffffff;
+}
+.social[data-scheme="dark"] {
+  background: #0d1117;
+}
+.social .mark {
+  inset-inline-start: 72px;
+}
+.social .mark b {
+  font-size: 104px;
+}
+.social .mark p {
+  font-size: 30px;
+}
+.social .mark small {
+  font-size: 21px;
+}
+.social .wall {
+  inline-size: 680px;
+}
+.social .solo {
+  position: absolute;
+  inset-block-start: 72px;
+  inset-inline-end: 72px;
+  inline-size: 500px;
+  block-size: 640px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  box-shadow:
+    0 0 0 1px rgb(127 127 127 / 0.3),
+    0 24px 60px rgb(0 0 0 / 0.18);
+}
+.social .solo .chimein {
+  padding: 28px 30px;
+}
+.social .solo .chimein > .chimein-form {
+  display: none;
+}
+
 /* A grid of small crops */
 .tiles:target {
   display: grid;

@@ -52,7 +52,7 @@ try {
         "--hide-scrollbars",
         "--no-first-run",
         `--user-data-dir=${profile}`,
-        `--force-device-scale-factor=${SCALE}`,
+        `--force-device-scale-factor=${shot.scale ?? SCALE}`,
         `--window-size=${WIDTH},${shot.height}`,
         "--default-background-color=00000000",
         `--screenshot=${file}`,
