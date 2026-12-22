@@ -30,7 +30,7 @@
      so that the initial stays readable in every hue (AVATAR_TINT in palettes.ts, tested there). */
   --chimein-avatar-tint: light-dark(
     hsl(var(--chimein-avatar-hue, 220) 70% 75% / 45%),
-    hsl(var(--chimein-avatar-hue, 220) 70% 35% / 28%)
+    hsl(var(--chimein-avatar-hue, 220) 70% 35% / 26%)
   );
 }
 .chimein {

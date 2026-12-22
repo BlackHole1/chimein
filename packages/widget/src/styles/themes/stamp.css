@@ -182,6 +182,8 @@
     border: var(--_line) solid var(--_ink);
     border-radius: 99px;
     padding: 0.05rem 0.6rem;
+    /* Text and fill trade places on hover. Fading both would pass through a moment without contrast. */
+    transition: none;
   }
   .chimein-like:hover,
   .chimein-like[aria-pressed="true"] {

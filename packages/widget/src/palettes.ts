@@ -198,7 +198,7 @@ export function surface(colors: PaletteColors): string {
 /** --chimein-avatar-tint in base.css, all but the hue, which is the author's. */
 export const AVATAR_TINT = {
   light: { saturation: 0.7, lightness: 0.75, alpha: 0.45 },
-  dark: { saturation: 0.7, lightness: 0.35, alpha: 0.28 },
+  dark: { saturation: 0.7, lightness: 0.35, alpha: 0.26 },
 } as const;
 
 /** The opaque color of an avatar on the palette's background. */

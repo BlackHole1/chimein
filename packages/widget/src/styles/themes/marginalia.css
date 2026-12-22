@@ -90,6 +90,8 @@
     padding: 0.4rem 1.15rem;
     font-size: 0.95rem;
     letter-spacing: 0.02em;
+    /* Text and fill trade places on hover. Fading both would pass through a moment without contrast. */
+    transition: none;
   }
   .chimein-button:hover {
     border-color: var(--chimein-accent);

@@ -44,6 +44,10 @@ const floors = (
     ["light", "#fbf1c7", "#505050"],
     ["dark", "#000000", "#959595"],
     ["dark", "#2e3440", "#c2c2c2"],
+    // Yellow and olive backgrounds leave the least room, for a blue and a yellow avatar.
+    ["light", "#ffff00", "#545454"],
+    ["dark", "#1f1f0a", "#a8a8a8"],
+    ["dark", "#251a04", "#a6a6a6"],
   ] as const
 ).map(([scheme, bg, text]) => ({
   name: `text ${text} on ${bg}`,
