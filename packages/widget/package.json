@@ -1,6 +1,6 @@
 {
   "name": "@chimein-js/widget",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Browser widget for chimein comments: hydrates baked HTML, posts, replies and likes.",
   "keywords": [
     "blog",
