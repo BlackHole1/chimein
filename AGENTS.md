@@ -97,14 +97,20 @@ not describe approval as a step every comment goes through.
 
 ## Website
 
-`website/` is a private package, built by Astro into plain files and deployed to GitHub Pages by
-`.github/workflows/website.yml` on every push to `main`. It has no server.
+`website/` is a private package, built by Astro into plain files and deployed to Cloudflare as the
+Worker `chimein-website` (static assets, no script, `website/wrangler.jsonc`) by
+`.github/workflows/website.yml` on every push to `main`. The workflow needs the repository secret
+`CLOUDFLARE_API_TOKEN`.
 
 - The comment sections on it are the real widget and the real renderer. They talk to
   `website/src/demo/server.ts`, which answers the public API inside the page. When a route or a rule
   of the Worker changes, change it there too.
 - The page wears the chosen palette: `tokens.css` maps the palette variables to the site, so a new
   color in the site is a palette variable, not a literal.
+- Controls have square corners and sit in the ruled grid. A pair of actions is a row of two cells
+  (`.button`), never a filled button beside an outlined one. The widget's themes keep their own shapes.
+- A new setting in `packages/core/src/config.ts` that changes what a reader sees also goes into the
+  playground (`website/src/lib/design.ts`).
 - Its text is in `website/src/i18n/`, one file per language with the same keys. English is at `/`,
   the others at `/zh-cn/`, `/zh-tw/` and `/ja/`. A new theme needs a summary in all four.
 

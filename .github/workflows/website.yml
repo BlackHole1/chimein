@@ -13,9 +13,12 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build
+  deploy:
+    name: Deploy
     runs-on: ubuntu-latest
+    environment:
+      name: website
+      url: https://chimein.bugs.cc
     steps:
       - uses: actions/checkout@v7
       # Exact tag on purpose: the moving v1 tag of setup-vp is frozen.
@@ -24,20 +27,7 @@ jobs:
           cache: true
       - run: vp install --frozen-lockfile
       - run: vp run --filter "chimein-website..." build
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: website/dist
-
-  deploy:
-    name: Deploy
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+      - run: vp exec wrangler deploy
+        working-directory: website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

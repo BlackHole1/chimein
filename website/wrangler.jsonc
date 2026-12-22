@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Not "chimein": that is the name of the comment Worker in packages/worker.
+  "name": "chimein-website",
+  "compatibility_date": "2026-12-01",
+  // Files only, no script. Requests for static assets are free.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+}
