@@ -37,7 +37,6 @@ export interface Dict {
     skip: string;
   };
   hero: {
-    news: string;
     title: [string, string];
     lead: string;
     primary: string;
@@ -46,17 +45,16 @@ export interface Dict {
     theme: string;
     palette: string;
   };
-  /** Eight cells under the hero: a short title and one sentence. */
-  facts: Array<[string, string]>;
-  flow: {
+  about: {
     title: string;
-    lead: string;
+    text: string;
+    /** What it is about and one line on it. */
+    rows: Array<[string, string]>;
   };
   owner: {
     title: string;
     lead: string;
     reader: string;
-    you: string;
     config: string;
     premoderation: string;
     privateComments: string;
@@ -74,8 +72,6 @@ export interface Dict {
     title: string;
     lead: string;
     summaries: Record<string, string>;
-    light: string;
-    dark: string;
     more: string;
   };
   start: {

@@ -1,5 +1,4 @@
 ---
-import { copies } from "../../../../design/locales.ts";
 import { themes } from "../../../../packages/widget/src/themes.ts";
 import Code from "../../components/Code.astro";
 import Swatches from "../../components/Swatches.astro";
@@ -11,8 +10,7 @@ import { baked, conversation, ownerConversation, still } from "../../lib/sample.
 export const getStaticPaths = localePaths;
 
 const dict = dictFor(Astro.params.locale);
-const { hero, flow, owner, gallery, start, common } = dict;
-const steps = copies.find((copy) => copy.locale === dict.locale)!.steps;
+const { hero, about, owner, gallery, start, common } = dict;
 const snippets = toSnippets(newDesign());
 const guides = Object.values(dict.guides);
 
@@ -41,9 +39,6 @@ const switches = [
 <Base dict={dict} title={dict.meta.title} description={dict.meta.description}>
   <section class="hero row">
     <div class="hero-copy">
-      <a class="news" href={`${REPO}/releases/tag/v0.2.0`}>
-        {hero.news}
-      </a>
       <h1>
         <span>{hero.title[0]}</span> <span>{hero.title[1]}</span>
       </h1>
@@ -81,28 +76,19 @@ const switches = [
     </div>
   </section>
 
-  <section class="facts row">
-    {dict.facts.map(([title, text]) => (
-      <div>
-        <h2>{title}</h2>
-        <p>{text}</p>
-      </div>
-    ))}
-  </section>
-
-  <section class="row">
-    <div class="head">
-      <h2>{flow.title}</h2>
-      <p>{flow.lead}</p>
+  <section class="split row">
+    <div>
+      <h2>{about.title}</h2>
+      <p>{about.text}</p>
     </div>
-    <ol class="flow">
-      {steps.map(([title, text]) => (
-        <li>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </li>
+    <dl class="sheet">
+      {about.rows.map(([name, text]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{text}</dd>
+        </div>
       ))}
-    </ol>
+    </dl>
   </section>
 
   <section class="row">
@@ -223,15 +209,15 @@ const switches = [
     </ol>
   </section>
 
-  <section class="row">
-    <h2 class="sr">{start.guides}</h2>
-    <ul class="guides">
+  <section class="split row">
+    <div>
+      <h2>{start.guides}</h2>
+    </div>
+    <ul class="sheet">
       {start.guideList.map(([title, covers], index) => (
         <li>
-          <a href={repoFile(guides[index]!)}>
-            <b>{title}</b>
-            <span>{covers}</span>
-          </a>
+          <a href={repoFile(guides[index]!)}>{title}</a>
+          <span>{covers}</span>
         </li>
       ))}
     </ul>
