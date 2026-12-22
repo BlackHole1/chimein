@@ -60,6 +60,8 @@
     padding: 0 0.5ch;
     color: var(--chimein-accent);
     font-weight: 700;
+    /* Text and fill trade places on hover. Fading both would pass through a moment without contrast. */
+    transition: none;
   }
   .chimein-button::before {
     content: "[ ";

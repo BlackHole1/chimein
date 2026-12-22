@@ -7,6 +7,9 @@
 }
 .chimein[data-chimein-theme="stamp"] {
   --_line: 2px;
+  /* What the outlines and shadows are printed in. The text of a dark palette is nearly white, too
+     bright for that much of it, so the muted color stands in. */
+  --_ink: light-dark(var(--chimein-text), var(--chimein-muted));
 
   .chimein-header {
     align-items: center;
@@ -20,7 +23,7 @@
     line-height: 1.1;
   }
   .chimein-count {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     background: var(--chimein-accent);
     color: var(--chimein-on-accent);
     padding: 0 0.5rem;
@@ -29,9 +32,9 @@
     rotate: -4deg;
   }
   .chimein-form {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 6px;
-    box-shadow: 5px 5px 0 var(--chimein-text);
+    box-shadow: 5px 5px 0 var(--_ink);
     padding: 1rem 1rem 0.9rem;
     margin-block-end: 2.25rem;
   }
@@ -46,7 +49,7 @@
     margin-block-end: 0.4rem;
   }
   .chimein-textarea {
-    border-block-end: var(--_line) solid var(--chimein-text);
+    border-block-end: var(--_line) solid var(--_ink);
     padding: 0 0 0.6rem;
     outline: none;
     resize: none;
@@ -68,7 +71,7 @@
     margin-block-end: 0.25rem;
   }
   .chimein-input {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 4px;
     padding: 0.4rem 0.6rem;
     outline: none;
@@ -89,21 +92,21 @@
     font-weight: 700;
   }
   .chimein-button {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 4px;
     background: var(--chimein-accent);
     color: var(--chimein-on-accent);
     padding: 0.45rem 1.1rem;
     font-weight: 800;
-    box-shadow: 3px 3px 0 var(--chimein-text);
+    box-shadow: 3px 3px 0 var(--_ink);
   }
   .chimein-button:hover {
     translate: -1px -1px;
-    box-shadow: 4px 4px 0 var(--chimein-text);
+    box-shadow: 4px 4px 0 var(--_ink);
   }
   .chimein-button:active {
     translate: 3px 3px;
-    box-shadow: 0 0 0 var(--chimein-text);
+    box-shadow: 0 0 0 var(--_ink);
   }
   .chimein-button-ghost {
     border-color: transparent;
@@ -123,7 +126,7 @@
     text-decoration-color: var(--chimein-accent);
   }
   .chimein-list > .chimein-comment {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 6px;
     padding: 1rem;
   }
@@ -137,9 +140,9 @@
     display: grid;
     inline-size: 2.25rem;
     block-size: 2.25rem;
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 4px;
-    background: color-mix(in srgb, var(--chimein-avatar-tint) 40%, transparent);
+    background: var(--chimein-avatar-tint);
     font-weight: 800;
   }
   .chimein-avatar:empty::before {
@@ -152,7 +155,7 @@
     font-size: 0.8125rem;
   }
   .chimein-badge {
-    background: var(--chimein-text);
+    background: var(--_ink);
     color: var(--chimein-on-accent);
     padding: 0 0.4rem;
     font-size: 0.75rem;
@@ -176,9 +179,11 @@
     color: var(--chimein-text);
   }
   .chimein-like {
-    border: var(--_line) solid var(--chimein-text);
+    border: var(--_line) solid var(--_ink);
     border-radius: 99px;
     padding: 0.05rem 0.6rem;
+    /* Text and fill trade places on hover. Fading both would pass through a moment without contrast. */
+    transition: none;
   }
   .chimein-like:hover,
   .chimein-like[aria-pressed="true"] {
@@ -209,10 +214,10 @@
     margin-block-start: 0;
     margin-inline-start: 1rem;
     padding-inline-start: 1rem;
-    border-inline-start: var(--_line) solid var(--chimein-text);
+    border-inline-start: var(--_line) solid var(--_ink);
   }
   .chimein-empty {
-    border: var(--_line) dashed var(--chimein-text);
+    border: var(--_line) dashed var(--_ink);
     border-radius: 6px;
     padding: 1.5rem;
     color: var(--chimein-text);

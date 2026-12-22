@@ -72,7 +72,7 @@
   --chimein-dark-text: #f8f8f2;
   --chimein-dark-muted: #8c9ed2;
   --chimein-dark-border: #44475a;
-  --chimein-dark-accent: #ff79c6;
+  --chimein-dark-accent: #bd93f9;
   --chimein-dark-danger: #ff736f;
 }
 :where(.chimein:not([data-chimein-palette])[data-chimein-dark="nord"], .chimein[data-chimein-palette="nord"]) {

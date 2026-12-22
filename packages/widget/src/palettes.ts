@@ -33,6 +33,8 @@ export interface Palette {
  * - dracula: muted (comment #6272a4), danger (red #ff5555)
  * - nord: muted (nord3 #4c566a), danger (nord11 #bf616a)
  * - gruvbox-dark: danger (bright red #fb4934)
+ *
+ * Dracula's accent is its purple and not its pink, which is hard to tell from the danger red.
  */
 export const palettes: Array<Palette> = [
   {
@@ -115,7 +117,7 @@ export const palettes: Array<Palette> = [
       text: "#f8f8f2",
       muted: "#8c9ed2",
       border: "#44475a",
-      accent: "#ff79c6",
+      accent: "#bd93f9",
       danger: "#ff736f",
     },
   },
@@ -175,16 +177,39 @@ function luminance(hex: string): number {
 /** How much of the text color base.css mixes into the background for --chimein-surface. */
 const SURFACE_TEXT = 0.06;
 
-/** The opaque color of --chimein-surface on the palette's background. */
-export function surface(colors: PaletteColors): string {
-  const [bg, text] = [colors.bg, colors.text].map((hex) => Number.parseInt(hex.slice(1), 16)) as [
-    number,
-    number,
-  ];
-  const mixed = [16, 8, 0].map((shift) =>
-    Math.round(((bg >> shift) & 255) * (1 - SURFACE_TEXT) + ((text >> shift) & 255) * SURFACE_TEXT),
+function channels(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
+}
+
+/** Paints a color over an opaque one and returns the opaque result. */
+function paint(over: [number, number, number], alpha: number, under: string): string {
+  const mixed = channels(under).map((value, i) =>
+    Math.round(value * (1 - alpha) + (over[i] ?? 0) * alpha),
   );
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The opaque color of --chimein-surface on the palette's background. */
+export function surface(colors: PaletteColors): string {
+  return paint(channels(colors.text), SURFACE_TEXT, colors.bg);
+}
+
+/** --chimein-avatar-tint in base.css, all but the hue, which is the author's. */
+export const AVATAR_TINT = {
+  light: { saturation: 0.7, lightness: 0.75, alpha: 0.45 },
+  dark: { saturation: 0.7, lightness: 0.35, alpha: 0.26 },
+} as const;
+
+/** The opaque color of an avatar on the palette's background. */
+export function avatar(colors: PaletteColors, scheme: Palette["scheme"], hue: number): string {
+  const { saturation, lightness, alpha } = AVATAR_TINT[scheme];
+  const reach = saturation * Math.min(lightness, 1 - lightness);
+  const at = (offset: number): number => {
+    const k = (offset + hue / 30) % 12;
+    return 255 * (lightness - reach * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  };
+  return paint([at(0), at(8), at(4)], alpha, colors.bg);
 }
 
 /** WCAG 2 contrast ratio between two #rrggbb colors. */

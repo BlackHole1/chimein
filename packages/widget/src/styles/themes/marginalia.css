@@ -81,17 +81,22 @@
     font-style: italic;
   }
   .chimein-button {
-    border: 1px solid var(--chimein-text);
+    /* Ink on light paper. The ink of a dark palette is nearly white, and a block of it would glare
+       there, so the button is only outlined. */
+    border: 1px solid light-dark(var(--chimein-text), var(--chimein-field));
     border-radius: 2px;
-    background: var(--chimein-text);
-    color: var(--chimein-on-accent);
+    background: light-dark(var(--chimein-text), transparent);
+    color: light-dark(var(--chimein-on-accent), var(--chimein-text));
     padding: 0.4rem 1.15rem;
     font-size: 0.95rem;
     letter-spacing: 0.02em;
+    /* Text and fill trade places on hover. Fading both would pass through a moment without contrast. */
+    transition: none;
   }
   .chimein-button:hover {
-    background: var(--chimein-accent);
     border-color: var(--chimein-accent);
+    background: var(--chimein-accent);
+    color: var(--chimein-on-accent);
   }
   .chimein-button-ghost {
     border-color: transparent;
