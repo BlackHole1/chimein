@@ -41,7 +41,7 @@ on one Cloudflare Worker and one D1 database. Inspired by
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/flow-dark.png">
-  <img src="docs/assets/flow-light.png" alt="One comment in four places: the form, your terminal if you moderate, the HTML of the page, and the page itself" width="100%">
+  <img src="docs/assets/flow-light.png" alt="One comment in four places: the form, your terminal if you moderate, the HTML the build writes it into, and the page, where the widget loads newer comments" width="100%">
 </picture>
 
 ## Themes

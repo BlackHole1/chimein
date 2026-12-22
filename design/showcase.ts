@@ -76,7 +76,8 @@ if (missing.length > 0) {
   throw new Error(`no place in the themes picture for: ${missing.join(", ")}`);
 }
 
-const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+const escape = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 
 /** What `chimein review` prints for one comment that gets approved (cli/internal/cli/cmd_review.go). */
 function terminal({ id, name, page, body, createdAt }: PublicComment): string {
@@ -84,8 +85,8 @@ function terminal({ id, name, page, body, createdAt }: PublicComment): string {
   return `<pre><i>$</i> chimein review
 <i>[1/1]</i>
 <i class="pending">pending</i>   ${id}  <i>${when}</i>
-${page}  ${name}
-    ${body}
+${escape(page)}  ${escape(name ?? "Anonymous")}
+    ${escape(body)}
 [a]pprove  [r]eject  [d]elete  [s]kip  [q]uit > a
 <i class="approved">approved</i></pre>`;
 }
@@ -225,8 +226,11 @@ for (const copy of copies) {
     const look = { theme: "card", palette: `github-${scheme}` };
     const page = draw([note], look);
     const form = page
-      .replace(/(<textarea[^>]*>)/, `$1${note.body}`)
-      .replace('<input class="chimein-input" name="name"', `$& value="${note.name}"`);
+      .replace(/<textarea[^>]*>/, (tag) => `${tag}${escape(note.body)}`)
+      .replace(
+        '<input class="chimein-input" name="name"',
+        (tag) => `${tag} value="${escape(note.name ?? "")}"`,
+      );
     shot(
       `flow-${scheme}`,
       332,

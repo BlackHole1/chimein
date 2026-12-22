@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/ja/flow-dark.png">
-  <img src="../assets/ja/flow-light.png" alt="1 件のコメントを 4 つの画面で: 投稿フォーム、ターミナルでの承認 (任意)、ページの HTML、表示されたページ" width="100%">
+  <img src="../assets/ja/flow-light.png" alt="1 件のコメントを 4 つの画面で: 投稿フォーム、ターミナルでの承認 (任意)、ビルド時にコメントが書き込まれた HTML、表示されたページ (ビルド後のコメントはウィジェットが補う)" width="100%">
 </picture>
 
 ## テーマ
