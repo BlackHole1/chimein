@@ -8,7 +8,7 @@ export interface Theme {
 export const themes: Array<Theme> = [
   {
     name: "plaintext",
-    summary: "A mailing list. Monospace, no chrome, replies drawn as a tree of box characters.",
+    summary: "A mailing list. Monospace, no chrome, replies drawn as a tree of thin lines.",
   },
   {
     name: "marginalia",

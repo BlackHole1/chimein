@@ -1,4 +1,4 @@
-/* plaintext: a mailing list. Monospace, no chrome, the reply tree drawn with box characters.
+/* plaintext: a mailing list. Monospace, no chrome, the replies drawn as a tree of thin lines.
    The default: it also applies to a section that names no theme. */
 :where(.chimein:is([data-chimein-theme="plaintext"], :not([data-chimein-theme]))) {
   --chimein-font:
@@ -98,31 +98,33 @@
   .chimein-delete:hover {
     text-decoration: underline;
   }
-  /* The tree. Each reply is prefixed with a branch character and a continuous trunk runs past it. */
+  /* The tree, drawn with borders only. Box characters would not line up with the trunk: a glyph
+     has its own thickness and position in every font. No stretch of the trunk is painted twice,
+     which would show as a darker piece at fractional zoom: ::after draws it while more replies
+     follow, and the corner of ::before ends it at the last one. */
   .chimein-replies > .chimein-comment {
+    --_trunk: calc(0.5ch - 0.5px);
     padding-block-start: 0.9rem;
     padding-inline-start: 3ch;
   }
   .chimein-replies > .chimein-comment::before {
-    content: "├─";
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block-start: 0.9rem;
-    color: var(--chimein-border);
-  }
-  .chimein-replies > .chimein-comment:last-child::before {
-    content: "└─";
-  }
-  .chimein-replies > .chimein-comment::after {
     content: "";
     position: absolute;
-    inset-inline-start: calc(0.5ch - 0.5px);
-    inset-block: 0;
+    inset-block-start: 0;
+    inset-inline-start: var(--_trunk);
+    inline-size: 1.5ch;
+    block-size: calc(0.9rem + 0.5lh);
+    border-block-end: 1px solid var(--chimein-border);
+  }
+  .chimein-replies > .chimein-comment:last-child::before {
     border-inline-start: 1px solid var(--chimein-border);
   }
-  .chimein-replies > .chimein-comment:last-child::after {
-    inset-block-end: auto;
-    block-size: calc(0.9rem + 0.5lh);
+  .chimein-replies > .chimein-comment:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--_trunk);
+    border-inline-start: 1px solid var(--chimein-border);
   }
   .chimein-empty::before {
     content: "-- ";

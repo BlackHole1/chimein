@@ -28,7 +28,7 @@ Each picture shows the theme in the two default palettes, `github-light` and `gi
 
 ### `plaintext`
 
-A mailing list. Monospace, no chrome, replies drawn as a tree of box characters.
+A mailing list. Monospace, no chrome, replies drawn as a tree of thin lines.
 
 ![The plaintext theme](assets/theme-plaintext.png)
 

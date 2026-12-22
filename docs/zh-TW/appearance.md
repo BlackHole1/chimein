@@ -25,7 +25,7 @@
 
 ### `plaintext`
 
-像郵遞論壇。等寬字型，沒有任何裝飾，回覆用框線字元畫成樹狀。
+像郵遞論壇。等寬字型，沒有任何裝飾，回覆用細線畫成樹狀。
 
 ![plaintext 主題](../assets/zh-TW/theme-plaintext.png)
 

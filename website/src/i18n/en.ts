@@ -82,7 +82,7 @@ export const en: Dict = {
     title: "Themes and palettes",
     lead: "There are 10 themes (layouts) and 10 palettes (six colors each), usable in any combination. Selecting a palette updates this page.",
     summaries: {
-      plaintext: "Monospace mailing list layout with replies drawn using box characters.",
+      plaintext: "Monospace mailing list layout with replies drawn as a tree of thin lines.",
       marginalia: "Serif margin-note layout with dates aligned on the left and ruled input lines.",
       thread: "Round avatars connected by vertical thread lines to show reply nesting.",
       stamp: "Thick outlines and hard shadows with buttons that press down.",

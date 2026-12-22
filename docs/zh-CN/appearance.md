@@ -25,7 +25,7 @@
 
 ### `plaintext`
 
-像邮件列表。等宽字体，没有任何装饰，回复用框线字符画成一棵树。
+像邮件列表。等宽字体，没有任何装饰，回复用细线画成一棵树。
 
 ![plaintext 主题](../assets/zh-CN/theme-plaintext.png)
 
