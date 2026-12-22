@@ -1,6 +1,6 @@
 {
   "name": "@chimein-js/worker",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Cloudflare Worker that stores and serves chimein comments.",
   "license": "MIT",

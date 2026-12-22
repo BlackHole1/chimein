@@ -1,6 +1,6 @@
 {
   "name": "@chimein-js/astro",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Astro component that bakes chimein comments into the page at build time.",
   "keywords": [
     "astro-component",

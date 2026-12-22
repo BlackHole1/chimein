@@ -1,6 +1,6 @@
 {
   "name": "chimein",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Self-hosted comments for personal blogs, on your own Cloudflare Worker and D1.",
   "license": "MIT",
