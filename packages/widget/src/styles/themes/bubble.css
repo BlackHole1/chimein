@@ -177,7 +177,7 @@
     block-size: var(--_avatar);
     margin-block-start: 1.35rem;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--chimein-avatar-tint) 30%, transparent);
+    background: var(--chimein-avatar-tint);
     font-size: 0.9rem;
     font-weight: 700;
   }

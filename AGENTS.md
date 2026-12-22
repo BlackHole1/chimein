@@ -56,6 +56,11 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 - **Colored text sits on the background or on `--chimein-surface`, nowhere else.** A tint of the
   accent behind accent-colored text drops below the contrast floor with some palettes. For a
   filled badge use the color as the fill and `--chimein-on-accent` as the text.
+- **The text color is not a fill in the dark.** On a dark palette it is nearly white, so a button or a
+  thick shadow in it glares. Use `light-dark(var(--chimein-text), ...)` with something quieter for
+  the dark side, as `stamp` and `marginalia` do.
+- **Avatars are filled with `--chimein-avatar-tint` as it is**, not mixed again. Its strength is the
+  most that keeps the initial readable in every hue (`AVATAR_TINT` in `palettes.ts`).
 - **A new theme** needs: a file in `packages/widget/src/styles/themes/`, an entry in
   `src/themes.ts`, an import in `styles/index.css` in the same order, a section in
   `docs/appearance.md`, and new pictures (`vp run shots`).

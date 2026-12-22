@@ -49,3 +49,17 @@ test.each([...themes.map((theme) => `themes/${theme.name}.css`), "base.css"])(
     expect(css).not.toMatch(/:\s*(?:white|black)\b/);
   },
 );
+
+test.each(themes)("$name fills nothing with a color that glares or hides text", ({ name }) => {
+  const css = read(`themes/${name}.css`).replaceAll(/\/\*[\s\S]*?\*\//g, "");
+  const fills = [...css.matchAll(/(?:^|[\s;{])(?:background(?:-color)?|--_ink):\s*([^;]+);/g)].map(
+    (match) => match[1]!.trim(),
+  );
+  for (const fill of fills) {
+    // The text of a dark palette is nearly white. A solid block of it is for light palettes only.
+    expect(fill).not.toBe("var(--chimein-text)");
+    // Colored text has no contrast to spare on a tint of the accent or on a stronger avatar.
+    expect(fill).not.toMatch(/var\(--chimein-(?:accent|danger|avatar-tint)\)[^,]*, transparent/);
+  }
+  expect(css).not.toMatch(/box-shadow:[^;]*\d(?:px)? var\(--chimein-text\)/);
+});

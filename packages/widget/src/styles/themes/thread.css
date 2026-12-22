@@ -114,7 +114,7 @@
     inline-size: var(--_avatar);
     block-size: var(--_avatar);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--chimein-avatar-tint) 26%, transparent);
+    background: var(--chimein-avatar-tint);
     font-size: 0.8125rem;
     font-weight: 650;
   }
