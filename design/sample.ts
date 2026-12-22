@@ -88,6 +88,13 @@ export const comments: Array<PublicComment> = [
   c("r1", { name: "Sam", status: "rejected", createdAt: day(20), body: "test test" }),
 ];
 
+/** The comment the flow picture follows from the form to the page. Its id is as long as a real one,
+    and its body is the note of each language in locales.ts. */
+export const traveller: PublicComment = c("k3v9qd7m2x8wb4tz1hcs", {
+  name: "Mei Tanaka",
+  createdAt: day(9),
+});
+
 const config = toPublicConfig(resolveConfig({}));
 
 /** The conversation with the bodies of another language (see locales.ts). */
