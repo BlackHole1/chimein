@@ -97,6 +97,10 @@
 .chimein .chimein-form {
   margin-block-end: 2rem;
 }
+/* formPosition: "bottom" */
+.chimein .chimein-list + .chimein-form {
+  margin-block: 1.75rem 0;
+}
 .chimein .chimein-list .chimein-form {
   margin-block: 0.75rem 0;
 }
