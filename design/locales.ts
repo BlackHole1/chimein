@@ -11,8 +11,10 @@ export interface Copy {
   tagline: [string, string];
   /** The small line under the tagline. */
   promise: string;
-  /** The four steps of the flow picture: title and text. */
+  /** The captions of the flow picture, title and text: form, terminal, HTML source, page. */
   steps: Array<[string, string]>;
+  /** The comment that travels through the flow picture (traveller in sample.ts). */
+  note: string;
   /** Comment bodies by comment id. A missing id keeps the English body of sample.ts. */
   bodies: Record<string, string>;
 }
@@ -26,14 +28,12 @@ export const copies: Array<Copy> = [
     tagline: ["Comments for your personal blog,", "on your own Cloudflare account."],
     promise: "No login, no tracker, no third party.",
     steps: [
-      ["A reader writes", "Name and email are optional. The Worker stores the comment in your D1."],
-      [
-        "You approve (optional)",
-        "With premoderation on, the comment waits for chimein review in your terminal. Turn it off and it is public at once.",
-      ],
-      ["The build bakes it in", "Public comments become static HTML, so search engines read them."],
-      ["The widget catches up", "In the browser it adds whatever was posted after the last build."],
+      ["A reader writes", "It is saved in your D1. Name and email are optional."],
+      ["You approve it (optional)", "With premoderation off, it is public right away."],
+      ["The build writes it to HTML", "It is in the page source, so search engines can read it."],
+      ["The page shows it", "The widget loads comments posted after the last build."],
     ],
+    note: "Thanks, this fixed my build.",
     bodies: {},
   },
   {
@@ -42,11 +42,12 @@ export const copies: Array<Copy> = [
     tagline: ["给个人博客用的评论系统，", "跑在你自己的 Cloudflare 账号上。"],
     promise: "不用登录，没有追踪，没有第三方。",
     steps: [
-      ["读者留言", "名字和邮箱可以不填。Worker 把评论存进你的 D1。"],
-      ["你来审核 (可选)", "开启审核时，评论等你用 chimein review 在终端里批准。关闭后提交即公开。"],
-      ["构建时写入", "公开的评论变成静态 HTML，搜索引擎可以读到。"],
-      ["浏览器补齐", "页面加载后，补上最近一次构建之后的新评论。"],
+      ["读者留言", "评论存进你的 D1。名字和邮箱可以不填。"],
+      ["你来审核 (可选)", "关闭审核后，评论会立即公开。"],
+      ["构建时写入 HTML", "评论就在页面源码里，搜索引擎可以读到。"],
+      ["页面显示评论", "上次构建之后的新评论由脚本加载。"],
     ],
+    note: "谢谢，照着做就构建成功了。",
     bodies: {
       a1: "同意。我把评论关了三年，上个月才重新打开，收到的第一条评论就指出了文章里的一处事实错误。\n\n这种事没人会发邮件告诉你。",
       a2: "说到点子上了。公开的纠正不只帮到作者，也帮到下一位读者。",
@@ -65,14 +66,12 @@ export const copies: Array<Copy> = [
     tagline: ["給個人部落格用的留言系統，", "跑在你自己的 Cloudflare 帳號上。"],
     promise: "不用登入，沒有追蹤，沒有第三方。",
     steps: [
-      ["讀者留言", "名字和信箱可以不填。Worker 把留言存進你的 D1。"],
-      [
-        "你來審核 (可選)",
-        "開啟審核時，留言等你用 chimein review 在終端機裡核准。關閉後送出即公開。",
-      ],
-      ["建置時寫入", "公開的留言變成靜態 HTML，搜尋引擎可以讀到。"],
-      ["瀏覽器補齊", "頁面載入後，補上最近一次建置之後的新留言。"],
+      ["讀者留言", "留言存進你的 D1。名字和信箱可以不填。"],
+      ["你來審核 (可選)", "關閉審核後，留言會立即公開。"],
+      ["建置時寫入 HTML", "留言就在頁面原始碼裡，搜尋引擎可以讀到。"],
+      ["頁面顯示留言", "上次建置之後的新留言由指令碼載入。"],
     ],
+    note: "謝謝，照著做就建置成功了。",
     bodies: {
       a1: "同意。我把留言關了三年，上個月才重新打開，收到的第一則留言就指出了文章裡的一處事實錯誤。\n\n這種事沒有人會寄信告訴你。",
       a2: "說到重點了。公開的糾正不只幫到作者，也幫到下一位讀者。",
@@ -91,17 +90,12 @@ export const copies: Array<Copy> = [
     tagline: ["個人ブログのためのコメントシステム。", "自分の Cloudflare アカウントで動きます。"],
     promise: "ログイン不要、トラッカーなし、サードパーティなし。",
     steps: [
-      [
-        "読者が書く",
-        "名前とメールアドレスは任意です。Worker がコメントをあなたの D1 に保存します。",
-      ],
-      [
-        "承認する (任意)",
-        "事前モデレーションが有効なら、コメントはターミナルでの chimein review を待ちます。無効ならすぐに公開されます。",
-      ],
-      ["ビルドが書き込む", "公開されたコメントは静的 HTML になり、検索エンジンが読めます。"],
-      ["ウィジェットが補う", "ブラウザでは、最後のビルド以降に投稿されたコメントを追加します。"],
+      ["読者が投稿する", "D1 に保存されます。名前とメールアドレスは任意です。"],
+      ["承認する (任意)", "事前モデレーションをオフにすると、すぐに公開されます。"],
+      ["ビルドで HTML に書き込む", "ページのソースに含まれるため、検索エンジンが読めます。"],
+      ["ページに表示される", "ビルド後のコメントは、ウィジェットが補います。"],
     ],
+    note: "おかげでビルドが通りました。",
     bodies: {
       a1: "同感です。3 年間コメント欄を閉じていましたが、先月また開けたところ、最初に届いたコメントが記事の事実誤認を指摘してくれました。\n\nメールでは誰も教えてくれません。",
       a2: "まさにそこです。公開の場での訂正は、著者だけでなく次の読者の役にも立ちます。",

@@ -4,9 +4,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Appearance, PublicComment } from "../packages/core/src/index.ts";
 import { palettes } from "../packages/widget/src/palettes.ts";
+import type { Palette } from "../packages/widget/src/palettes.ts";
 import { themes } from "../packages/widget/src/themes.ts";
 import { copies } from "./locales.ts";
-import { comments as original, thread, translate } from "./sample.ts";
+import { comments as original, thread, translate, traveller } from "./sample.ts";
 
 const here = new URL(".", import.meta.url);
 const read = (name: string) => readFileSync(new URL(name, here), "utf8");
@@ -23,10 +24,8 @@ export interface Shot {
 const SCHEMES = ["light", "dark"] as const;
 type Scheme = (typeof SCHEMES)[number];
 
-const light = palettes.filter((palette) => palette.scheme === "light").map((p) => p.name);
-const dark = palettes.filter((palette) => palette.scheme === "dark").map((p) => p.name);
-const pick = (scheme: Scheme, index: number) =>
-  (scheme === "light" ? light : dark)[index % light.length];
+const light = palettes.filter((palette) => palette.scheme === "light");
+const dark = palettes.filter((palette) => palette.scheme === "dark");
 
 // The themes on the wall of the hero.
 // The grid is four wide and tilted: the two tiles in the middle of the second row are the ones
@@ -45,6 +44,71 @@ const wall = [
   ["bubble", "catppuccin-mocha"],
   ["card", "solarized-light"],
 ] as const;
+
+// The themes picture is five columns of two, edge to edge. The number is the palette within its
+// scheme, chosen so that no two neighbors share one or have backgrounds that look alike.
+const quilt = [
+  [
+    ["plaintext", 0],
+    ["stamp", 4],
+  ],
+  [
+    ["marginalia", 1],
+    ["forum", 2],
+  ],
+  [
+    ["bubble", 3],
+    ["compact", 4],
+  ],
+  [
+    ["thread", 2],
+    ["timeline", 0],
+  ],
+  [
+    ["card", 3],
+    ["quote", 1],
+  ],
+] as const;
+
+const placed = new Set<string>(quilt.flat().map(([theme]) => theme));
+const missing = themes.filter((theme) => !placed.has(theme.name)).map((theme) => theme.name);
+if (missing.length > 0) {
+  throw new Error(`no place in the themes picture for: ${missing.join(", ")}`);
+}
+
+const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+
+/** What `chimein review` prints for one comment that gets approved (cli/internal/cli/cmd_review.go). */
+function terminal({ id, name, page, body, createdAt }: PublicComment): string {
+  const when = new Date(createdAt).toISOString().slice(0, 16).replace("T", " ");
+  return `<pre><i>$</i> chimein review
+<i>[1/1]</i>
+<i class="pending">pending</i>   ${id}  <i>${when}</i>
+${page}  ${name}
+    ${body}
+[a]pprove  [r]eject  [d]elete  [s]kip  [q]uit > a
+<i class="approved">approved</i></pre>`;
+}
+
+/** The lines of the rendered comment that carry its content, without the attributes for styling. */
+function source(section: string): string {
+  const find = (pattern: RegExp) => {
+    const match = pattern.exec(section);
+    if (!match) {
+      throw new Error(`the renderer no longer writes ${pattern}`);
+    }
+    return match[0];
+  };
+  return `<pre>${escape(
+    [
+      `<li ${find(/id="chimein-[^"]+"/)}>`,
+      `  ${find(/<span itemprop="name">.*?<\/span>/)}`,
+      `  ${find(/<time[^>]*>.*?<\/time>/).replace(/<time[^>]*>/, "<time>")}`,
+      `  ${find(/<p>.*?<\/p>/)}`,
+      "</li>",
+    ].join("\n"),
+  )}</pre>`;
+}
 
 const shots: Array<Shot & { html: string }> = [];
 
@@ -79,43 +143,63 @@ for (const copy of copies) {
     );
   }
 
-  // Every theme at a glance.
+  // One block of a quilt: a conversation on the background of its palette, and a name under it.
+  const block = (list: Array<PublicComment>, theme: string, palette: Palette, label: string) =>
+    `<figure style="color:${palette.colors.text}">${draw(list, {
+      theme,
+      palette: palette.name,
+    })}<figcaption>${label}</figcaption></figure>`;
+
+  // Every theme at a glance: a comment with two replies, all of it in view. The compact theme has
+  // room for two more.
+  const [, first, second, third, spam, answered] = comments;
+  const talk: Array<PublicComment> = [
+    { ...first, parentId: null, replyToId: null, depth: 0 },
+    { ...second, depth: 1 },
+    { ...third, parentId: first.id, depth: 1 },
+  ];
+  const longer: Array<PublicComment> = [
+    ...talk,
+    { ...spam, parentId: null, replyToId: null, depth: 0 },
+    { ...answered, depth: 1 },
+  ];
   for (const scheme of SCHEMES) {
+    const set = scheme === "light" ? light : dark;
     shot(
       `themes-${scheme}`,
-      736,
-      "tiles",
+      // What the tallest column needs. The sample comments are shorter in Chinese.
+      locale.startsWith("zh") ? 732 : 806,
+      "quilt",
       scheme,
-      themes
+      quilt
         .map(
-          (theme, index) =>
-            `<figure class="tile"><div class="crop">${draw(comments, {
-              theme: theme.name,
-              palette: pick(scheme, index),
-            })}</div><figcaption>${theme.name}</figcaption></figure>`,
+          (column) =>
+            `<div>${column
+              .map(([theme, index]) =>
+                block(theme === "compact" ? longer : talk, theme, set[index], theme),
+              )
+              .join("")}</div>`,
         )
         .join(""),
     );
   }
 
-  // Every palette on the same two comments.
-  const [question, answer] = [comments[4], comments[5]];
+  // Every palette on the same two comments, the light ones above the dark ones.
   const pair: Array<PublicComment> = [
-    { ...question, name: "Noor", parentId: null, replyToId: null, depth: 0 },
-    { ...answer, depth: 1 },
+    { ...spam, name: "Noor", parentId: null, replyToId: null, depth: 0 },
+    { ...answered, depth: 1 },
   ];
   shot(
     "palettes",
-    556,
-    "tiles swatch",
+    locale.startsWith("zh") ? 606 : 640,
+    "quilt",
     "",
-    [...light, ...dark]
+    light
       .map(
-        (palette) =>
-          `<figure class="tile"><div class="crop">${draw(pair, {
-            theme: "thread",
-            palette,
-          })}</div><figcaption>${palette}</figcaption></figure>`,
+        (palette, index) =>
+          `<div>${[palette, dark[index]]
+            .map((entry) => block(pair, "thread", entry, entry.name))
+            .join("")}</div>`,
       )
       .join(""),
   );
@@ -135,18 +219,24 @@ for (const copy of copies) {
     );
   }
 
-  // How a comment travels.
+  // How a comment travels: the same one in the form, in the terminal, in the HTML and on the page.
+  const note = { ...traveller, body: copy.note };
   for (const scheme of SCHEMES) {
+    const look = { theme: "card", palette: `github-${scheme}` };
+    const page = draw([note], look);
+    const form = page
+      .replace(/(<textarea[^>]*>)/, `$1${note.body}`)
+      .replace('<input class="chimein-input" name="name"', `$& value="${note.name}"`);
     shot(
       `flow-${scheme}`,
-      250,
+      332,
       "flow",
       scheme,
-      copy.steps
-        .map(
-          ([title, text], index) =>
-            `<div class="step"><span>${index + 1}</span><b>${title}</b><p>${text}</p></div>`,
-        )
+      [form, terminal(note), source(page), page]
+        .map((art, index) => {
+          const [title, text] = copy.steps[index];
+          return `<div class="step"><div class="art">${art}</div><div class="caption"><b>${title}</b><p>${text}</p></div></div>`;
+        })
         .join(""),
     );
   }

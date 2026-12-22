@@ -146,46 +146,39 @@ body {
   display: none;
 }
 
-/* A grid of small crops */
-.tiles:target {
+/* The themes and the palettes edge to edge, each block on the background of its palette */
+.quilt:target {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
-  align-content: start;
 }
-.tile {
+.quilt > div {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.quilt figure {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
   margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
-.tile .crop {
-  block-size: 316px;
-  overflow: hidden;
+.quilt .chimein {
+  flex: 1;
+  min-inline-size: 0;
+  zoom: 0.7;
+  padding: 26px 26px 72px;
 }
-.tile .chimein {
-  inline-size: 390px;
-  /* Short comments must not leave a strip of the page under the palette. */
-  min-block-size: calc(100% / 0.618);
-  zoom: 0.618;
-  padding: 22px 22px 0;
-}
-.tile .chimein > .chimein-form,
-.tile .chimein > .chimein-header {
+.quilt .chimein > .chimein-form,
+.quilt .chimein > .chimein-header {
   display: none;
 }
-.tile figcaption {
-  border-block-start: 1px solid var(--line);
-  padding: 7px 14px;
-  color: var(--ink);
-  font-size: 16px;
-}
-.swatch {
-  --ink: #6e7781;
-  --line: rgb(127 127 127 / 0.35);
-}
-.swatch .tile .crop {
-  block-size: 226px;
+.quilt figcaption {
+  position: absolute;
+  inset-block-end: 13px;
+  inset-inline-start: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* One theme in two palettes */
@@ -201,44 +194,87 @@ body {
   box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.25);
 }
 
-/* How a comment travels */
+/* How a comment travels: one ruled row, a real screen above its caption. The terminal keeps the
+   width of the review prompt, so that no line of it wraps. */
+.flow {
+  --pending: #9a6700;
+  --approved: #1a7f37;
+}
+.flow[data-scheme="dark"] {
+  --pending: #d29922;
+  --approved: #3fb950;
+}
 .flow:target {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 44px;
-  align-items: stretch;
-  padding: 6px;
+  grid-template-columns: 240px 420px 358px 1fr;
+  border: 1px solid var(--line);
 }
 .step {
-  position: relative;
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
-  padding: 22px 22px 18px;
-  color: var(--dim);
+  display: grid;
+  grid-template-rows: 218px 1fr;
+  min-inline-size: 0;
 }
-.step span {
-  display: block;
+.step + .step {
+  border-inline-start: 1px solid var(--line);
+}
+.step .art {
+  display: flex;
+  align-items: center;
+  border-block-end: 1px solid var(--line);
+  padding-inline: 18px;
+}
+.step .chimein {
+  inline-size: 100%;
+  zoom: 0.82;
+  background: none;
+  padding: 0;
+}
+.step .chimein-header,
+.step:first-child .chimein-list,
+.step:last-child .chimein-form {
+  display: none;
+}
+.step .art .chimein > .chimein-form {
+  margin: 0;
+}
+.step pre {
+  margin: 0;
+  color: var(--ink);
+  font:
+    13px/1.65 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+}
+.step i {
   color: var(--dim);
-  font-size: 15px;
+  font-style: normal;
+}
+.step .pending {
+  color: var(--pending);
+}
+.step .approved {
+  color: var(--approved);
+}
+.step .caption {
+  padding: 16px 18px;
+  color: var(--dim);
 }
 .step b {
   display: block;
-  margin-block: 6px 10px;
   color: var(--ink);
-  font-size: 22px;
-  line-height: 1.25;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 .step p {
-  margin: 0;
-  font-size: 16.5px;
-  line-height: 1.5;
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
-.step + .step::before {
-  content: "→";
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: -35px;
-  translate: 0 -50%;
-  color: var(--dim);
-  font-size: 24px;
+.step p:lang(ja) {
+  line-break: strict;
+  word-break: auto-phrase;
 }

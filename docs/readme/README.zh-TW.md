@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-TW/flow-dark.png">
-  <img src="../assets/zh-TW/flow-light.png" alt="讀者留言，需要的話由你審核，建置時寫入 HTML，瀏覽器補上最新留言" width="100%">
+  <img src="../assets/zh-TW/flow-light.png" alt="同一則留言的四個畫面: 留言表單、終端機裡的審核 (可選)、頁面的 HTML、最終的頁面" width="100%">
 </picture>
 
 ## 主題

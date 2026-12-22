@@ -39,7 +39,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/zh-CN/flow-dark.png">
-  <img src="../assets/zh-CN/flow-light.png" alt="读者留言，需要的话由你审核，构建时写入 HTML，浏览器补上最新评论" width="100%">
+  <img src="../assets/zh-CN/flow-light.png" alt="同一条评论的四个画面: 评论表单、终端里的审核 (可选)、页面的 HTML、最终的页面" width="100%">
 </picture>
 
 ## 主题

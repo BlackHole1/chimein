@@ -66,7 +66,8 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
   most that keeps the initial readable in every hue (`AVATAR_TINT` in `palettes.ts`).
 - **A new theme** needs: a file in `packages/widget/src/styles/themes/`, an entry in
   `src/themes.ts`, an import in `styles/index.css` in the same order, a section in
-  `docs/appearance.md`, and new pictures (`vp run shots`).
+  `docs/appearance.md`, a place in the `quilt` of `design/showcase.ts`, and new pictures
+  (`vp run shots`).
 - **Rules live in the Worker.** Minimum words, field requirements, depth and rate limits are
   enforced in `packages/worker`; the widget only mirrors them for feedback.
 - **A private comment is never public.** Every query behind a public route filters on
