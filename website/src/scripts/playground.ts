@@ -8,21 +8,24 @@ import {
   fontStacks,
   newDesign,
   parseHex,
+  readOption,
   reading,
   safeName,
   side,
   SCHEMES,
+  toConfigFile,
   toCss,
   toSnippets,
+  toUserConfig,
 } from "../lib/design.ts";
-import type { ColorName, Design, FontName, Scheme } from "../lib/design.ts";
+import type { ColorName, Design, FontName, Scheme, WorkerOptions } from "../lib/design.ts";
 import { conversation } from "../lib/sample.ts";
 import { copyText, currentPalette, currentScheme, restyle, setPalette, setScheme } from "./site.ts";
 
 const root = document.documentElement;
 const page = document.querySelector<HTMLElement>("[data-playground]")!;
 const preview = page.querySelector<HTMLElement>("[data-preview]")!;
-const section = preview.querySelector<HTMLElement>(".chimein")!;
+let section = preview.querySelector<HTMLElement>(".chimein")!;
 
 const one = <T extends HTMLElement>(selector: string): T => page.querySelector<T>(selector)!;
 const all = <T extends HTMLElement>(selector: string): Array<T> =>
@@ -41,6 +44,8 @@ const fresh = (): Design =>
     currentPalette("dark", defaultPalettes.dark),
   );
 let design = decode(location.hash, fresh());
+const server = startDemoServer(DEMO_API, conversation(root.lang));
+let deployed = "";
 
 /** The page wears the design only while its own controls stay readable in it. */
 function wearable(scheme: Scheme): boolean {
@@ -116,6 +121,43 @@ function showCode(): void {
   }
 }
 
+function showOptions(): void {
+  for (const button of all<HTMLButtonElement>("button[data-option]")) {
+    const key = button.dataset.option as keyof WorkerOptions;
+    button.setAttribute("aria-pressed", String(design.worker[key] === button.value));
+  }
+  for (const input of all<HTMLInputElement>("input[data-option]")) {
+    const value = design.worker[input.dataset.option as keyof WorkerOptions];
+    if (typeof value === "boolean") {
+      input.checked = value;
+    } else {
+      input.value = String(value);
+    }
+  }
+  for (const output of all("[data-option-value]")) {
+    output.textContent = String(design.worker[output.dataset.optionValue as keyof WorkerOptions]);
+  }
+  const file = toConfigFile(design);
+  one("[data-config-file]").textContent = file;
+  one("[data-config-block]").hidden = file === "";
+  one("[data-config-none]").hidden = file !== "";
+}
+
+/** Deploys the settings to the Worker in the page. The widget meets them the way a reload does. */
+function deploy(): void {
+  const config = toUserConfig(design);
+  const wanted = JSON.stringify(config);
+  if (wanted === deployed) {
+    return;
+  }
+  deployed = wanted;
+  server.configure(config);
+  const next = section.cloneNode(true) as HTMLElement;
+  section.replaceWith(next);
+  section = next;
+  mount(section, { api: DEMO_API });
+}
+
 function setOrRemove(name: string, value: string | null): void {
   if (value === null) {
     section.style.removeProperty(name);
@@ -126,6 +168,7 @@ function setOrRemove(name: string, value: string | null): void {
 
 function update(): void {
   const scheme = currentScheme();
+  deploy();
   section.dataset.chimeinTheme = design.theme;
   section.toggleAttribute("data-chimein-boxed", design.boxed);
   setOrRemove("--chimein-font", fontStacks[design.font]);
@@ -157,6 +200,7 @@ function update(): void {
   showColors();
   showType();
   showCode();
+  showOptions();
   history.replaceState(null, "", `#${encode(design)}`);
 }
 
@@ -165,16 +209,20 @@ function changeColor(name: ColorName, value: string): void {
   update();
 }
 
-startDemoServer(DEMO_API, conversation(root.lang), {
-  premoderation: false,
-  privateComments: true,
-});
-mount(section, { api: DEMO_API });
-
 for (const button of all<HTMLButtonElement>("[data-theme-name]")) {
   button.addEventListener("click", () => {
     design.theme = button.dataset.themeName!;
     update();
+  });
+}
+for (const button of all<HTMLButtonElement>("[data-group-tab]")) {
+  button.addEventListener("click", () => {
+    for (const other of all("[data-group-tab]")) {
+      other.setAttribute("aria-pressed", String(other === button));
+    }
+    for (const group of all("[data-group]")) {
+      group.hidden = group.dataset.group !== button.dataset.groupTab;
+    }
   });
 }
 for (const button of all<HTMLButtonElement>("[data-side]")) {
@@ -220,6 +268,16 @@ boxed.addEventListener("change", () => {
   design.boxed = boxed.checked;
   update();
 });
+for (const control of all<HTMLButtonElement | HTMLInputElement>("[data-option]")) {
+  control.addEventListener(control instanceof HTMLButtonElement ? "click" : "input", () => {
+    const value =
+      control instanceof HTMLInputElement && control.type === "checkbox"
+        ? String(control.checked)
+        : control.value;
+    Object.assign(design.worker, readOption(control.dataset.option!, value));
+    update();
+  });
+}
 nameField.addEventListener("input", () => {
   design.name = safeName(nameField.value);
   update();

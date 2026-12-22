@@ -1,5 +1,6 @@
 // The words of the site. English is the source: a change there goes into the other three files
 // in the same commit.
+import type { FieldMode } from "@chimein-js/core";
 
 export type ColorName = "bg" | "text" | "muted" | "border" | "accent" | "danger";
 
@@ -91,14 +92,14 @@ export interface Dict {
     title: string;
     lead: string;
     theme: string;
+    /** Names the row of tabs over the controls. */
+    settings: string;
     palette: string;
     light: string;
     dark: string;
     base: string;
     colors: Record<ColorName, string>;
     contrast: string;
-    onBg: string;
-    onSurface: string;
     needs: string;
     ok: string;
     low: string;
@@ -118,6 +119,25 @@ export interface Dict {
     outputNote: string;
     nothing: string;
     preview: string;
+    /** The settings that go into chimein.config.ts. Three switches share their words with "owner". */
+    worker: {
+      title: string;
+      lead: string;
+      name: string;
+      email: string;
+      modes: Record<FieldMode, string>;
+      formPosition: string;
+      positions: Record<"top" | "bottom", string>;
+      sort: string;
+      sorts: Record<"oldest" | "newest", string>;
+      minWords: string;
+      maxDepth: string;
+      maxDepthHint: string;
+      showMinWordsHint: string;
+      likes: string;
+      note: string;
+      nothing: string;
+    };
   };
   common: {
     copy: string;

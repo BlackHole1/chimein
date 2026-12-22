@@ -1,4 +1,6 @@
 // A design made in the playground: what it holds, how it fits into a link and the code it becomes.
+import { defaultConfig } from "@chimein-js/core";
+import type { ChimeinConfig, FieldMode, UserConfig } from "@chimein-js/core";
 import {
   colorNames,
   contrast,
@@ -27,7 +29,50 @@ export interface Side {
   colors: PaletteColors;
 }
 
+/** The settings of the Worker that change what a reader sees. */
+export interface WorkerOptions extends Pick<
+  ChimeinConfig,
+  | "minWords"
+  | "showMinWordsHint"
+  | "premoderation"
+  | "maxDepth"
+  | "likes"
+  | "selfDelete"
+  | "privateComments"
+  | "sort"
+  | "formPosition"
+> {
+  name: FieldMode;
+  email: FieldMode;
+}
+
+export const fieldModes = ["optional", "required", "hidden"] as const;
+export const choices = {
+  name: fieldModes,
+  email: fieldModes,
+  formPosition: ["top", "bottom"],
+  sort: ["oldest", "newest"],
+} as const;
+export const ranges = { minWords: [0, 20], maxDepth: [1, 5] } as const;
+export const switches = [
+  "showMinWordsHint",
+  "premoderation",
+  "likes",
+  "selfDelete",
+  "privateComments",
+] as const;
+const optionNames = [
+  "name",
+  "email",
+  "formPosition",
+  "sort",
+  "minWords",
+  "maxDepth",
+  ...switches,
+] as const;
+
 export interface Design {
+  worker: WorkerOptions;
   theme: string;
   light: Side;
   dark: Side;
@@ -51,11 +96,59 @@ export function side(scheme: Scheme, name: string): Side {
   return { base: palette.name, colors: { ...palette.colors } };
 }
 
+export function defaultOptions(): WorkerOptions {
+  const { fields, minWords, showMinWordsHint, premoderation, maxDepth } = defaultConfig;
+  const { likes, selfDelete, privateComments, sort, formPosition } = defaultConfig;
+  return {
+    ...fields,
+    minWords,
+    showMinWordsHint,
+    premoderation,
+    maxDepth,
+    likes,
+    selfDelete,
+    privateComments,
+    sort,
+    formPosition,
+  };
+}
+
+/** One setting read from a link or a control. Empty when the name or the value makes no sense. */
+export function readOption(key: string, text: string): Partial<WorkerOptions> {
+  if (Object.hasOwn(choices, key)) {
+    const values: ReadonlyArray<string> = choices[key as keyof typeof choices];
+    return values.includes(text) ? { [key]: text } : {};
+  }
+  if (Object.hasOwn(ranges, key)) {
+    const [low, high] = ranges[key as keyof typeof ranges];
+    const value = text.trim() === "" ? null : within(text, low, high);
+    return value !== null && Number.isInteger(value) ? { [key]: value } : {};
+  }
+  if (switches.some((name) => name === key) && (text === "true" || text === "false")) {
+    return { [key]: text === "true" };
+  }
+  return {};
+}
+
+/** The settings that differ from the defaults of the Worker. */
+function changedOptions({ worker }: Design): Array<[keyof WorkerOptions, string]> {
+  const original = defaultOptions();
+  return optionNames.flatMap((name) =>
+    worker[name] === original[name] ? [] : [[name, String(worker[name])]],
+  );
+}
+
+export function toUserConfig({ worker }: Design): UserConfig {
+  const { name, email, ...rest } = worker;
+  return { ...rest, fields: { name, email } };
+}
+
 export function newDesign(
   light: string = defaultPalettes.light,
   dark: string = defaultPalettes.dark,
 ): Design {
   return {
+    worker: defaultOptions(),
     theme: defaultTheme,
     light: side("light", light),
     dark: side("dark", dark),
@@ -150,6 +243,9 @@ export function encode(design: Design): string {
   if (design.name !== DEFAULT_NAME) {
     params.set("name", design.name);
   }
+  for (const [name, value] of changedOptions(design)) {
+    params.set(`worker-${name}`, value);
+  }
   return params.toString();
 }
 
@@ -181,6 +277,9 @@ export function decode(hash: string, fallback: Design = newDesign()): Design {
   design.lineHeight = within(params.get("line"), 1.2, 2.2) ?? design.lineHeight;
   design.boxed = params.get("boxed") === "1" || design.boxed;
   design.name = safeName(params.get("name") ?? design.name);
+  for (const name of optionNames) {
+    Object.assign(design.worker, readOption(name, params.get(`worker-${name}`) ?? ""));
+  }
   return design;
 }
 
@@ -204,6 +303,25 @@ export function toCss(design: Design): string {
     rules.push(`.chimein {\n${type.join("\n")}\n}`);
   }
   return rules.join("\n\n");
+}
+
+function print([name, value]: [string, string]): string {
+  return Object.hasOwn(choices, name) ? `${name}: "${value}"` : `${name}: ${value}`;
+}
+
+/** The chimein.config.ts of the Worker. Empty while every setting is at its default. */
+export function toConfigFile(design: Design): string {
+  const changed = changedOptions(design);
+  const fields = changed.filter(([name]) => name === "name" || name === "email");
+  const lines = changed.filter((item) => !fields.includes(item)).map(print);
+  if (fields.length > 0) {
+    lines.unshift(`fields: { ${fields.map(print).join(", ")} }`);
+  }
+  return lines.length === 0
+    ? ""
+    : `import { defineConfig } from "@chimein-js/core";\n\nexport default defineConfig({\n${lines
+        .map((line) => `  ${line},`)
+        .join("\n")}\n});`;
 }
 
 /** The appearance options that differ from the defaults, by option name. */

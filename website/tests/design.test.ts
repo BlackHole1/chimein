@@ -1,3 +1,4 @@
+import { defaultConfig, resolveConfig } from "@chimein-js/core";
 import { describe, expect, it } from "vite-plus/test";
 import {
   decode,
@@ -7,8 +8,10 @@ import {
   reading,
   safeName,
   side,
+  toConfigFile,
   toCss,
   toSnippets,
+  toUserConfig,
 } from "../src/lib/design.ts";
 
 describe("a design in a link", () => {
@@ -21,6 +24,19 @@ describe("a design in a link", () => {
     design.lineHeight = 1.75;
     design.boxed = true;
     design.name = "paper";
+    design.worker = {
+      name: "required",
+      email: "hidden",
+      minWords: 0,
+      showMinWordsHint: true,
+      premoderation: false,
+      maxDepth: 5,
+      likes: false,
+      selfDelete: false,
+      privateComments: true,
+      sort: "newest",
+      formPosition: "bottom",
+    };
     expect(decode(`#${encode(design)}`)).toEqual(design);
   });
 
@@ -28,6 +44,15 @@ describe("a design in a link", () => {
     expect(
       decode("#theme=nope&light=nord&light-colors=red-1-2-3-4-5&font=toString&size=99&line=x"),
     ).toEqual(newDesign());
+  });
+
+  it("ignores settings the Worker would refuse", () => {
+    expect(
+      decode(
+        "#worker-name=maybe&worker-sort=toString&worker-minWords=1.5&worker-maxDepth=0&worker-likes=1",
+      ),
+    ).toEqual(newDesign());
+    expect(decode("#worker-minWords=0").worker.minWords).toBe(0);
   });
 
   it("cannot carry markup or CSS in the name", () => {
@@ -65,6 +90,33 @@ describe("the code it becomes", () => {
 }`);
     expect(toSnippets(design).hugo).toContain('dark = "brand"');
     expect(toSnippets(design).astro).toContain('dark="brand"');
+  });
+});
+
+describe("the settings of the Worker", () => {
+  it("lists only what was changed", () => {
+    const design = newDesign();
+    expect(toConfigFile(design)).toBe("");
+    design.worker.email = "hidden";
+    design.worker.sort = "newest";
+    design.worker.maxDepth = 1;
+    expect(toConfigFile(design)).toBe(`import { defineConfig } from "@chimein-js/core";
+
+export default defineConfig({
+  fields: { email: "hidden" },
+  sort: "newest",
+  maxDepth: 1,
+});`);
+  });
+
+  it("is a config the Worker accepts", () => {
+    const design = newDesign();
+    expect(resolveConfig(toUserConfig(design))).toEqual(defaultConfig);
+    design.worker.name = "required";
+    expect(resolveConfig(toUserConfig(design)).fields).toEqual({
+      name: "required",
+      email: "optional",
+    });
   });
 });
 

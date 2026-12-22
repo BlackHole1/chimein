@@ -4,17 +4,44 @@ import { themes } from "../../../../packages/widget/src/themes.ts";
 import Code from "../../components/Code.astro";
 import { dictFor, localePaths } from "../../i18n/index.ts";
 import Base from "../../layouts/Base.astro";
-import { fontStacks, newDesign, reading, toSnippets } from "../../lib/design.ts";
+import {
+  choices,
+  fontStacks,
+  newDesign,
+  ranges,
+  reading,
+  switches,
+  toSnippets,
+} from "../../lib/design.ts";
 import { palettes } from "../../lib/palettes.ts";
 import { baked, conversation } from "../../lib/sample.ts";
 
 export const getStaticPaths = localePaths;
 
 const dict = dictFor(Astro.params.locale);
-const { playground: t, gallery, common } = dict;
+const { playground: t, gallery, common, owner } = dict;
 const design = newDesign();
 const snippets = toSnippets(design);
 const schemes = ["light", "dark"] as const;
+const { worker } = t;
+const groups = [
+  ["palette", t.palette],
+  ["type", t.type],
+  ["comments", worker.title],
+] as const;
+const segments = [
+  ["name", worker.name, worker.modes],
+  ["email", worker.email, worker.modes],
+  ["formPosition", worker.formPosition, worker.positions],
+  ["sort", worker.sort, worker.sorts],
+] as const;
+const switchLabels = {
+  showMinWordsHint: worker.showMinWordsHint,
+  premoderation: owner.premoderation,
+  likes: worker.likes,
+  selfDelete: owner.selfDelete,
+  privateComments: owner.privateComments,
+};
 ---
 
 <Base
@@ -51,8 +78,19 @@ const schemes = ["light", "dark"] as const;
 
     <section class="bench row">
       <div class="controls">
-        <fieldset>
-          <legend>{t.palette}</legend>
+        <div class="chips groups" role="group" aria-label={t.settings}>
+          {groups.map(([key, label], index) => (
+            <button
+              type="button"
+              data-group-tab={key}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <fieldset data-group="palette">
+          <legend class="sr">{t.palette}</legend>
           <div class="segments">
             {schemes.map((scheme) => (
               <button type="button" data-side={scheme} aria-pressed="false">
@@ -118,8 +156,8 @@ const schemes = ["light", "dark"] as const;
             />
           </label>
         </fieldset>
-        <fieldset>
-          <legend>{t.type}</legend>
+        <fieldset data-group="type" hidden>
+          <legend class="sr">{t.type}</legend>
           <label class="field">
             <span>{t.font}</span>
             <select data-font autocomplete="off">
@@ -148,6 +186,46 @@ const schemes = ["light", "dark"] as const;
             </span>
           </label>
         </fieldset>
+        <fieldset data-group="comments" hidden>
+          <legend class="sr">{worker.title}</legend>
+          <p class="note">{worker.lead}</p>
+          {segments.map(([key, label, words]) => (
+            <div class="field" role="group" aria-label={label}>
+              <span>{label}</span>
+              <div class="segments">
+                {choices[key].map((value) => (
+                  <button type="button" data-option={key} value={value} aria-pressed="false">
+                    {(words as Record<string, string>)[value]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {(["minWords", "maxDepth"] as const).map((key) => (
+            <label class="field">
+              <span>
+                {worker[key]} <output data-option-value={key} />
+              </span>
+              <input
+                type="range"
+                min={ranges[key][0]}
+                max={ranges[key][1]}
+                step="1"
+                data-option={key}
+                autocomplete="off"
+              />
+              {key === "maxDepth" && <small>{worker.maxDepthHint}</small>}
+            </label>
+          ))}
+          <div class="checks">
+            {switches.map((key) => (
+              <label class="check">
+                <input type="checkbox" data-option={key} autocomplete="off" />
+                <span>{switchLabels[key]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div class="controls-foot">
           <button type="button" class="button" data-reset>
             {t.reset}
@@ -162,21 +240,13 @@ const schemes = ["light", "dark"] as const;
         data-preview
         role="region"
         aria-label={t.preview}
-        set:html={baked(
-          dict.locale,
-          conversation(dict.locale),
-          { theme: design.theme },
-          {
-            privateComments: true,
-          },
-        )}
+        set:html={baked(dict.locale, conversation(dict.locale), { theme: design.theme })}
       />
     </section>
 
     <section class="row">
       <div class="head">
         <h2>{t.output}</h2>
-        <p>{t.outputNote}</p>
       </div>
       <div class="output">
         <Code
@@ -191,16 +261,36 @@ const schemes = ["light", "dark"] as const;
           <p class="nothing" data-css-none>
             {t.nothing}
           </p>
-          <div class="code" data-copy-root data-css-block hidden>
-            <div class="code-bar">
-              <div class="code-tabs">
-                <span>{t.css}</span>
+          <div data-css-block hidden>
+            <p class="nothing">{t.outputNote}</p>
+            <div class="code" data-copy-root>
+              <div class="code-bar">
+                <div class="code-tabs">
+                  <span>{t.css}</span>
+                </div>
+                <button type="button" class="copy" data-copy data-done={common.copied}>
+                  {common.copy}
+                </button>
               </div>
-              <button type="button" class="copy" data-copy data-done={common.copied}>
-                {common.copy}
-              </button>
+              <pre tabindex="0" data-copy-source><code data-css /></pre>
             </div>
-            <pre tabindex="0" data-copy-source><code data-css /></pre>
+          </div>
+          <p class="nothing" data-config-none>
+            {worker.nothing}
+          </p>
+          <div data-config-block hidden>
+            <p class="nothing">{worker.note}</p>
+            <div class="code" data-copy-root>
+              <div class="code-bar">
+                <div class="code-tabs">
+                  <span>chimein.config.ts</span>
+                </div>
+                <button type="button" class="copy" data-copy data-done={common.copied}>
+                  {common.copy}
+                </button>
+              </div>
+              <pre tabindex="0" data-copy-source><code data-config-file /></pre>
+            </div>
           </div>
         </div>
       </div>
