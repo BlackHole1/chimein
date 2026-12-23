@@ -176,6 +176,7 @@ export const ja: Dict = {
       maxDepthHint: "新しい返信に適用されます。1 にすると返信できなくなります。",
       showMinWordsHint: "入力欄に最小単語数を表示する",
       likes: "いいねボタン",
+      credit: "chimein へのリンク",
       note: "この設定を packages/worker/chimein.config.ts に書き、Worker をデプロイしてください。",
       nothing: "chimein.config.ts の変更は不要です。すべて既定値です。",
     },

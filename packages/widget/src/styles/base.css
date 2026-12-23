@@ -315,6 +315,20 @@
   color: var(--chimein-muted);
 }
 
+/* The link to chimein, last in the section. credit: false leaves it out. */
+.chimein .chimein-credit {
+  margin-block-start: 1.75rem;
+  color: var(--chimein-muted);
+  font-size: min(0.8125rem, 0.9em);
+  text-align: end;
+}
+.chimein .chimein-credit a {
+  text-decoration: none;
+}
+.chimein .chimein-credit a:hover {
+  text-decoration: underline;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chimein button,
   .chimein input,

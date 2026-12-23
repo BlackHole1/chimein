@@ -4,7 +4,15 @@
 // A bare name means that picture in every language:
 //   node design/shots.ts hero-light ja/flow-dark
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,19 +49,38 @@ const shots =
     : all;
 
 const profile = mkdtempSync(join(tmpdir(), "chimein-shots-"));
+const flags = [
+  "--headless=new",
+  "--hide-scrollbars",
+  "--no-first-run",
+  `--user-data-dir=${profile}`,
+];
+
+/** Asks the page how tall the pictures without a height of their own are. */
+function measure(): Record<string, number> {
+  const html = execFileSync(
+    chrome!,
+    [...flags, `--window-size=${WIDTH},800`, "--dump-dom", `${page}#measure`],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 26 },
+  );
+  const json = /<body>(\{.*?\})\s*<\/body>/.exec(html)?.[1];
+  if (!json) {
+    throw new Error("showcase.html did not report the heights of its pictures.");
+  }
+  return JSON.parse(json) as Record<string, number>;
+}
+
 try {
+  const heights = measure();
   for (const shot of shots) {
     mkdirSync(join(out, shot.dir), { recursive: true });
     const file = join(out, shot.dir, `${shot.id}.png`);
     execFileSync(
       chrome,
       [
-        "--headless=new",
-        "--hide-scrollbars",
-        "--no-first-run",
-        `--user-data-dir=${profile}`,
+        ...flags,
         `--force-device-scale-factor=${shot.scale ?? SCALE}`,
-        `--window-size=${WIDTH},${shot.height}`,
+        `--window-size=${WIDTH},${shot.height ?? heights[name(shot)]}`,
         "--default-background-color=00000000",
         `--screenshot=${file}`,
         `${page}#${name(shot)}`,
@@ -67,6 +94,10 @@ try {
       });
     } catch {
       // Not installed, or the result would have been larger. The picture is fine either way.
+    }
+    if (shot.id === "social-preview") {
+      // The website serves it as its og:image.
+      copyFileSync(file, fileURLToPath(new URL("../website/public/social-preview.png", here)));
     }
     console.log(`${name(shot)}.png ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }

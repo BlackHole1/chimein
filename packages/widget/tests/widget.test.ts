@@ -157,6 +157,35 @@ describe("rendering", () => {
   });
 });
 
+describe("credit", () => {
+  const credits = (el: HTMLElement) => el.querySelectorAll(".chimein-credit").length;
+
+  test("stays last and alone while comments and replies are added", async () => {
+    server.comments = [comment("a")];
+    const el = setup({ premoderation: false });
+    await settle();
+    el.querySelector<HTMLElement>('[data-action="reply"]')!.click();
+    submit(el, "hello there");
+    await settle();
+    expect(texts(el)).toHaveLength(2);
+    expect(credits(el)).toBe(1);
+    expect(el.lastElementChild!.className).toBe("chimein-credit");
+  });
+
+  test("leaves a page that was built with it once the Worker turns it off", async () => {
+    document.body.innerHTML = renderSection(
+      { config: toPublicConfig(resolveConfig()), comments: [] },
+      { page: PAGE, api: API },
+    );
+    server.config = toPublicConfig(resolveConfig({ credit: false }));
+    const el = document.querySelector<HTMLElement>("[data-chimein]")!;
+    expect(credits(el)).toBe(1);
+    mount(el);
+    await settle();
+    expect(credits(el)).toBe(0);
+  });
+});
+
 describe("posting", () => {
   test("validates in the browser before sending", async () => {
     const el = setup();

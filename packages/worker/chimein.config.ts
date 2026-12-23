@@ -13,6 +13,7 @@ export default defineConfig({
   rateLimit: true,
   sort: "oldest",
   formPosition: "top",
+  credit: true,
   allowedOrigins: ["*"],
   defaultLocale: "en",
   locales: {

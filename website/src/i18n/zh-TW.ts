@@ -170,6 +170,7 @@ export const zhTW: Dict = {
       maxDepthHint: "只影響新的回覆，設為 1 則關閉回覆。",
       showMinWordsHint: "在輸入框提示最少字數",
       likes: "按讚按鈕",
+      credit: "底部的 chimein 連結",
       note: "把這些設定寫進 packages/worker/chimein.config.ts，再部署 Worker。",
       nothing: "chimein.config.ts 不需修改: 所有設定都是預設值。",
     },

@@ -564,7 +564,7 @@ input[type="checkbox"]:not(.chimein-checkbox) {
   position: relative;
   min-inline-size: 0;
   background: var(--bg);
-  padding: 1.5rem var(--pad) 0;
+  padding: 1.5rem var(--pad);
 }
 .gallery h3 a {
   text-decoration: none;
@@ -587,10 +587,7 @@ input[type="checkbox"]:not(.chimein-checkbox) {
   outline-offset: -2px;
 }
 .still {
-  block-size: 23rem;
   margin-block-start: 1.4rem;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
 }
 /* The hero and the playground show the form. Here the conversation gets the room. */
 .still .chimein .chimein-form.chimein-form {

@@ -84,7 +84,7 @@ body {
 .hero .tilt {
   position: absolute;
   inset-block-start: -360px;
-  inset-inline-start: -60px;
+  inset-inline-start: -116px;
   display: grid;
   grid-template-columns: repeat(4, 400px);
   gap: 26px;
@@ -92,6 +92,8 @@ body {
   transform-origin: 30% 40%;
 }
 .hero .tilt .chimein {
+  display: flex;
+  flex-direction: column;
   block-size: 560px;
   overflow: hidden;
   border-radius: 16px;
@@ -102,6 +104,10 @@ body {
 }
 .hero .tilt .chimein > .chimein-form {
   display: none;
+}
+/* Tiles are all of one size. Whatever a short thread leaves free goes above the last line. */
+.hero .tilt .chimein-credit {
+  margin-block-start: auto;
 }
 
 /* Social preview: the hero on an opaque page, with room around the words because every site
@@ -126,6 +132,9 @@ body {
 }
 .social .wall {
   inline-size: 680px;
+}
+.social .tilt {
+  inset-inline-start: -190px;
 }
 .social .solo {
   position: absolute;
@@ -186,10 +195,9 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  mask-image: linear-gradient(to bottom, #000 86%, transparent);
 }
 .duo .chimein {
-  border-radius: 14px 14px 0 0;
+  border-radius: 14px;
   padding: 30px 32px;
   box-shadow: inset 0 0 0 1px rgb(127 127 127 / 0.25);
 }
@@ -231,6 +239,7 @@ body {
 }
 .step .chimein-header,
 .step:first-child .chimein-list,
+.step:first-child .chimein-credit,
 .step:last-child .chimein-form {
   display: none;
 }

@@ -38,6 +38,8 @@ export interface ChimeinConfig {
   sort: "oldest" | "newest";
   /** Whether the comment form sits above or below the thread. */
   formPosition: "top" | "bottom";
+  /** Show a small "Made with chimein" link under the comments. */
+  credit: boolean;
   /** Origins allowed to call the API from a browser. "*" allows any. */
   allowedOrigins: Array<string>;
   /** Locale used when the page does not announce one. */
@@ -66,6 +68,7 @@ export const defaultConfig: ChimeinConfig = {
   rateLimit: true,
   sort: "oldest",
   formPosition: "top",
+  credit: true,
   allowedOrigins: ["*"],
   defaultLocale: "en",
   locales: {},

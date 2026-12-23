@@ -169,6 +169,7 @@ export const zhCN: Dict = {
       maxDepthHint: "只影响新回复，设为 1 则关闭回复。",
       showMinWordsHint: "在输入框里提示最少字数",
       likes: "点赞按钮",
+      credit: "底部的 chimein 链接",
       note: "把这些配置写进 packages/worker/chimein.config.ts，再部署 Worker。",
       nothing: "chimein.config.ts 无需修改: 所有配置都是默认值。",
     },

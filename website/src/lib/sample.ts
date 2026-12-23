@@ -49,7 +49,8 @@ export function baked(
 
 /** A section to look at only, so it carries no ids and no structured data. Many fit on one page. */
 export function still(locale: string, theme: string): string {
-  return baked(locale, conversation(locale), { theme }).replaceAll(
+  const thread = conversation(locale).filter((comment) => ["a1", "a2"].includes(comment.id));
+  return baked(locale, thread, { theme }).replaceAll(
     / (?:id|for|aria-describedby|itemprop|itemtype|data-chimein-form|data-api)="[^"]*"| itemscope/g,
     "",
   );

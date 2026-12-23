@@ -34,6 +34,7 @@ describe("a design in a link", () => {
       likes: false,
       selfDelete: false,
       privateComments: true,
+      credit: false,
       sort: "newest",
       formPosition: "bottom",
     };

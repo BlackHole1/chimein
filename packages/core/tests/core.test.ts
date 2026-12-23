@@ -11,7 +11,7 @@ import {
   toPublicConfig,
   validateComment,
 } from "../src/index.ts";
-import type { PublicComment } from "../src/index.ts";
+import type { PublicComment, UserConfig } from "../src/index.ts";
 
 describe("countWords", () => {
   test.each([
@@ -45,6 +45,7 @@ describe("config", () => {
     expect(config.likes).toBe(true);
     expect(config.selfDelete).toBe(true);
     expect(config.privateComments).toBe(false);
+    expect(config.credit).toBe(true);
   });
 
   test("rejects invalid values", () => {
@@ -267,6 +268,26 @@ describe("render", () => {
     expect(
       renderSection({ config, comments: [comment("a")] }, { page: "/a", selfDelete: false }),
     ).toContain('data-self-delete="off"');
+  });
+
+  test("the credit closes the section, in the language of the page, unless it is turned off", () => {
+    const render = (user: UserConfig, locale = "en") =>
+      renderSection(
+        { config: toPublicConfig(resolveConfig(user)), comments: [comment("a")] },
+        { page: "/a", locale },
+      );
+    const link = (text: string) =>
+      `<p class="chimein-credit"><a href="https://chimein.bugs.cc/" rel="nofollow noopener" target="_blank">${text}</a></p></section>`;
+    for (const formPosition of ["top", "bottom"] as const) {
+      const html = render({ formPosition });
+      expect(html.endsWith(link("Made with chimein"))).toBe(true);
+      expect(html.match(/chimein-credit/g)).toHaveLength(1);
+    }
+    expect(render({}, "zh-CN")).toContain(link("由 chimein 驱动"));
+    expect(render({ locales: { en: { strings: { credit: "<b>" } } } })).toContain(
+      link("&lt;b&gt;"),
+    );
+    expect(render({ credit: false })).not.toContain("chimein-credit");
   });
 
   test("a deleted comment keeps its place without text or actions", () => {

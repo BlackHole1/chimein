@@ -39,6 +39,7 @@ Worker は API、ウィジェット (`/chimein.js`)、そのスタイルシー�
 | `rateLimit`        | `true`       | Rate Limiting バインディングがバインドされていれば使う                 |
 | `sort`             | `"oldest"`   | トップレベルのコメントの並び順                                         |
 | `formPosition`     | `"top"`      | フォームをスレッドの上に置くか下に置くか                               |
+| `credit`           | `true`       | コメント欄の下に小さなリンク「chimein で動いています」を表示する       |
 | `allowedOrigins`   | `["*"]`      | ブラウザから API を呼び出せるオリジン                                  |
 | `defaultLocale`    | `"en"`       | ページが言語を示していないときに使う                                   |
 | `locales`          | `{}`         | `minWords`、`showMinWordsHint`、任意の UI 文字列を言語ごとに上書きする |

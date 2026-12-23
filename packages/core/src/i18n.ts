@@ -34,6 +34,8 @@ export interface Strings {
   private: string;
   privateNote: string;
   noscript: string;
+  /** Text of the link to the chimein website under the comments. */
+  credit: string;
   errorTooShort: string;
   errorTooLong: string;
   errorNameRequired: string;
@@ -76,6 +78,7 @@ const en: Strings = {
   private: "Private",
   privateNote: "Only you and the site owner can see this.",
   noscript: "Enable JavaScript to post a comment.",
+  credit: "Made with chimein",
   errorTooShort: "Please write at least {n} words.",
   errorTooLong: "That is too long. Keep it under {n} characters.",
   errorNameRequired: "Please enter your name.",
@@ -118,6 +121,7 @@ const zh: Strings = {
   private: "私密",
   privateNote: "只有你和站长能看到。",
   noscript: "需要启用 JavaScript 才能发表评论。",
+  credit: "由 chimein 驱动",
   errorTooShort: "至少需要 {n} 个字。",
   errorTooLong: "内容太长了，请控制在 {n} 个字符以内。",
   errorNameRequired: "请填写名字。",
@@ -160,6 +164,7 @@ const zhTW: Strings = {
   private: "私密",
   privateNote: "只有你和站長看得到。",
   noscript: "需要啟用 JavaScript 才能留言。",
+  credit: "由 chimein 驅動",
   errorTooShort: "至少需要 {n} 個字。",
   errorTooLong: "內容太長了，請控制在 {n} 個字元以內。",
   errorNameRequired: "請填寫名字。",
@@ -202,6 +207,7 @@ const ja: Strings = {
   private: "非公開",
   privateNote: "あなたとサイト管理者にのみ表示されます。",
   noscript: "コメントするには JavaScript を有効にしてください。",
+  credit: "chimein で動いています",
   errorTooShort: "{n} 文字以上で入力してください。",
   errorTooLong: "長すぎます。{n} 文字以内にしてください。",
   errorNameRequired: "名前を入力してください。",

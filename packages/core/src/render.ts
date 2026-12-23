@@ -285,6 +285,15 @@ export function renderForm(ctx: RenderContext, replyTo?: PublicComment): string 
   );
 }
 
+const WEBSITE = "https://chimein.bugs.cc/";
+
+/** The link under the comments. It is nofollow: a link that many sites repeat is not a recommendation. */
+function renderCredit({ config, settings }: RenderContext): string {
+  return config.credit
+    ? `<p class="chimein-credit"><a href="${WEBSITE}" rel="nofollow noopener" target="_blank">${escapeHtml(settings.strings.credit)}</a></p>`
+    : "";
+}
+
 /** Number of comments everyone can see. The visitor's own unapproved comments do not count. */
 export function countPublic(comments: Array<PublicComment>): number {
   return comments.filter((comment) => comment.status === undefined && !comment.private).length;
@@ -339,5 +348,5 @@ export function renderSection(
   const form = renderForm(ctx);
   const list = renderList(data.comments, ctx);
   const body = data.config.formPosition === "bottom" ? list + form : form + list;
-  return `<section ${attrs.join(" ")}>${header}${body}</section>`;
+  return `<section ${attrs.join(" ")}>${header}${body}${renderCredit(ctx)}</section>`;
 }
