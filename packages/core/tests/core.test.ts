@@ -167,7 +167,7 @@ describe("render", () => {
     expect(html).not.toMatch(/<a[^>]*onmouseover/);
   });
 
-  test("threads nest and carry schema.org markup", () => {
+  test("threads nest, without schema.org markup", () => {
     const html = renderSection(
       {
         config,
@@ -180,7 +180,8 @@ describe("render", () => {
       },
       { page: "/a", locale: "zh-CN", api: "https://c.example.com" },
     );
-    expect(html).toContain('itemtype="https://schema.org/Comment"');
+    expect(html).toContain('<span class="chimein-author">Ann</span>');
+    expect(html).not.toMatch(/itemscope|itemprop|itemtype|schema\.org/);
     expect(html).toContain('data-api="https://c.example.com"');
     expect(html).toContain('lang="zh-CN"');
     expect(html).toContain("发表评论");

@@ -77,10 +77,10 @@ describe("the Worker in the page", () => {
 });
 
 describe("the sample sections", () => {
-  it("leaves ids and structured data out of the ones to look at", () => {
+  it("leaves ids out of the ones to look at", () => {
     const html = still("en", "card");
     expect(html).toContain('data-chimein-theme="card"');
-    expect(html).not.toMatch(/ id=| itemscope| itemprop=| data-chimein[ >]/);
+    expect(html).not.toMatch(/ id=| data-chimein[ >]/);
   });
 
   it("gives the moderation demo its own ids", () => {

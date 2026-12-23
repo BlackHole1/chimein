@@ -110,7 +110,7 @@ function source(section: string): string {
   return `<pre>${escape(
     [
       `<li ${find(/id="chimein-[^"]+"/)}>`,
-      `  ${find(/<span itemprop="name">.*?<\/span>/)}`,
+      `  ${find(/<span class="chimein-author">.*?<\/span>/).replace(/<span[^>]*>/, "<span>")}`,
       `  ${find(/<time[^>]*>.*?<\/time>/).replace(/<time[^>]*>/, "<time>")}`,
       `  ${find(/<p>.*?<\/p>/)}`,
       "</li>",
