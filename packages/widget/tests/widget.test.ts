@@ -160,14 +160,17 @@ describe("rendering", () => {
 describe("credit", () => {
   const credits = (el: HTMLElement) => el.querySelectorAll(".chimein-credit").length;
 
-  test("stays last and alone while comments and replies are added", async () => {
+  test.each([
+    ["comment", "form:not([data-reply-to])", ".chimein-list > #chimein-n"],
+    ["reply", "form[data-reply-to]", "#chimein-a > .chimein-replies > #chimein-n"],
+  ])("stays last and alone after a new %s", async (_kind, form, added) => {
     server.comments = [comment("a")];
     const el = setup({ premoderation: false });
     await settle();
     el.querySelector<HTMLElement>('[data-action="reply"]')!.click();
-    submit(el, "hello there");
+    submit(el, "hello there", form);
     await settle();
-    expect(texts(el)).toHaveLength(2);
+    expect(el.querySelector(added)).not.toBeNull();
     expect(credits(el)).toBe(1);
     expect(el.lastElementChild!.className).toBe("chimein-credit");
   });
