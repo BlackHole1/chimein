@@ -47,11 +47,11 @@ export function baked(
   ).replace(" data-chimein ", " ");
 }
 
-/** A section to look at only, so it carries no ids and no structured data. Many fit on one page. */
+/** A section to look at only, so it carries no ids. Many fit on one page. */
 export function still(locale: string, theme: string): string {
   const thread = conversation(locale).filter((comment) => ["a1", "a2"].includes(comment.id));
   return baked(locale, thread, { theme }).replaceAll(
-    / (?:id|for|aria-describedby|itemprop|itemtype|data-chimein-form|data-api)="[^"]*"| itemscope/g,
+    / (?:id|for|aria-describedby|data-chimein-form|data-api)="[^"]*"/g,
     "",
   );
 }

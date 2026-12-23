@@ -123,11 +123,15 @@ function formatDate(ms: number, locale: string): string {
   }
 }
 
+/**
+ * Without schema.org markup on purpose. Search engines read a `Comment` as part of a forum thread,
+ * which a blog post is not, and warn about authors without a profile page.
+ */
 export function renderComment(node: CommentNode, ctx: RenderContext): string {
   const { config, settings } = ctx;
   const s = settings.strings;
   const deleted = node.deleted === true;
-  // Nobody wrote the placeholder: it has no author to mark up, and no initial in its avatar.
+  // Nobody wrote the placeholder: it has no initial in its avatar.
   const name = deleted ? s.deletedAuthor : (node.name ?? s.anonymous);
   const iso = new Date(node.createdAt).toISOString();
   // What only the author sees, and why: a rejected comment says so even when it was private.
@@ -186,7 +190,7 @@ export function renderComment(node: CommentNode, ctx: RenderContext): string {
   }
   const text = deleted
     ? `<div class="chimein-text chimein-deleted"><p>${escapeHtml(s.deleted)}</p></div>`
-    : `<div class="chimein-text" itemprop="text">${mention ? renderBody(node.body).replace("<p>", `<p>${mention}`) : renderBody(node.body)}</div>`;
+    : `<div class="chimein-text">${mention ? renderBody(node.body).replace("<p>", `<p>${mention}`) : renderBody(node.body)}</div>`;
 
   const replies =
     node.replies.length > 0
@@ -197,16 +201,13 @@ export function renderComment(node: CommentNode, ctx: RenderContext): string {
     `<li class="chimein-comment" id="chimein-${node.id}" data-id="${node.id}" data-depth="${node.depth}"` +
     (state ? ` data-status="${state}"` : "") +
     (deleted ? " data-deleted" : "") +
-    (node.parentId ? ' itemprop="comment"' : "") +
-    ' itemscope itemtype="https://schema.org/Comment">' +
+    ">" +
     '<article class="chimein-item">' +
     `<span class="chimein-avatar" style="--chimein-avatar-hue:${hue(name)}" aria-hidden="true">${escapeHtml(initial(node.name))}</span>` +
     '<div class="chimein-main">' +
     '<header class="chimein-meta">' +
-    (deleted
-      ? `<span class="chimein-author">${escapeHtml(name)}</span>`
-      : `<span class="chimein-author" itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">${escapeHtml(name)}</span></span>`) +
-    `<a class="chimein-time" href="#chimein-${node.id}"><time itemprop="dateCreated" datetime="${iso}">${escapeHtml(formatDate(node.createdAt, settings.locale))}</time></a>` +
+    `<span class="chimein-author">${escapeHtml(name)}</span>` +
+    `<a class="chimein-time" href="#chimein-${node.id}"><time datetime="${iso}">${escapeHtml(formatDate(node.createdAt, settings.locale))}</time></a>` +
     badge +
     "</header>" +
     text +
