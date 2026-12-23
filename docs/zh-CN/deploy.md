@@ -39,6 +39,7 @@ Worker 在同一个源下提供 API、挂件 (`/chimein.js`) 和它的样式表 
 | `rateLimit`        | `true`       | 绑定了 Rate Limiting 时启用限流                          |
 | `sort`             | `"oldest"`   | 顶层评论的排序                                           |
 | `formPosition`     | `"top"`      | 表单在评论列表的上方还是下方                             |
+| `credit`           | `true`       | 在评论区底部显示一行小字链接 "由 chimein 驱动"           |
 | `allowedOrigins`   | `["*"]`      | 允许从浏览器调用 API 的源                                |
 | `defaultLocale`    | `"en"`       | 页面没有声明语言时使用                                   |
 | `locales`          | `{}`         | 按语言覆盖 `minWords`、`showMinWordsHint` 和任意界面文字 |

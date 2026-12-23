@@ -175,6 +175,7 @@ export const en: Dict = {
       maxDepthHint: "Applies to new replies. 1 turns replies off.",
       showMinWordsHint: "Show the minimum in the text box",
       likes: "Like button",
+      credit: "Link to chimein",
       note: "Add these settings to packages/worker/chimein.config.ts and deploy the Worker.",
       nothing: "chimein.config.ts needs no changes: all settings are at their defaults.",
     },

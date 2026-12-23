@@ -545,6 +545,15 @@ describe("build time rendering", () => {
     expect(JSON.stringify(exported)).not.toContain("Hidden comment");
     expect((await api.call("GET", "/api/export")).data.pages["/post/"]).not.toHaveProperty("html");
   });
+
+  test("the credit is in the config and in the HTML, or in neither", async () => {
+    for (const credit of [true, false]) {
+      const api = client({ credit });
+      const { config, empty } = (await api.call("GET", "/api/export?html=1")).data;
+      expect(config.credit).toBe(credit);
+      expect((empty as string).includes("chimein-credit")).toBe(credit);
+    }
+  });
 });
 
 describe("admin", () => {

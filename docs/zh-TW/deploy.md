@@ -39,6 +39,7 @@ Worker 在同一個來源 (origin) 下提供 API、小工具 (`/chimein.js`) 和
 | `rateLimit`        | `true`       | 已綁定 Rate Limiting 時使用該綁定                        |
 | `sort`             | `"oldest"`   | 頂層留言的排序                                           |
 | `formPosition`     | `"top"`      | 表單在留言串的上方或下方                                 |
+| `credit`           | `true`       | 在留言區底部顯示一行小字連結「由 chimein 驅動」          |
 | `allowedOrigins`   | `["*"]`      | 允許從瀏覽器呼叫 API 的來源                              |
 | `defaultLocale`    | `"en"`       | 頁面沒有宣告語言時使用                                   |
 | `locales`          | `{}`         | 依語言覆寫 `minWords`、`showMinWordsHint` 和任何介面文字 |

@@ -41,6 +41,7 @@ Edit `packages/worker/chimein.config.ts`. Everything is optional.
 | `rateLimit`        | `true`       | Use the Rate Limiting binding when it is bound                             |
 | `sort`             | `"oldest"`   | Order of top level comments                                                |
 | `formPosition`     | `"top"`      | Form above or below the thread                                             |
+| `credit`           | `true`       | Show a small "Made with chimein" link under the comments                   |
 | `allowedOrigins`   | `["*"]`      | Origins allowed to call the API from a browser                             |
 | `defaultLocale`    | `"en"`       | Used when the page does not announce a language                            |
 | `locales`          | `{}`         | Per language overrides of `minWords`, `showMinWordsHint` and any UI string |

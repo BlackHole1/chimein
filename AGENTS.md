@@ -120,6 +120,7 @@ Worker `chimein-website` (static assets, no script, `website/wrangler.jsonc`) by
   (`.button`), never a filled button beside an outlined one. The widget's themes keep their own shapes.
 - A new setting in `packages/core/src/config.ts` that changes what a reader sees also goes into the
   playground (`website/src/lib/design.ts`).
+- `website/public/social-preview.png` is a copy of the one in `docs/assets/`. `vp run shots` writes both.
 - Its text is in `website/src/i18n/`, one file per language with the same keys. English is at `/`,
   the others at `/zh-cn/`, `/zh-tw/` and `/ja/`. A new theme needs a summary in all four.
 

@@ -157,6 +157,38 @@ describe("rendering", () => {
   });
 });
 
+describe("credit", () => {
+  const credits = (el: HTMLElement) => el.querySelectorAll(".chimein-credit").length;
+
+  test.each([
+    ["comment", "form:not([data-reply-to])", ".chimein-list > #chimein-n"],
+    ["reply", "form[data-reply-to]", "#chimein-a > .chimein-replies > #chimein-n"],
+  ])("stays last and alone after a new %s", async (_kind, form, added) => {
+    server.comments = [comment("a")];
+    const el = setup({ premoderation: false });
+    await settle();
+    el.querySelector<HTMLElement>('[data-action="reply"]')!.click();
+    submit(el, "hello there", form);
+    await settle();
+    expect(el.querySelector(added)).not.toBeNull();
+    expect(credits(el)).toBe(1);
+    expect(el.lastElementChild!.className).toBe("chimein-credit");
+  });
+
+  test("leaves a page that was built with it once the Worker turns it off", async () => {
+    document.body.innerHTML = renderSection(
+      { config: toPublicConfig(resolveConfig()), comments: [] },
+      { page: PAGE, api: API },
+    );
+    server.config = toPublicConfig(resolveConfig({ credit: false }));
+    const el = document.querySelector<HTMLElement>("[data-chimein]")!;
+    expect(credits(el)).toBe(1);
+    mount(el);
+    await settle();
+    expect(credits(el)).toBe(0);
+  });
+});
+
 describe("posting", () => {
   test("validates in the browser before sending", async () => {
     const el = setup();

@@ -14,7 +14,8 @@ const read = (name: string) => readFileSync(new URL(name, here), "utf8");
 
 export interface Shot {
   id: string;
-  height: number;
+  /** Left out, the picture is as tall as what it shows. shots.ts measures it. */
+  height?: number;
   /** Folder under docs/assets: empty for English, otherwise the language. */
   dir: string;
   /** Device pixels per CSS pixel. Left out, shots.ts uses its default. */
@@ -44,6 +45,12 @@ const wall = [
   ["bubble", "catppuccin-mocha"],
   ["card", "solarized-light"],
 ] as const;
+
+/** What fits a tile of the wall from its title to its last line. The dense themes take one more. */
+function tile(comments: Array<PublicComment>, theme: string): Array<PublicComment> {
+  const ids = ["plaintext", "compact"].includes(theme) ? ["a1", "a2", "a3"] : ["a1", "a2"];
+  return comments.filter((comment) => ids.includes(comment.id));
+}
 
 // The themes picture is five columns of two, edge to edge. The number is the palette within its
 // scheme, chosen so that no two neighbors share one or have backgrounds that look alike.
@@ -118,19 +125,26 @@ const shots: Array<Shot & { html: string }> = [];
 for (const copy of copies) {
   const { dir, locale } = copy;
   const comments = dir ? translate(copy.bodies) : original;
-  const draw = (list: Array<PublicComment>, appearance: Appearance, replyTo?: string) =>
-    thread(list, appearance, replyTo, locale);
-  const shot = (id: string, height: number, kind: string, scheme: Scheme | "", html: string) => {
+  const draw = (list: Array<PublicComment>, appearance: Appearance) =>
+    thread(list, appearance, undefined, locale);
+  const shot = (
+    id: string,
+    height: number | undefined,
+    kind: string,
+    scheme: Scheme | "",
+    html: string,
+  ) => {
+    const size = height === undefined ? "" : ` style="height:${height}px"`;
     const name = dir ? `id="${dir}/${id}" lang="${locale}"` : `id="${id}"`;
     shots.push({
       id,
       height,
       dir,
-      html: `<section class="shot ${kind}" ${name} data-scheme="${scheme}" style="height:${height}px">${html}</section>`,
+      html: `<section class="shot ${kind}" ${name} data-scheme="${scheme}"${size}>${html}</section>`,
     });
   };
 
-  // Hero: the wordmark and what it is, beside a wall of themes.
+  // Hero: the wordmark and what it is, beside a wall of themes. Every tile is a whole section.
   for (const scheme of SCHEMES) {
     shot(
       `hero-${scheme}`,
@@ -138,7 +152,7 @@ for (const copy of copies) {
       "hero",
       scheme,
       `<div class="wall"><div class="tilt">${wall
-        .map(([theme, palette]) => draw(comments, { theme, palette }))
+        .map(([theme, palette]) => draw(tile(comments, theme), { theme, palette }))
         .join("")}</div></div>
 <div class="mark"><b>chimein</b><p>${copy.tagline.join("<br>")}</p><small>${copy.promise}</small></div>`,
     );
@@ -168,8 +182,7 @@ for (const copy of copies) {
     const set = scheme === "light" ? light : dark;
     shot(
       `themes-${scheme}`,
-      // What the tallest column needs. The sample comments are shorter in Chinese.
-      locale.startsWith("zh") ? 732 : 806,
+      undefined,
       "quilt",
       scheme,
       quilt
@@ -192,7 +205,7 @@ for (const copy of copies) {
   ];
   shot(
     "palettes",
-    locale.startsWith("zh") ? 606 : 640,
+    undefined,
     "quilt",
     "",
     light
@@ -205,18 +218,15 @@ for (const copy of copies) {
       .join(""),
   );
 
-  // One theme, full size, in the two default palettes.
-  for (const theme of themes) {
+  // One theme, full size, in the two default palettes: the form, two threads and the last line.
+  const whole = comments.filter((comment) => ["a1", "a2", "b1"].includes(comment.id));
+  for (const { name: theme } of themes) {
     shot(
-      `theme-${theme.name}`,
-      760,
+      `theme-${theme}`,
+      undefined,
       "duo",
       "",
-      `${draw(comments, { theme: theme.name, palette: "github-light" }, "b1")}${draw(
-        comments,
-        { theme: theme.name, palette: "github-dark" },
-        "b1",
-      )}`,
+      ["github-light", "github-dark"].map((palette) => draw(whole, { theme, palette })).join(""),
     );
   }
 
@@ -259,7 +269,7 @@ const SOCIAL: Social = { layout: "wall", scheme: "dark" };
   const art =
     SOCIAL.layout === "wall"
       ? `<div class="wall"><div class="tilt">${wall
-          .map(([theme, palette]) => thread(original, { theme, palette }))
+          .map(([theme, palette]) => thread(tile(original, theme), { theme, palette }))
           .join("")}</div></div>`
       : `<div class="solo">${thread(original, {
           theme: "plaintext",
@@ -287,6 +297,17 @@ ${read("showcase.css")}
 </head>
 <body>
 ${shots.map((entry) => entry.html).join("\n")}
+<script>
+// showcase.html#measure turns into the heights of the pictures that take their own (see shots.ts).
+if (location.hash === "#measure") {
+  const heights = {};
+  for (const shot of document.querySelectorAll(".shot:not([style])")) {
+    location.hash = shot.id;
+    heights[shot.id] = Math.ceil(shot.getBoundingClientRect().height);
+  }
+  document.body.textContent = JSON.stringify(heights);
+}
+</script>
 </body>
 </html>
 `;

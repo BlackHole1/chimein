@@ -135,6 +135,7 @@ export interface Dict {
       maxDepthHint: string;
       showMinWordsHint: string;
       likes: string;
+      credit: string;
       note: string;
       nothing: string;
     };

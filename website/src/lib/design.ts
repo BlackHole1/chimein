@@ -39,6 +39,7 @@ export interface WorkerOptions extends Pick<
   | "likes"
   | "selfDelete"
   | "privateComments"
+  | "credit"
   | "sort"
   | "formPosition"
 > {
@@ -60,6 +61,7 @@ export const switches = [
   "likes",
   "selfDelete",
   "privateComments",
+  "credit",
 ] as const;
 const optionNames = [
   "name",
@@ -98,7 +100,7 @@ export function side(scheme: Scheme, name: string): Side {
 
 export function defaultOptions(): WorkerOptions {
   const { fields, minWords, showMinWordsHint, premoderation, maxDepth } = defaultConfig;
-  const { likes, selfDelete, privateComments, sort, formPosition } = defaultConfig;
+  const { likes, selfDelete, privateComments, credit, sort, formPosition } = defaultConfig;
   return {
     ...fields,
     minWords,
@@ -108,6 +110,7 @@ export function defaultOptions(): WorkerOptions {
     likes,
     selfDelete,
     privateComments,
+    credit,
     sort,
     formPosition,
   };
