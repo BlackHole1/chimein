@@ -19,7 +19,7 @@ export interface ChimeinConfig {
   showMinWordsHint: boolean;
   /** Maximum comment length in characters. */
   maxLength: number;
-  /** When on, new comments stay hidden until approved with the CLI. */
+  /** When on, new comments stay hidden until the site owner approves them. */
   premoderation: boolean;
   /** How many levels a thread can nest. Deeper replies are flattened into the last level. 1 turns replies off. */
   maxDepth: number;

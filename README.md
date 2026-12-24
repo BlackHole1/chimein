@@ -30,7 +30,7 @@ on one Cloudflare Worker and one D1 database. Inspired by
 
 - **Yours**: no logins, no third-party embeds, no trackers. Free-tier friendly.
 - **SEO-friendly**: comments are baked into your static HTML at build time.
-- **Moderation is optional**: hold new comments until you approve them from the terminal, or publish them right away.
+- **Moderation is optional**: hold new comments until you approve them, in the browser or in the terminal, or publish them right away.
 - **Replies and likes**: replies nest up to 3 levels, with no accounts needed.
 - **Delete and private**: readers can delete their own comments, and send one to you alone if you allow it.
 - **Persistent drafts**: your draft, name, and email survive a reload.
@@ -80,9 +80,13 @@ To bake comments into static HTML, use the [Astro component or Hugo partial](doc
 
 **3. Moderate comments, or switch moderation off**
 
-Premoderation is on by default: a comment is public once you approve it with the CLI. To skip
-moderation, set `premoderation: false` in [the config](docs/deploy.md#configure) and comments appear
-right away. The CLI can still delete them.
+Premoderation is on by default: a comment is public once you approve it. To skip moderation, set
+`premoderation: false` in [the config](docs/deploy.md#configure) and comments appear right away. You
+can still delete them.
+
+Open `https://comments.example.com/admin/` and sign in with your `ADMIN_TOKEN`. The
+[admin page](docs/deploy.md#admin-page) also shows simple reports. If you prefer the terminal, use
+the CLI:
 
 ```bash
 go install github.com/BlackHole1/chimein/cli/cmd/chimein@latest
@@ -96,7 +100,7 @@ Prebuilt binaries are on the [releases page](https://github.com/BlackHole1/chime
 
 | Guide                                  | Covers                                             |
 | -------------------------------------- | -------------------------------------------------- |
-| [Deploy and configure](docs/deploy.md) | All options, per-language rules, rate limiting     |
+| [Deploy and configure](docs/deploy.md) | All options, the admin page, rate limiting         |
 | [Integrations](docs/integrations.md)   | Astro, Hugo, plain HTML, scheduled rebuilds        |
 | [Appearance](docs/appearance.md)       | Themes, palettes, light and dark modes, custom CSS |
 | [CLI](cli/README.md)                   | All moderation commands                            |

@@ -50,7 +50,7 @@ export const zhCN: Dict = {
       ["支持", "Astro、Hugo，或在任意 HTML 页面加 script 标签。"],
       ["脚本", "gzip 后 11 kB，无依赖。"],
       ["读者", "无需账号即可评论，名字和邮箱可选填。"],
-      ["审核", "默认开启，通过终端批准评论，也可关闭。"],
+      ["审核", "默认开启，在网页或终端里批准评论，也可关闭。"],
       ["回复", "最多 3 层，可以点赞。"],
       ["删除", "读者默认可删除自己的评论。"],
       ["私密评论", "默认关闭，开启后可发仅你可见的评论。"],
@@ -72,7 +72,7 @@ export const zhCN: Dict = {
     pending: "待审核",
     secret: "私密",
     anonymous: "匿名",
-    note: "实际部署时由 chimein CLI 处理。本演示在浏览器本地运行，不向服务器发送数据。",
+    note: "实际部署时在 Worker 的管理页面或用 chimein CLI 处理。本演示在浏览器本地运行，不向服务器发送数据。",
   },
   gallery: {
     title: "主题与色调",
@@ -100,7 +100,7 @@ export const zhCN: Dict = {
     addNote: "Astro 组件和 Hugo partial 将评论写入静态 HTML，纯 HTML 页面仅在浏览器里渲染。",
     moderate: "审核评论或关闭审核",
     moderateNote:
-      "默认开启审核: 评论批准后才公开。将配置中的 premoderation 设为 false 即可直接公开，事后仍可用 CLI 删除。",
+      "默认开启审核: 评论批准后才公开。将配置中的 premoderation 设为 false 即可直接公开，事后仍可删除。在浏览器里打开 Worker 的 /admin/，或使用 CLI。",
     guides: "文档",
     guideList: [
       ["部署与配置", "全部配置项、按语言设置规则、限流"],

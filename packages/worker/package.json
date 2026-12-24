@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "assets": "vp run --filter @chimein-js/widget build && node scripts/assets.ts",
+    "assets": "vp run --filter @chimein-js/widget --filter @chimein-js/admin build && node scripts/assets.ts",
     "dev": "vp run assets && wrangler dev",
     "deploy": "vp run assets && wrangler deploy",
     "migrate": "wrangler d1 migrations apply chimein --remote",

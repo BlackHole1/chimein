@@ -1,8 +1,10 @@
-import type { AdminComment, PublicComment, UserConfig } from "@chimein-js/core";
+import type { AdminComment, AdminReport, PublicComment, UserConfig } from "@chimein-js/core";
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { createApp } from "../src/app.ts";
 import type { Env } from "../src/app.ts";
+import { reportDays } from "../src/days.ts";
+import * as db from "../src/db.ts";
 
 const TOKEN = "test-admin-token";
 const ORIGIN = "https://comments.example.com";
@@ -525,9 +527,12 @@ describe("build time rendering", () => {
     await api.post({ name: "Bob", body: "Hidden comment" });
     await api.approve((await api.post({ page: "/other/", body: "Elsewhere entirely" })).id);
 
-    const html = (
-      await api.call("GET", "/api/comments.html?page=/post/&locale=zh&theme=thread&palette=dracula")
-    ).data as string;
+    const fragment = await api.call(
+      "GET",
+      "/api/comments.html?page=/post/&locale=zh&theme=thread&palette=dracula",
+    );
+    expect(fragment.headers.get("content-security-policy")).toBe("sandbox");
+    const html = fragment.data as string;
     expect(html).toContain(`id="chimein-${shown.id}"`);
     expect(html).toContain("Visible &lt;b&gt;comment&lt;/b&gt;");
     expect(html).toContain(`data-api="${ORIGIN}"`);
@@ -570,6 +575,65 @@ describe("admin", () => {
     ).toBe(503);
   });
 
+  test("adds what the replies answer and how much each page holds, when asked", async () => {
+    const api = client();
+    const parent = await api.post({ body: "the question" });
+    await api.approve(parent.id);
+    await api.post({ body: "the answer", replyTo: parent.id });
+    await api.post({ body: "one more" });
+    await api.post({ page: "/other/", body: "somewhere else" });
+
+    const plain = (await api.admin("GET", "/admin/comments")).data;
+    expect(Object.keys(plain).sort()).toEqual(["comments", "total"]);
+
+    const ask = async (query: string) =>
+      (await api.admin("GET", `/admin/comments?context=1&${query}`)).data;
+    const pending = await ask("status=pending");
+    expect(pending.parents).toMatchObject([{ body: "the question", status: "approved" }]);
+    expect(pending.pages).toEqual([
+      { page: "/other/", comments: 1 },
+      { page: "/post/", comments: 2 },
+    ]);
+    // Only the pages in this part of the list, each with everything that matches.
+    expect((await ask("status=all&limit=1&offset=1")).pages).toEqual([
+      { page: "/post/", comments: 3 },
+    ]);
+    expect(await ask("status=rejected")).toEqual({
+      comments: [],
+      total: 0,
+      parents: [],
+      pages: [],
+    });
+  });
+
+  test("a comment posted meanwhile does not part the list from what surrounds it", async () => {
+    const api = client();
+    const parent = await api.post({ body: "the question" });
+    await api.approve(parent.id);
+    await api.post({ body: "the answer", replyTo: parent.id });
+
+    const database = (env as unknown as Env).DB;
+    // After every batch, and before the next one, somebody posts.
+    let last: Promise<unknown> = Promise.resolve();
+    const busy = {
+      prepare: (query: string) => database.prepare(query),
+      batch: async (queries: Array<D1PreparedStatement>) => {
+        const mine = last.then(async () => database.batch(queries));
+        last = mine.then(async () => api.post({ page: "/other/", body: "posted meanwhile" }));
+        const results = await mine;
+        await last;
+        return results;
+      },
+    } as unknown as D1Database;
+    const { data } = await client({}, { DB: busy }).admin(
+      "GET",
+      "/admin/comments?context=1&limit=1",
+    );
+    expect(data.comments).toMatchObject([{ body: "the answer" }]);
+    expect(data.parents).toMatchObject([{ body: "the question" }]);
+    expect(data.pages).toEqual([{ page: "/post/", comments: 1 }]);
+  });
+
   test("lists, filters and pages", async () => {
     const api = client();
     const first = await api.post({ body: "first comment" });
@@ -603,6 +667,130 @@ describe("admin", () => {
       maxDepth: 3,
     });
     expect((await api.admin("POST", "/admin/comments/missing/approve")).status).toBe(404);
+  });
+});
+
+describe("report", () => {
+  const at = async (iso: string, page: string, patch: Record<string, unknown> = {}) => {
+    const created = await client().post({ page, ...patch });
+    await (env as unknown as Env).DB.prepare("UPDATE comments SET created_at = ? WHERE id = ?")
+      .bind(Date.parse(iso), created.id)
+      .run();
+    return created;
+  };
+
+  test("needs the token and valid parameters", async () => {
+    const api = client();
+    expect((await api.call("GET", "/admin/report")).status).toBe(401);
+    expect((await api.admin("GET", "/admin/report?days=0")).status).toBe(400);
+    expect((await api.admin("GET", "/admin/report?days=9999")).status).toBe(400);
+    const zone = await api.admin("GET", "/admin/report?tz=Mars/Olympus");
+    expect(zone.status).toBe(400);
+    expect(zone.data.error.message).toContain("time zone");
+  });
+
+  test("counts what arrived per day, with quiet days", async () => {
+    const api = client();
+    const parent = await api.post({ page: "/a/" });
+    await api.approve(parent.id);
+    await api.post({ page: "/a/", replyTo: parent.id });
+    const spam = await api.post({ page: "/b/" });
+    await api.admin("POST", `/admin/comments/${spam.id}/reject`);
+    await api.call("POST", `/api/comments/${parent.id}/like`);
+    await at("2020-01-01T00:00:00Z", "/old/");
+
+    const report = (await api.admin("GET", "/admin/report?days=7")).data as AdminReport;
+    expect(report.timeZone).toBe("UTC");
+    expect(report.days).toHaveLength(7);
+    expect(report.days.at(-1)).toEqual({
+      day: new Date().toISOString().slice(0, 10),
+      pending: 1,
+      approved: 1,
+      rejected: 1,
+    });
+    expect(report.days[0]).toMatchObject({ pending: 0, approved: 0, rejected: 0 });
+    expect(report).toMatchObject({
+      replies: 1,
+      likes: 1,
+      pages: [
+        { page: "/a/", comments: 2 },
+        { page: "/b/", comments: 1 },
+      ],
+    });
+  });
+
+  test("starts a day at midnight in the time zone asked for", async () => {
+    const database = (env as unknown as Env).DB;
+    // 23:50 on the 9th in UTC is 07:50 on the 10th in Shanghai.
+    await at("2026-03-09T23:50:00Z", "/a/");
+    // The last quarter hour before midnight and the first one after it, in Kathmandu (+05:45).
+    await at("2026-03-09T18:14:59Z", "/a/");
+    await at("2026-03-09T18:15:00Z", "/a/");
+    const now = Date.parse("2026-03-10T12:00:00Z");
+    const totals = async (timeZone: string) =>
+      (await db.report(database, 2, timeZone, now)).days.map((day) => [day.day, day.pending]);
+    expect(await totals("UTC")).toEqual([
+      ["2026-03-09", 3],
+      ["2026-03-10", 0],
+    ]);
+    expect(await totals("Asia/Shanghai")).toEqual([
+      ["2026-03-09", 0],
+      ["2026-03-10", 3],
+    ]);
+    expect(await totals("Asia/Kathmandu")).toEqual([
+      ["2026-03-09", 1],
+      ["2026-03-10", 2],
+    ]);
+  });
+
+  test("ends when it was asked for, in every figure", async () => {
+    const api = client();
+    const { id } = await api.post({ page: "/a/" });
+    await api.approve(id);
+    await api.call("POST", `/api/comments/${id}/like`);
+    const database = (env as unknown as Env).DB;
+    const figures = async (now: number) => {
+      const { days, pages, likes } = await db.report(database, 1, "UTC", now);
+      return { approved: days[0]?.approved, pages: pages.length, likes };
+    };
+    const now = Date.now();
+    expect(await figures(now)).toEqual({ approved: 1, pages: 1, likes: 1 });
+    expect(await figures(now - 60_000)).toEqual({ approved: 0, pages: 0, likes: 0 });
+  });
+
+  test("leaves out the empty place of a deleted comment", async () => {
+    const api = client();
+    const posted = (await api.call("POST", "/api/comments", { page: "/a/", body: "hello world" }))
+      .data;
+    await api.approve(posted.comment.id);
+    await api.post({ page: "/a/", replyTo: posted.comment.id });
+    await api.call("DELETE", `/api/comments/${posted.comment.id}`, undefined, {
+      authorization: `Bearer ${posted.token}`,
+    });
+    const report = (await api.admin("GET", "/admin/report?days=1")).data as AdminReport;
+    expect(report.pages).toEqual([{ page: "/a/", comments: 1 }]);
+    expect(report.days[0]).toMatchObject({ approved: 0, pending: 1 });
+  });
+});
+
+describe("report days", () => {
+  test("keeps one entry per calendar day across a clock change", () => {
+    // Berlin goes to summer time on 2026-03-29, so that day has 23 hours.
+    const { since, list, dayOf } = reportDays(3, "Europe/Berlin", Date.parse("2026-03-30T10:00Z"));
+    expect(list).toEqual(["2026-03-28", "2026-03-29", "2026-03-30"]);
+    expect(new Date(since).toISOString()).toBe("2026-03-27T23:00:00.000Z");
+    expect(dayOf(Date.parse("2026-03-29T21:59:59Z"))).toBe("2026-03-29");
+    expect(dayOf(Date.parse("2026-03-29T22:00:00Z"))).toBe("2026-03-30");
+  });
+
+  test("finds midnight at both ends of the map", () => {
+    const now = Date.parse("2026-06-15T12:00:00Z");
+    expect(new Date(reportDays(1, "Pacific/Kiritimati", now).since).toISOString()).toBe(
+      "2026-06-15T10:00:00.000Z",
+    );
+    expect(new Date(reportDays(1, "Pacific/Pago_Pago", now).since).toISOString()).toBe(
+      "2026-06-15T11:00:00.000Z",
+    );
   });
 });
 

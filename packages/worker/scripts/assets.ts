@@ -1,11 +1,23 @@
-// Copies the built widget next to the Worker so one deploy serves both the API and /chimein.js, /chimein.css.
-import { cpSync, existsSync } from "node:fs";
+// Copies what the browser needs next to the Worker, so one deploy serves the API, the widget
+// (/chimein.js, /chimein.css) and the admin page (/admin/).
+import { cpSync, existsSync, rmSync } from "node:fs";
 
-const from = new URL("../../widget/dist/", import.meta.url);
-if (!existsSync(from)) {
-  console.error(
-    "chimein: packages/widget/dist is missing. Run `vp run --filter @chimein-js/widget build` first.",
-  );
-  process.exit(1);
+const target = new URL("../public/", import.meta.url);
+
+function built(name: string): URL {
+  const dist = new URL(`../../${name}/dist/`, import.meta.url);
+  if (!existsSync(dist)) {
+    console.error(
+      `chimein: packages/${name}/dist is missing. Run \`vp run --filter @chimein-js/${name} build\` first.`,
+    );
+    process.exit(1);
+  }
+  return dist;
 }
-cpSync(from, new URL("../public/", import.meta.url), { recursive: true });
+
+cpSync(built("widget"), target, { recursive: true });
+
+// Its file names carry a hash, so the ones of the build before would pile up.
+const admin = new URL("admin/", target);
+rmSync(admin, { recursive: true, force: true });
+cpSync(built("admin"), admin, { recursive: true });

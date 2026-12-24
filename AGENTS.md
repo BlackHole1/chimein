@@ -12,6 +12,7 @@ vp run test           # every package (vp test inside one package for just that 
 vp run -r build
 vp run ready          # check + test + build, the same thing CI runs
 vp run dev            # Worker on http://127.0.0.1:8787 with a local D1
+vp run admin          # the admin page on http://localhost:5173/admin/, next to vp run dev
 vp run design         # writes design/themes.html: every theme with every palette
 vp run site           # the website on http://localhost:4321
 vp run shots          # retakes the pictures in docs/assets, in every language (needs Chrome)
@@ -27,6 +28,7 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 | `packages/core`     | Config, validation, word counting, i18n and the only HTML renderer        |
 | `packages/worker`   | Cloudflare Worker: public API, admin API, D1 migrations                   |
 | `packages/widget`   | Browser script and all CSS (themes, palettes)                             |
+| `packages/admin`    | The admin page the Worker serves at `/admin/`: React, coss ui, Tailwind   |
 | `packages/astro`    | Astro component                                                           |
 | `integrations/hugo` | Hugo partials                                                             |
 | `cli`               | Moderation CLI in Go, standard library only, its own module               |
@@ -39,10 +41,11 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
 - **English only.** Code, comments, docs, commit messages, sample data and example sites are in
   English. The exceptions are real features: the locale strings in `packages/core/src/i18n.ts`,
   tests of CJK word counting, the translations in `docs/readme/` and `docs/<lang>/`, the
-  words of their pictures in `design/locales.ts` and the text of the site in `website/src/i18n/`.
+  words of their pictures in `design/locales.ts`, the text of the site in `website/src/i18n/` and the
+  text of the admin page in `packages/admin/src/i18n/`.
 - **One renderer.** All comment markup comes from `packages/core/src/render.ts`. The Worker, the
   widget, Astro and the design pages call it, so baked HTML and live HTML are identical. Do not
-  build comment HTML anywhere else.
+  build comment HTML anywhere else. The one exception is the admin page, which readers never see.
 - **A theme is layout, a palette is colors.** Themes are CSS only, on the shared markup, scoped
   to `.chimein[data-chimein-theme="name"]`. Theme files and `base.css` contain no color literals,
   only the palette variables (`--chimein-bg`, `--chimein-text`, `--chimein-muted`,
@@ -82,7 +85,7 @@ Use `vp`, not `pnpm`, `npm` or `npx vitest` directly. Tests import from `vite-pl
   `design/themes.html`, and check the theme in a light and a dark palette at phone and desktop
   width. Retake the pictures afterwards.
 - **Generated, never committed:** `dist/`, `packages/worker/public/chimein.*`,
-  `design/*.html`, `design/showcase.json`. The pictures in `docs/assets/` are committed.
+  `packages/worker/public/admin/`, `design/*.html`, `design/showcase.json`. The pictures in `docs/assets/` are committed.
 
 ## Docs
 
@@ -103,6 +106,32 @@ language. Their words (the hero lines, the flow steps and the sample comments) c
 
 Moderation is a setting (`premoderation`, on by default), not a requirement. Docs and pictures must
 not describe approval as a step every comment goes through.
+
+## Admin page
+
+`packages/admin` is a private package, built by Vite into plain files that the Worker's `assets`
+script copies to `packages/worker/public/admin/`.
+
+- `src/components/ui/` holds components of [coss ui](https://coss.com/ui), copied as they are and left
+  out of the format and lint checks. Add one with `vp dlx shadcn@latest add @coss/<name>`, delete the
+  ones nothing uses, and keep `src/lib/utils.ts` and `pnpm-workspace.yaml` as they were. Change how a
+  component is used, not its file.
+- Its routes live in the hash (`#/comments?status=all`): `/admin/comments` and the like are the API.
+- It runs under a strict policy (`packages/worker/public/_headers`): no inline script or style, and
+  requests only to its own origin.
+- The token goes into sessionStorage, or into localStorage when the owner asks to stay signed in, and
+  is sent only as the `Authorization` header.
+- It shows what readers wrote, private comments included. Render it as text, never as HTML. It draws
+  its own rows, as they are not the reader's view; only the hue and the initial of an avatar come
+  from `packages/core/src/render.ts`, so that a reader has the same color in both places.
+- It opens on the reports. Comments are grouped by the page of the site they are on, and what they
+  need around them (`parents`, `pages`) comes with the list when it asks for `context=1`.
+- It stays quiet. Parts of a page are told apart by space and one line (`src/components/part.tsx`),
+  not by cards. There are four text sizes (`text-xs`, `text-sm`, `text-base`, and `text-2xl` for
+  figures), and color is only for avatars, the chart, and what waits or was rejected. An action
+  keeps its place in the row when another one is not on offer. Header links lead to a page,
+  segmented controls narrow what is on it.
+- Its text is in `src/i18n/`, one file per language with the same keys as `en.ts`.
 
 ## Website
 

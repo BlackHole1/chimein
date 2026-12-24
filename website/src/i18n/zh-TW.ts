@@ -50,7 +50,7 @@ export const zhTW: Dict = {
       ["整合方式", "Astro、Hugo，或在任何 HTML 頁面加上 script 標籤。"],
       ["指令碼", "11 kB (gzip)，沒有外部相依套件。"],
       ["讀者", "不需帳號即可留言，名字和信箱可以不填。"],
-      ["審核", "預設開啟: 在終端機核准留言後才會公開，也可以關閉。"],
+      ["審核", "預設開啟: 在網頁或終端機核准留言後才會公開，也可以關閉。"],
       ["回覆", "最多 3 層巢狀回覆，支援按讚。"],
       ["刪除留言", "讀者可以刪除自己的留言。"],
       ["私密留言", "開啟這項功能後，讀者可以傳送只有你看得到的留言。"],
@@ -72,7 +72,7 @@ export const zhTW: Dict = {
     pending: "待審核",
     secret: "私密",
     anonymous: "匿名",
-    note: "實際使用時由 chimein CLI 操作，這個示範在你的瀏覽器內執行，不會傳送資料到伺服器。",
+    note: "實際使用時在 Worker 的管理頁面或用 chimein CLI 操作，這個示範在你的瀏覽器內執行，不會傳送資料到伺服器。",
   },
   gallery: {
     title: "主題與色調",
@@ -100,7 +100,7 @@ export const zhTW: Dict = {
     addNote: "Astro 元件與 Hugo partial 在建置時寫入靜態 HTML，純 HTML 頁面則在瀏覽器算繪。",
     moderate: "審核留言或關閉審核",
     moderateNote:
-      "預設開啟審核: 留言需經你核准才公開。將 premoderation 設為 false 即可直接公開，事後仍能用 CLI 刪除。",
+      "預設開啟審核: 留言需經你核准才公開。將 premoderation 設為 false 即可直接公開，事後仍能刪除。在瀏覽器打開 Worker 的 /admin/，或使用 CLI。",
     guides: "文件",
     guideList: [
       ["部署與設定", "所有設定項、語系規則、速率限制"],

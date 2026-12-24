@@ -66,6 +66,7 @@ const routes: Array<[method: string, pattern: RegExp, handler: Handler, admin?: 
   ["POST", /^\/admin\/comments\/([a-z0-9]+)\/(approve|reject)$/, adminReview, true],
   ["DELETE", /^\/admin\/comments\/([a-z0-9]+)$/, adminDelete, true],
   ["GET", /^\/admin\/stats$/, adminStats, true],
+  ["GET", /^\/admin\/report$/, adminReport, true],
   ["GET", /^\/admin\/config$/, adminConfig, true],
 ];
 
@@ -198,7 +199,13 @@ async function listCommentsHtml(ctx: Context): Promise<Response> {
     },
   );
   return new Response(html, {
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      // The admin page keeps its token on this origin. Opened as a page of its own, what readers
+      // wrote gets no scripts and no access to it. Fetching the fragment is not affected.
+      "content-security-policy": "sandbox",
+    },
   });
 }
 
@@ -414,35 +421,45 @@ async function like(ctx: Context, [id]: Array<string>, liked: boolean): Promise<
 
 const STATUSES = ["pending", "approved", "rejected", "all"] as const;
 
+function intParam(
+  params: URLSearchParams,
+  name: string,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const raw = params.get(name);
+  if (raw === null) {
+    return fallback;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new HttpError(
+      400,
+      "bad_request",
+      `${name} must be an integer between ${min} and ${max}.`,
+    );
+  }
+  return value;
+}
+
 async function adminList(ctx: Context): Promise<Response> {
   const params = ctx.url.searchParams;
   const status = (params.get("status") ?? "pending") as (typeof STATUSES)[number];
   if (!STATUSES.includes(status)) {
     throw new HttpError(400, "bad_request", `status must be one of ${STATUSES.join(", ")}.`);
   }
-  const int = (name: string, fallback: number, min: number, max: number): number => {
-    const raw = params.get(name);
-    if (raw === null) {
-      return fallback;
-    }
-    const value = Number(raw);
-    if (!Number.isInteger(value) || value < min || value > max) {
-      throw new HttpError(
-        400,
-        "bad_request",
-        `${name} must be an integer between ${min} and ${max}.`,
-      );
-    }
-    return value;
-  };
-  const { rows, total } = await db.listForAdmin(ctx.env.DB, {
+  const filter: db.ListFilter = {
     status,
     page: params.get("page"),
     privateOnly: ["1", "true"].includes(params.get("private") ?? ""),
-    limit: int("limit", 50, 1, 200),
-    offset: int("offset", 0, 0, Number.MAX_SAFE_INTEGER),
-  });
-  return json({ comments: rows.map(db.toAdmin), total });
+    limit: intParam(params, "limit", 50, 1, 200),
+    offset: intParam(params, "offset", 0, 0, Number.MAX_SAFE_INTEGER),
+  };
+  // Two more queries, so only for the admin page, which shows what they find.
+  const withContext = params.get("context") === "1";
+  const { rows, total, context } = await db.listForAdmin(ctx.env.DB, filter, withContext);
+  return json({ comments: rows.map(db.toAdmin), total, ...context });
 }
 
 async function adminGet(ctx: Context, [id]: Array<string>): Promise<Response> {
@@ -471,6 +488,20 @@ async function adminDelete(ctx: Context, [id]: Array<string>): Promise<Response>
 
 async function adminStats(ctx: Context): Promise<Response> {
   return json(await db.stats(ctx.env.DB));
+}
+
+async function adminReport(ctx: Context): Promise<Response> {
+  const params = ctx.url.searchParams;
+  const days = intParam(params, "days", 30, 1, 366);
+  const timeZone = params.get("tz") ?? "UTC";
+  try {
+    return json(await db.report(ctx.env.DB, days, timeZone, Date.now()));
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new HttpError(400, "bad_request", "tz must be a time zone such as Europe/Berlin.");
+    }
+    throw error;
+  }
 }
 
 async function adminConfig(ctx: Context): Promise<Response> {

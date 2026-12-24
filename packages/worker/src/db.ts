@@ -1,4 +1,13 @@
-import type { AdminComment, CommentStatus, PublicComment } from "@chimein-js/core";
+import type {
+  AdminComment,
+  AdminContext,
+  AdminReport,
+  AdminStats,
+  CommentStatus,
+  PublicComment,
+  ReportDay,
+} from "@chimein-js/core";
+import { reportDays, SLOT } from "./days.ts";
 
 export interface Row {
   id: string;
@@ -203,12 +212,21 @@ export interface ListFilter {
   offset: number;
 }
 
-export async function listForAdmin(
-  db: D1Database,
-  filter: ListFilter,
-): Promise<{ rows: Array<Row>; total: number }> {
+const NEWEST_FIRST = "ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?";
+
+function whereClause(where: Array<string>): string {
+  return where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+}
+
+interface Conditions {
+  where: Array<string>;
+  /** Values for the placeholders in `where`, in their order. */
+  args: Array<string>;
+}
+
+function conditions(filter: ListFilter): Conditions {
   const where: Array<string> = [];
-  const args: Array<unknown> = [];
+  const args: Array<string> = [];
   if (filter.status !== "all") {
     where.push("status = ?");
     args.push(filter.status);
@@ -220,16 +238,55 @@ export async function listForAdmin(
   if (filter.privateOnly) {
     where.push("visibility = 'private'");
   }
-  const clause = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
-  const [list, count] = await db.batch<Row & { n: number }>([
-    db
-      .prepare(
-        `SELECT * FROM comments ${clause} ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`,
-      )
-      .bind(...args, filter.limit, filter.offset),
+  return { where, args };
+}
+
+interface AdminList {
+  rows: Array<Row>;
+  /** How many match the filter, whatever the limit. */
+  total: number;
+  /** What surrounds the rows, when it was asked for. */
+  context: AdminContext | null;
+}
+
+export async function listForAdmin(
+  db: D1Database,
+  filter: ListFilter,
+  withContext = false,
+): Promise<AdminList> {
+  const { where, args } = conditions(filter);
+  const clause = whereClause(where);
+  const shown = (column: string) => `SELECT ${column} FROM comments ${clause} ${NEWEST_FIRST}`;
+  const slice = [...args, filter.limit, filter.offset];
+  const queries = [
+    db.prepare(shown("*")).bind(...slice),
     db.prepare(`SELECT COUNT(*) AS n FROM comments ${clause}`).bind(...args),
-  ]);
-  return { rows: list?.results ?? [], total: count?.results[0]?.n ?? 0 };
+  ];
+  if (withContext) {
+    queries.push(
+      db
+        .prepare(`SELECT * FROM comments WHERE id IN (${shown("reply_to_id")}) ORDER BY created_at`)
+        .bind(...slice),
+      db
+        .prepare(
+          `SELECT page, COUNT(*) AS n FROM comments ${whereClause([...where, `page IN (${shown("page")})`])} GROUP BY page ORDER BY page`,
+        )
+        .bind(...args, ...slice),
+    );
+  }
+  // One batch is one transaction: a comment posted meanwhile cannot shift the rows away from
+  // what surrounds them.
+  const [list, count, parents, pages] = await db.batch<Row & { n: number }>(queries);
+  return {
+    rows: list?.results ?? [],
+    total: count?.results[0]?.n ?? 0,
+    context: withContext
+      ? {
+          parents: (parents?.results ?? []).map(toAdmin),
+          pages: (pages?.results ?? []).map((row) => ({ page: row.page, comments: row.n })),
+        }
+      : null,
+  };
 }
 
 export async function review(
@@ -301,16 +358,7 @@ export async function deleteOwn(db: D1Database, id: string, now: number): Promis
   return emptied?.results[0] ?? null;
 }
 
-export interface Stats {
-  pending: number;
-  approved: number;
-  rejected: number;
-  /** Comments sent to the site owner only, whatever their status. */
-  private: number;
-  pages: number;
-}
-
-export async function stats(db: D1Database): Promise<Stats> {
+export async function stats(db: D1Database): Promise<AdminStats> {
   const [byStatus, pages, hidden] = await db.batch<{ status: CommentStatus; n: number }>([
     db.prepare("SELECT status, COUNT(*) AS n FROM comments GROUP BY status"),
     db.prepare("SELECT 'approved' AS status, COUNT(DISTINCT page) AS n FROM comments"),
@@ -318,7 +366,7 @@ export async function stats(db: D1Database): Promise<Stats> {
       "SELECT 'approved' AS status, COUNT(*) AS n FROM comments WHERE visibility = 'private'",
     ),
   ]);
-  const result: Stats = {
+  const result: AdminStats = {
     pending: 0,
     approved: 0,
     rejected: 0,
@@ -329,4 +377,57 @@ export async function stats(db: D1Database): Promise<Stats> {
     result[row.status] = row.n;
   }
   return result;
+}
+
+const TOP_PAGES = 10;
+
+/** Counts what arrived in the last days, today included, split at midnight in the given time zone. */
+export async function report(
+  db: D1Database,
+  days: number,
+  timeZone: string,
+  now: number,
+): Promise<AdminReport> {
+  const { since, dayOf, list } = reportDays(days, timeZone, now);
+  // A place kept for a deleted comment holds nothing to report.
+  const recent = "FROM comments WHERE created_at BETWEEN ? AND ? AND deleted_at IS NULL";
+  const [slots, pages, likes] = await db.batch<{
+    slot: number;
+    status: CommentStatus;
+    page: string;
+    n: number;
+    replies: number;
+  }>([
+    db
+      .prepare(
+        `SELECT created_at / ${SLOT} AS slot, status, COUNT(*) AS n, COUNT(parent_id) AS replies ${recent} GROUP BY slot, status`,
+      )
+      .bind(since, now),
+    db
+      .prepare(
+        `SELECT page, COUNT(*) AS n ${recent} GROUP BY page ORDER BY n DESC, page LIMIT ${TOP_PAGES}`,
+      )
+      .bind(since, now),
+    db.prepare("SELECT COUNT(*) AS n FROM likes WHERE created_at BETWEEN ? AND ?").bind(since, now),
+  ]);
+  const byDay = new Map<string, ReportDay>();
+  for (const day of list) {
+    byDay.set(day, { day, pending: 0, approved: 0, rejected: 0 });
+  }
+  let replies = 0;
+  for (const row of slots?.results ?? []) {
+    const day = byDay.get(dayOf(row.slot * SLOT));
+    if (day) {
+      day[row.status] += row.n;
+      replies += row.replies;
+    }
+  }
+  return {
+    timeZone,
+    since,
+    days: [...byDay.values()],
+    replies,
+    likes: likes?.results[0]?.n ?? 0,
+    pages: (pages?.results ?? []).map((row) => ({ page: row.page, comments: row.n })),
+  };
 }
