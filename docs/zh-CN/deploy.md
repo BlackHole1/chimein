@@ -72,7 +72,7 @@ export default defineConfig({
 
 关闭标签页后，浏览器就不再保留 token。勾选 "在这台设备上保持登录" 后，token 会存在 localStorage 里，直到你退出登录，所以在公用电脑上不要勾选。想让所有设备 (包括 CLI) 都退出登录，用 `npx wrangler secret put ADMIN_TOKEN` 换一个新的 token。
 
-区分访客用的哈希也包含这个 token。换掉之后，读者可以给已经赞过的评论再赞一次，也无法取消原来的赞。要避免这种情况，请先用 `npx wrangler secret put CHIMEIN_SALT` 把 `CHIMEIN_SALT` 设为旧的 token，之后一直保留它。
+如果没有设置 secret `CHIMEIN_SALT`，区分访客用的哈希也会包含这个 token。这时换掉 token，读者就可以给已经赞过的评论再赞一次，也无法取消原来的赞。要避免这种情况，请先用 `npx wrangler secret put CHIMEIN_SALT` 把 `CHIMEIN_SALT` 设为旧的 token。如果已经设置过，请不要改动它，改动会带来同样的影响。
 
 ## 删除自己的评论
 

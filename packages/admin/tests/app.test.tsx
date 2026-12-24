@@ -208,6 +208,24 @@ test("nothing is deleted before the owner confirms", async () => {
   await screen.findByText("Nothing to review");
 });
 
+test("a question about deleting goes away with the list it was asked in", async () => {
+  const state = worker([comment("Ann", { status: "approved" }), comment("Bob")]);
+  window.location.hash = "#/comments?status=approved";
+  render(<App />);
+  await signIn();
+  fireEvent.click((await row("Ann")).getByRole("button", { name: "Delete" }));
+  const confirm = within(await screen.findByRole("alertdialog")).getByRole("button", {
+    name: "Delete",
+  });
+  // The back button of the browser works while the dialog is open.
+  goTo("#/comments?status=pending");
+  // Pressed while the dialog is on its way out.
+  fireEvent.click(confirm);
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  await row("Bob");
+  expect(state.calls).not.toContain("DELETE comments/Ann");
+});
+
 test("several comments are handled at once", async () => {
   const state = worker([comment("Ann"), comment("Bob"), comment("Cy")]);
   render(<App />);

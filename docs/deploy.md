@@ -83,10 +83,11 @@ The browser keeps the token until you close the tab. "Stay signed in on this dev
 localStorage until you sign out, so leave that off on a shared computer. To sign out every device,
 the CLI included, set a new token with `npx wrangler secret put ADMIN_TOKEN`.
 
-The token also goes into the hash that tells one visitor from another. After a change, readers can
-like a comment again that they already liked, and can no longer take the old like back. To prevent
-that, first set the secret `CHIMEIN_SALT` to the old token with
-`npx wrangler secret put CHIMEIN_SALT`, and keep it from then on.
+Unless the secret `CHIMEIN_SALT` is set, the token also goes into the hash that tells one visitor
+from another. After a change, readers can then like a comment again that they already liked, and can
+no longer take the old like back. To prevent that, set `CHIMEIN_SALT` to the old token first, with
+`npx wrangler secret put CHIMEIN_SALT`. If it is already set, leave it as it is: changing it has the
+same effect.
 
 ## Deleting your own comment
 

@@ -36,9 +36,16 @@ export function Comments({ api, config, filter }: Props) {
   );
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState<Array<AdminComment>>([]);
-  const [confirming, setConfirming] = useState(false);
+  /** The list in which the open dialog asks about `deleting`. Null when it is closed. */
+  const [askedIn, setAskedIn] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = useRef<HTMLElement>(null);
+
+  // The back button works while the dialog is open. What it asks about is then no longer in view.
+  const here = commentsHref(filter);
+  if (askedIn !== null && askedIn !== here) {
+    setAskedIn(null);
+  }
 
   /** What the comments on show were asked for with. The toolbar shows `filter`, what is asked now. */
   const shown = data?.filter ?? filter;
@@ -71,7 +78,7 @@ export function Comments({ api, config, filter }: Props) {
   }, [offset]);
 
   const act = async (action: Action, targets: Array<AdminComment>) => {
-    setConfirming(false);
+    setAskedIn(null);
     setBusy(true);
     const ids = targets.map((comment) => comment.id);
     const outcome =
@@ -105,7 +112,7 @@ export function Comments({ api, config, filter }: Props) {
   const start = (action: Action, targets: Array<AdminComment>) => {
     if (action === "remove") {
       setDeleting(targets);
-      setConfirming(true);
+      setAskedIn(here);
     } else {
       void act(action, targets);
     }
@@ -260,9 +267,14 @@ export function Comments({ api, config, filter }: Props) {
       <DeleteDialog
         count={deleting.length}
         list={list}
-        onClose={() => setConfirming(false)}
-        onConfirm={() => void act("remove", deleting)}
-        open={confirming}
+        onClose={() => setAskedIn(null)}
+        onConfirm={() => {
+          // The button can still be pressed while the dialog fades out.
+          if (askedIn !== null) {
+            void act("remove", deleting);
+          }
+        }}
+        open={askedIn !== null}
       />
     </main>
   );
