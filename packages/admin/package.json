@@ -1,6 +1,6 @@
 {
   "name": "@chimein-js/admin",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Web page to moderate chimein comments, served by the Worker at /admin/.",
   "license": "MIT",
