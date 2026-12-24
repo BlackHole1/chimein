@@ -19,23 +19,28 @@ interface Props {
   parent: AdminComment | undefined;
   selected: boolean;
   busy: boolean;
+  /** Set when the list on show is about to be replaced: its comments cannot be selected. */
+  stale: boolean;
   /** Set when the list mixes comments of every status. */
   showStatus: boolean;
   onSelect: (selected: boolean) => void;
-  onAct: (action: Action) => void;
+  onAct: (action: Action, targets: Array<AdminComment>) => void;
 }
 
 /** The checkbox, the avatar, the name and the actions share one line, 2rem high. */
 export function CommentRow(props: Props) {
-  const { comment, parent, selected, busy, showStatus, onSelect, onAct } = props;
+  const { comment, parent, selected, busy, stale, showStatus, onSelect, onAct } = props;
   const t = useDict();
   const name = comment.name ?? t.list.anonymous;
-  // Nothing is left of a deleted comment to judge.
-  const judged = !comment.deleted;
   return (
     <li className="relative grid grid-cols-[auto_auto_1fr] gap-x-3 border-t py-3 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-1 first:border-t-0 has-data-checked:before:bg-muted/64 sm:grid-cols-[auto_auto_1fr_auto]">
       <span className="flex h-8 items-center">
-        <Checkbox aria-label={t.list.select(name)} checked={selected} onCheckedChange={onSelect} />
+        <Checkbox
+          aria-label={t.list.select(name)}
+          checked={selected}
+          disabled={stale}
+          onCheckedChange={onSelect}
+        />
       </span>
       <Avatar className="size-8" name={comment.name} />
       <div className="flex min-h-8 min-w-0 items-center">
@@ -49,19 +54,8 @@ export function CommentRow(props: Props) {
           <Body comment={comment} />
         )}
       </div>
-      <div className="col-span-2 col-start-2 -ms-2.5 flex h-8 items-center sm:col-span-1 sm:col-start-4 sm:row-start-1 sm:-me-2.5 sm:ms-3">
-        <Actions
-          asRead={comment.private}
-          busy={busy}
-          offered={{
-            approve: judged && comment.status !== "approved",
-            // A private comment is not public either way, so there is nothing to refuse.
-            reject: judged && comment.status !== "rejected" && !comment.private,
-            remove: true,
-          }}
-          onAct={onAct}
-          variant="ghost"
-        />
+      <div className="col-span-2 col-start-2 -me-2.5 flex h-8 items-center justify-end sm:col-span-1 sm:col-start-4 sm:row-start-1 sm:ms-3">
+        <Actions busy={busy || stale} onAct={onAct} targets={[comment]} variant="ghost" />
       </div>
     </li>
   );

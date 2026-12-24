@@ -71,8 +71,9 @@ Open `/admin/` on your Worker, for example `https://comments.example.com/admin/`
 - approve, reject and delete comments, one by one or several at once
 - narrow the list to one status, one page of your site, or private comments
 
-Comments are grouped by the page they were written on. When `allowedOrigins` in
-[the config](#configure) names your site, each group also links to that page.
+Comments are grouped by the page they were written on. Each group links to its page on the first
+address of `allowedOrigins` in [the config](#configure), leaving out `*` and localhost, so put your
+site first. With no such address there are no links.
 
 The page is in English, Simplified Chinese, Traditional Chinese and Japanese. It starts in the
 language of your browser, and the menu changes it. Everything it does can also be done with the
@@ -81,6 +82,11 @@ language of your browser, and the menu changes it. Everything it does can also b
 The browser keeps the token until you close the tab. "Stay signed in on this device" keeps it in
 localStorage until you sign out, so leave that off on a shared computer. To sign out every device,
 the CLI included, set a new token with `npx wrangler secret put ADMIN_TOKEN`.
+
+The token also goes into the hash that tells one visitor from another. After a change, readers can
+like a comment again that they already liked, and can no longer take the old like back. To prevent
+that, first set the secret `CHIMEIN_SALT` to the old token with
+`npx wrangler secret put CHIMEIN_SALT`, and keep it from then on.
 
 ## Deleting your own comment
 

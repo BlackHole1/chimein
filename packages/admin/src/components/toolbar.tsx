@@ -1,3 +1,4 @@
+import type { AdminComment } from "@chimein-js/core";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
@@ -65,29 +66,23 @@ export function Filters({ filter, counts, offersPrivate }: FiltersProps) {
 }
 
 interface SelectionProps {
-  count: number;
-  /** The status every selected comment has, or "all". */
-  status: StatusFilter;
+  selected: Array<AdminComment>;
   busy: boolean;
-  onAct: (action: Action) => void;
+  onAct: (action: Action, targets: Array<AdminComment>) => void;
   onClear: () => void;
 }
 
 /** What to do with the selected comments. It takes the place of the filters. */
-export function Selection({ count, status, busy, onAct, onClear }: SelectionProps) {
+export function Selection({ selected, busy, onAct, onClear }: SelectionProps) {
   const t = useDict();
+  const title = t.list.selected(selected.length);
   return (
-    <section aria-label={t.list.selected(count)} className={TOOLS}>
+    <section aria-label={title} className={TOOLS}>
       <p className="me-2 font-semibold text-sm tabular-nums" role="status">
-        {t.list.selected(count)}
+        {title}
       </p>
-      <div className="flex gap-2 max-sm:order-1 max-sm:basis-full">
-        <Actions
-          busy={busy}
-          offered={{ approve: status !== "approved", reject: status !== "rejected", remove: true }}
-          onAct={onAct}
-          variant="outline"
-        />
+      <div className="flex gap-2 max-sm:order-1 max-sm:basis-full max-sm:justify-end">
+        <Actions busy={busy} onAct={onAct} targets={selected} variant="outline" />
       </div>
       <Button
         className="-me-2.5 ms-auto text-muted-foreground"

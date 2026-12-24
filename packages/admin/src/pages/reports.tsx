@@ -32,41 +32,45 @@ export function Reports({ api, days }: { api: Api; days: Range }) {
           <LoadError error={error} onRetry={() => void reload()} />
         </div>
       )}
-      {data === null && loading && (
-        <div aria-label={t.loading} className="grid gap-12 pt-4" role="status">
-          <Skeleton className="h-28" />
-          <Skeleton className="h-72" />
-        </div>
-      )}
-      {data !== null && (
-        <div aria-busy={loading} className={`transition-opacity ${loading ? "opacity-64" : ""}`}>
+      <div
+        aria-busy={loading}
+        className={`transition-opacity ${loading && data !== null ? "opacity-64" : ""}`}
+      >
+        {(data !== null || loading) && (
           <Part title={t.report.totals}>
-            <Totals stats={data.stats} />
+            {data === null ? (
+              <Skeleton className="my-4 h-14 max-sm:h-44" />
+            ) : (
+              <Totals stats={data.stats} />
+            )}
           </Part>
-          <Part
-            aside={
-              <SegmentedControl render={<nav aria-label={t.report.range} />}>
-                {RANGES.map((range) => (
-                  <SegmentedControlItem
-                    key={range}
-                    render={
-                      <a
-                        aria-current={range === days ? "page" : undefined}
-                        href={reportsHref(range)}
-                      >
-                        {t.report.days(range)}
-                      </a>
-                    }
-                  />
-                ))}
-              </SegmentedControl>
-            }
-            title={t.report.chart}
-          >
-            <Period report={data.report} />
-          </Part>
-        </div>
-      )}
+        )}
+        {/* Stays when a range could not be loaded, as another one may work. */}
+        <Part
+          aside={
+            <SegmentedControl render={<nav aria-label={t.report.range} />}>
+              {RANGES.map((range) => (
+                <SegmentedControlItem
+                  key={range}
+                  render={
+                    <a aria-current={range === days ? "page" : undefined} href={reportsHref(range)}>
+                      {t.report.days(range)}
+                    </a>
+                  }
+                />
+              ))}
+            </SegmentedControl>
+          }
+          title={t.report.chart}
+        >
+          {data !== null && <Period report={data.report} />}
+          {data === null && loading && (
+            <div aria-label={t.loading} role="status">
+              <Skeleton className="my-4 h-72" />
+            </div>
+          )}
+        </Part>
+      </div>
     </main>
   );
 }

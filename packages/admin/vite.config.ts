@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
@@ -5,7 +6,7 @@ export default defineConfig(({ command }) => ({
   // Relative, so the page also works when the Worker sits behind a path prefix.
   base: command === "serve" ? "/admin/" : "./",
   plugins: [tailwindcss()],
-  resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   build: {
     // Mostly React and Base UI, loaded by one person: the owner of the site.
     chunkSizeWarningLimit: 600,

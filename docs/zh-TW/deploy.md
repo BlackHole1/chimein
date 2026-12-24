@@ -66,11 +66,13 @@ export default defineConfig({
 - 核准、拒絕和刪除留言，逐則或批次處理
 - 依狀態、依網站上的某個頁面篩選，或只看私密留言
 
-留言依所在的頁面分組。如果[設定](#設定)裡的 `allowedOrigins` 寫了你的網站，每組還會附上該頁面的連結。
+留言依所在的頁面分組。每組都會連結到對應的頁面，網站位址取[設定](#設定)裡 `allowedOrigins` 的第一項 (略過 `*` 和 localhost)，所以請把你的網站寫在最前面。沒有這樣的位址時，不顯示連結。
 
 介面有英文、簡體中文、繁體中文和日文，預設跟隨瀏覽器語言，可以在選單裡切換。除了統計，這裡能做的事用 [CLI](cli.md) 也都能做。
 
 關閉分頁後，瀏覽器就不再保留 token。勾選「在這台裝置上保持登入」後，token 會存在 localStorage 裡，直到你登出，所以在公用電腦上不要勾選。想讓所有裝置 (包括 CLI) 都登出，用 `npx wrangler secret put ADMIN_TOKEN` 換一個新的 token。
+
+區分訪客用的雜湊也包含這個 token。換掉之後，讀者可以對已經按過讚的留言再按一次讚，也無法收回原來的讚。要避免這種情況，請先用 `npx wrangler secret put CHIMEIN_SALT` 把 `CHIMEIN_SALT` 設為舊的 token，之後一直保留它。
 
 ## 刪除自己的留言
 

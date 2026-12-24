@@ -19,7 +19,10 @@ export function pickDict(wanted: ReadonlyArray<string | null>): Dict {
       return exact;
     }
     if (/^zh\b/.test(lower)) {
-      return /\b(hant|tw|hk|mo)\b/.test(lower) ? zhTW : zhCN;
+      // The script, when it is given, says more than the region: zh-Hans-HK is simplified.
+      const script = /\bhan[st]\b/.exec(lower)?.[0];
+      const traditional = script ? script === "hant" : /\b(tw|hk|mo)\b/.test(lower);
+      return traditional ? zhTW : zhCN;
     }
     const base = dicts.find((dict) => dict.locale === lower.split("-", 1)[0]);
     if (base) {

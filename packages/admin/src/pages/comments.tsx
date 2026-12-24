@@ -27,13 +27,11 @@ interface Props {
 export function Comments({ api, config, filter }: Props) {
   const t = useDict();
   const { status, page, privateOnly, offset } = filter;
-  const { data, error, loading, reload } = useResource(
+  const { data, stale, error, loading, reload } = useResource(
     useCallback(async () => {
-      const [found, stats] = await Promise.all([
-        api.list({ status, page, privateOnly, offset }),
-        api.stats(),
-      ]);
-      return { ...found, stats };
+      const wanted = { status, page, privateOnly, offset };
+      const [found, stats] = await Promise.all([api.list(wanted), api.stats()]);
+      return { ...found, stats, filter: wanted };
     }, [api, status, page, privateOnly, offset]),
   );
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -42,27 +40,31 @@ export function Comments({ api, config, filter }: Props) {
   const [busy, setBusy] = useState(false);
   const list = useRef<HTMLElement>(null);
 
+  /** What the comments on show were asked for with. The toolbar shows `filter`, what is asked now. */
+  const shown = data?.filter ?? filter;
   const comments = data?.comments ?? [];
   const total = data?.total ?? 0;
-  const selected = comments.filter((comment) => picked.has(comment.id));
+  // Comments that are about to be replaced are only to look at.
+  const selected = stale ? [] : comments.filter((comment) => picked.has(comment.id));
 
   useEffect(() => {
     document.title = `chimein: ${t.nav.comments}`;
   }, [t]);
 
   // The last comments of the last page were dealt with: step back to a page that has some.
+  const answered = data !== null && !loading;
   useEffect(() => {
-    if (!loading && offset > 0 && offset >= total) {
+    if (answered && offset > 0 && offset >= total) {
       const last = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) * PAGE_SIZE;
       window.location.replace(commentsHref({ status, page, privateOnly, offset: last }));
     }
-  }, [loading, offset, total, status, page, privateOnly]);
+  }, [answered, offset, total, status, page, privateOnly]);
 
   // Another page of the list starts at its top, for the eyes and for the keyboard.
-  const shown = useRef(offset);
+  const lastOffset = useRef(offset);
   useEffect(() => {
-    if (shown.current !== offset) {
-      shown.current = offset;
+    if (lastOffset.current !== offset) {
+      lastOffset.current = offset;
       window.scrollTo(0, 0);
       list.current?.focus({ preventScroll: true });
     }
@@ -129,7 +131,9 @@ export function Comments({ api, config, filter }: Props) {
   const parents = new Map(data?.parents.map((parent) => [parent.id, parent]));
   const totals = new Map(data?.pages.map((entry) => [entry.page, entry.comments]));
   // The page the list is narrowed to keeps its title, and with it the way back, when it is empty.
-  const groups = new Map<string, Array<AdminComment>>(page === null ? [] : [[page, []]]);
+  const groups = new Map<string, Array<AdminComment>>(
+    shown.page === null ? [] : [[shown.page, []]],
+  );
   for (const comment of comments) {
     groups.set(comment.page, [...(groups.get(comment.page) ?? []), comment]);
   }
@@ -149,7 +153,7 @@ export function Comments({ api, config, filter }: Props) {
           <Checkbox
             aria-label={t.list.selectAll}
             checked={comments.length > 0 && selected.length === comments.length}
-            disabled={comments.length === 0}
+            disabled={stale || comments.length === 0}
             indeterminate={selected.length > 0 && selected.length < comments.length}
             onCheckedChange={(on) => pick(comments, on)}
           />
@@ -157,13 +161,12 @@ export function Comments({ api, config, filter }: Props) {
         {selected.length > 0 ? (
           <Selection
             busy={busy}
-            count={selected.length}
-            onAct={(action) => start(action, selected)}
+            onAct={start}
             onClear={() => {
               setPicked(new Set());
               list.current?.focus({ preventScroll: true });
             }}
-            status={status}
+            selected={selected}
           />
         ) : (
           <Filters counts={counts} filter={filter} offersPrivate={offersPrivate} />
@@ -187,13 +190,13 @@ export function Comments({ api, config, filter }: Props) {
               <Part
                 aside={
                   <>
-                    {page === null && all > group.length && (
-                      <a className={link} href={commentsHref({ ...filter, page: key, offset: 0 })}>
+                    {shown.page === null && all > group.length && (
+                      <a className={link} href={commentsHref({ ...shown, page: key, offset: 0 })}>
                         {t.list.seeAll(all)}
                       </a>
                     )}
-                    {page !== null && (
-                      <a className={link} href={commentsHref({ status, privateOnly })}>
+                    {shown.page !== null && (
+                      <a className={link} href={commentsHref({ ...shown, page: null, offset: 0 })}>
                         {t.list.clearPage}
                       </a>
                     )}
@@ -205,7 +208,7 @@ export function Comments({ api, config, filter }: Props) {
                   </>
                 }
                 key={key}
-                note={t.list.onPage(page === null ? group.length : total, status)}
+                note={t.list.onPage(shown.page === null ? group.length : total, shown.status)}
                 title={key}
               >
                 <ul>
@@ -214,11 +217,12 @@ export function Comments({ api, config, filter }: Props) {
                       busy={busy}
                       comment={comment}
                       key={comment.id}
-                      onAct={(action) => start(action, [comment])}
+                      onAct={start}
                       onSelect={(on) => pick([comment], on)}
                       parent={parents.get(comment.replyToId ?? "")}
                       selected={picked.has(comment.id)}
-                      showStatus={status === "all"}
+                      showStatus={shown.status === "all"}
+                      stale={stale}
                     />
                   ))}
                 </ul>
@@ -226,7 +230,7 @@ export function Comments({ api, config, filter }: Props) {
             );
           })}
           {comments.length === 0 && (
-            <Nothing premoderation={config.premoderation} status={status} />
+            <Nothing premoderation={config.premoderation} status={shown.status} />
           )}
         </section>
       )}
@@ -234,18 +238,18 @@ export function Comments({ api, config, filter }: Props) {
       {total > PAGE_SIZE && (
         <nav className="flex items-center justify-between gap-3 border-t pt-4 text-sm">
           <span className="text-muted-foreground tabular-nums">
-            {t.list.range(offset + 1, offset + comments.length, total)}
+            {t.list.range(shown.offset + 1, shown.offset + comments.length, total)}
           </span>
           <span className="flex gap-2">
             <Turn
-              filter={{ ...filter, offset: Math.max(0, offset - PAGE_SIZE) }}
-              off={offset === 0}
+              filter={{ ...shown, offset: Math.max(0, shown.offset - PAGE_SIZE) }}
+              off={shown.offset === 0}
             >
               {t.list.previous}
             </Turn>
             <Turn
-              filter={{ ...filter, offset: offset + PAGE_SIZE }}
-              off={offset + PAGE_SIZE >= total}
+              filter={{ ...shown, offset: shown.offset + PAGE_SIZE }}
+              off={shown.offset + PAGE_SIZE >= total}
             >
               {t.list.next}
             </Turn>

@@ -1,5 +1,5 @@
 import type { ChimeinConfig } from "@chimein-js/core";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { ToastProvider } from "@/components/ui/toast";
 import { Header } from "./components/header.tsx";
@@ -38,7 +38,6 @@ async function resume(onExpired: () => void): Promise<Session> {
     return await open(token, onExpired);
   } catch (error) {
     if (error instanceof ApiError && error.kind === "wrong_token") {
-      clearToken();
       return { state: "signed-out", expired: true };
     }
     return { state: "failed", error: error as Error };
@@ -52,31 +51,64 @@ export function App() {
   );
   const hash = useHash();
 
-  const expire = useCallback(() => {
+  /**
+   * Signing in, signing out and checking the saved token each begin a turn. What still comes in
+   * from an earlier one, such as the refusal of a token that was replaced since, is ignored.
+   */
+  const turn = useRef(0);
+
+  const signOut = useCallback((expired: boolean) => {
+    turn.current += 1;
     clearToken();
-    setSession({ state: "signed-out", expired: true });
+    setSession({ state: "signed-out", expired });
   }, []);
 
+  /** Opens a session and shows how that went, unless something else happened meanwhile. */
+  const enter = useCallback(
+    async (
+      opening: (onExpired: () => void) => Promise<Session>,
+      onEntered: (next: Session) => void,
+    ) => {
+      turn.current += 1;
+      const mine = turn.current;
+      const next = await opening(() => {
+        if (mine === turn.current) {
+          signOut(true);
+        }
+      });
+      if (mine === turn.current) {
+        onEntered(next);
+        setSession(next);
+      }
+    },
+    [signOut],
+  );
+
+  const resumeSaved = useCallback(async () => {
+    await enter(resume, (next) => {
+      if (next.state === "signed-out") {
+        clearToken();
+      }
+    });
+  }, [enter]);
+
   useEffect(() => {
-    void resume(expire).then(setSession);
-  }, [expire]);
+    void resumeSaved();
+  }, [resumeSaved]);
 
   useEffect(() => {
     document.documentElement.lang = t.locale;
   }, [t]);
 
   const signIn = async (token: string, remember: boolean) => {
-    const opened = await open(token, expire);
-    saveToken(token, remember);
-    setSession(opened);
+    await enter(
+      async (onExpired) => open(token, onExpired),
+      () => saveToken(token, remember),
+    );
   };
   const retry = () => {
     setSession({ state: "checking" });
-    void resume(expire).then(setSession);
-  };
-  const signOut = () => {
-    clearToken();
-    setSession({ state: "signed-out", expired: false });
+    void resumeSaved();
   };
   const chooseLocale = (locale: string) => {
     saveLocale(locale);
@@ -106,7 +138,7 @@ export function App() {
     const route = parseRoute(hash, config.premoderation ? "pending" : "approved");
     return (
       <>
-        <Header onChooseLocale={chooseLocale} onSignOut={signOut} view={route.view} />
+        <Header onChooseLocale={chooseLocale} onSignOut={() => signOut(false)} view={route.view} />
         {route.view === "comments" ? (
           <Comments api={api} config={config} filter={route} />
         ) : (

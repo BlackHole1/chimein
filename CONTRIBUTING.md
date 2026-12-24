@@ -3,9 +3,9 @@
 **English** | [简体中文](docs/zh-CN/contributing.md) | [繁體中文](docs/zh-TW/contributing.md) | [日本語](docs/ja/contributing.md)
 
 Issues and pull requests are welcome. Everything in the repository is written in English; the
-translations in `docs/readme/` and `docs/<language>/`, and the words of their pictures in
-`design/locales.ts` the site text in `website/src/i18n/` and the admin page text in
-`packages/admin/src/i18n/`, are the one exception. When you change the README or a guide, update its
+translations in `docs/readme/` and `docs/<language>/`, the words of their pictures in
+`design/locales.ts`, the site text in `website/src/i18n/` and the admin page text in
+`packages/admin/src/i18n/` are the one exception. When you change the README or a guide, update its
 translations in the same pull request.
 
 ## Develop

@@ -241,40 +241,51 @@ function conditions(filter: ListFilter): Conditions {
   return { where, args };
 }
 
+interface AdminList {
+  rows: Array<Row>;
+  /** How many match the filter, whatever the limit. */
+  total: number;
+  /** What surrounds the rows, when it was asked for. */
+  context: AdminContext | null;
+}
+
 export async function listForAdmin(
   db: D1Database,
   filter: ListFilter,
-): Promise<{ rows: Array<Row>; total: number }> {
+  withContext = false,
+): Promise<AdminList> {
   const { where, args } = conditions(filter);
   const clause = whereClause(where);
-  const [list, count] = await db.batch<Row & { n: number }>([
-    db
-      .prepare(`SELECT * FROM comments ${clause} ${NEWEST_FIRST}`)
-      .bind(...args, filter.limit, filter.offset),
-    db.prepare(`SELECT COUNT(*) AS n FROM comments ${clause}`).bind(...args),
-  ]);
-  return { rows: list?.results ?? [], total: count?.results[0]?.n ?? 0 };
-}
-
-/** What surrounds the comments that `listForAdmin` finds with the same filter. */
-export async function contextForAdmin(db: D1Database, filter: ListFilter): Promise<AdminContext> {
-  const { where, args } = conditions(filter);
-  const shown = (column: string) =>
-    `SELECT ${column} FROM comments ${whereClause(where)} ${NEWEST_FIRST}`;
+  const shown = (column: string) => `SELECT ${column} FROM comments ${clause} ${NEWEST_FIRST}`;
   const slice = [...args, filter.limit, filter.offset];
-  const [parents, pages] = await db.batch<Row & { n: number }>([
-    db
-      .prepare(`SELECT * FROM comments WHERE id IN (${shown("reply_to_id")}) ORDER BY created_at`)
-      .bind(...slice),
-    db
-      .prepare(
-        `SELECT page, COUNT(*) AS n FROM comments ${whereClause([...where, `page IN (${shown("page")})`])} GROUP BY page ORDER BY page`,
-      )
-      .bind(...args, ...slice),
-  ]);
+  const queries = [
+    db.prepare(shown("*")).bind(...slice),
+    db.prepare(`SELECT COUNT(*) AS n FROM comments ${clause}`).bind(...args),
+  ];
+  if (withContext) {
+    queries.push(
+      db
+        .prepare(`SELECT * FROM comments WHERE id IN (${shown("reply_to_id")}) ORDER BY created_at`)
+        .bind(...slice),
+      db
+        .prepare(
+          `SELECT page, COUNT(*) AS n FROM comments ${whereClause([...where, `page IN (${shown("page")})`])} GROUP BY page ORDER BY page`,
+        )
+        .bind(...args, ...slice),
+    );
+  }
+  // One batch is one transaction: a comment posted meanwhile cannot shift the rows away from
+  // what surrounds them.
+  const [list, count, parents, pages] = await db.batch<Row & { n: number }>(queries);
   return {
-    parents: (parents?.results ?? []).map(toAdmin),
-    pages: (pages?.results ?? []).map((row) => ({ page: row.page, comments: row.n })),
+    rows: list?.results ?? [],
+    total: count?.results[0]?.n ?? 0,
+    context: withContext
+      ? {
+          parents: (parents?.results ?? []).map(toAdmin),
+          pages: (pages?.results ?? []).map((row) => ({ page: row.page, comments: row.n })),
+        }
+      : null,
   };
 }
 
@@ -379,7 +390,7 @@ export async function report(
 ): Promise<AdminReport> {
   const { since, dayOf, list } = reportDays(days, timeZone, now);
   // A place kept for a deleted comment holds nothing to report.
-  const recent = "FROM comments WHERE created_at >= ? AND deleted_at IS NULL";
+  const recent = "FROM comments WHERE created_at BETWEEN ? AND ? AND deleted_at IS NULL";
   const [slots, pages, likes] = await db.batch<{
     slot: number;
     status: CommentStatus;
@@ -391,13 +402,13 @@ export async function report(
       .prepare(
         `SELECT created_at / ${SLOT} AS slot, status, COUNT(*) AS n, COUNT(parent_id) AS replies ${recent} GROUP BY slot, status`,
       )
-      .bind(since),
+      .bind(since, now),
     db
       .prepare(
         `SELECT page, COUNT(*) AS n ${recent} GROUP BY page ORDER BY n DESC, page LIMIT ${TOP_PAGES}`,
       )
-      .bind(since),
-    db.prepare("SELECT COUNT(*) AS n FROM likes WHERE created_at >= ?").bind(since),
+      .bind(since, now),
+    db.prepare("SELECT COUNT(*) AS n FROM likes WHERE created_at BETWEEN ? AND ?").bind(since, now),
   ]);
   const byDay = new Map<string, ReportDay>();
   for (const day of list) {

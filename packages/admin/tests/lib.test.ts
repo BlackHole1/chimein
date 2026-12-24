@@ -91,6 +91,9 @@ test("picks the closest language", () => {
   const locale = (...wanted: Array<string | null>) => pickDict(wanted).locale;
   expect(locale(null, "zh-Hans-CN")).toBe("zh-CN");
   expect(locale("zh-HK")).toBe("zh-TW");
+  // The script says more than the region.
+  expect(locale("zh-Hans-HK")).toBe("zh-CN");
+  expect(locale("zh-Hant-CN")).toBe("zh-TW");
   expect(locale("ja-JP", "en")).toBe("ja");
   expect(locale("fr", "ja")).toBe("ja");
   expect(locale("fr")).toBe("en");
@@ -108,7 +111,8 @@ test("a page of the site is linked only when it is on the site", () => {
 });
 
 test("times are relative for a week and dates after that", () => {
-  const now = Date.parse("2026-12-24T12:00:00Z");
+  // Noon where the test runs, because that is where the dates are written for.
+  const now = new Date(2026, 11, 24, 12).getTime();
   const before = (minutes: number) => ago(now - minutes * 60_000, "en", now);
   expect(before(0)).toBe("now");
   expect(before(59)).toBe("59 minutes ago");

@@ -457,10 +457,8 @@ async function adminList(ctx: Context): Promise<Response> {
     offset: intParam(params, "offset", 0, 0, Number.MAX_SAFE_INTEGER),
   };
   // Two more queries, so only for the admin page, which shows what they find.
-  const [{ rows, total }, context] = await Promise.all([
-    db.listForAdmin(ctx.env.DB, filter),
-    params.get("context") === "1" ? db.contextForAdmin(ctx.env.DB, filter) : {},
-  ]);
+  const withContext = params.get("context") === "1";
+  const { rows, total, context } = await db.listForAdmin(ctx.env.DB, filter, withContext);
   return json({ comments: rows.map(db.toAdmin), total, ...context });
 }
 

@@ -606,6 +606,34 @@ describe("admin", () => {
     });
   });
 
+  test("a comment posted meanwhile does not part the list from what surrounds it", async () => {
+    const api = client();
+    const parent = await api.post({ body: "the question" });
+    await api.approve(parent.id);
+    await api.post({ body: "the answer", replyTo: parent.id });
+
+    const database = (env as unknown as Env).DB;
+    // After every batch, and before the next one, somebody posts.
+    let last: Promise<unknown> = Promise.resolve();
+    const busy = {
+      prepare: (query: string) => database.prepare(query),
+      batch: async (queries: Array<D1PreparedStatement>) => {
+        const mine = last.then(async () => database.batch(queries));
+        last = mine.then(async () => api.post({ page: "/other/", body: "posted meanwhile" }));
+        const results = await mine;
+        await last;
+        return results;
+      },
+    } as unknown as D1Database;
+    const { data } = await client({}, { DB: busy }).admin(
+      "GET",
+      "/admin/comments?context=1&limit=1",
+    );
+    expect(data.comments).toMatchObject([{ body: "the answer" }]);
+    expect(data.parents).toMatchObject([{ body: "the question" }]);
+    expect(data.pages).toEqual([{ page: "/post/", comments: 1 }]);
+  });
+
   test("lists, filters and pages", async () => {
     const api = client();
     const first = await api.post({ body: "first comment" });
@@ -713,6 +741,21 @@ describe("report", () => {
       ["2026-03-09", 1],
       ["2026-03-10", 2],
     ]);
+  });
+
+  test("ends when it was asked for, in every figure", async () => {
+    const api = client();
+    const { id } = await api.post({ page: "/a/" });
+    await api.approve(id);
+    await api.call("POST", `/api/comments/${id}/like`);
+    const database = (env as unknown as Env).DB;
+    const figures = async (now: number) => {
+      const { days, pages, likes } = await db.report(database, 1, "UTC", now);
+      return { approved: days[0]?.approved, pages: pages.length, likes };
+    };
+    const now = Date.now();
+    expect(await figures(now)).toEqual({ approved: 1, pages: 1, likes: 1 });
+    expect(await figures(now - 60_000)).toEqual({ approved: 0, pages: 0, likes: 0 });
   });
 
   test("leaves out the empty place of a deleted comment", async () => {
