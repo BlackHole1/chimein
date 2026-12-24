@@ -12,11 +12,11 @@ vp install
 cd packages/worker
 npx wrangler d1 create chimein          # 把 database_id 填進 wrangler.jsonc
 vp run migrate                          # 建立資料表
-npx wrangler secret put ADMIN_TOKEN     # 任意一段夠長的隨機字串，供 CLI 使用
+npx wrangler secret put ADMIN_TOKEN     # 任意一段夠長的隨機字串，審核時用它登入
 vp run deploy
 ```
 
-Worker 在同一個來源 (origin) 下提供 API、小工具 (`/chimein.js`) 和它的樣式表 (`/chimein.css`)。
+Worker 在同一個來源 (origin) 下提供 API、小工具 (`/chimein.js`)、它的樣式表 (`/chimein.css`) 和[管理頁面](#管理頁面) (`/admin/`)。
 
 留言是純文字。不能上傳檔案，URL 會變成帶有 `rel="ugc nofollow"` 的連結。以下每一條規則都由 Worker 強制執行，不只靠表單檢查。
 
@@ -58,6 +58,20 @@ export default defineConfig({
 
 限流在 `wrangler.jsonc` (`ratelimits`) 裡設定。限制以每位訪客為單位，發表留言、按讚和刪除分開計算。移除綁定或設定 `rateLimit: false` 就能關閉。
 
+## 管理頁面
+
+打開 Worker 的 `/admin/`，例如 `https://comments.example.com/admin/`，用 `ADMIN_TOKEN` 登入。在這裡可以:
+
+- 查看最近 7、30 或 90 天收到多少留言，以及集中在哪些頁面
+- 核准、拒絕和刪除留言，逐則或批次處理
+- 依狀態、依網站上的某個頁面篩選，或只看私密留言
+
+留言依所在的頁面分組。如果[設定](#設定)裡的 `allowedOrigins` 寫了你的網站，每組還會附上該頁面的連結。
+
+介面有英文、簡體中文、繁體中文和日文，預設跟隨瀏覽器語言，可以在選單裡切換。除了統計，這裡能做的事用 [CLI](cli.md) 也都能做。
+
+關閉分頁後，瀏覽器就不再保留 token。勾選「在這台裝置上保持登入」後，token 會存在 localStorage 裡，直到你登出，所以在公用電腦上不要勾選。想讓所有裝置 (包括 CLI) 都登出，用 `npx wrangler secret put ADMIN_TOKEN` 換一個新的 token。
+
 ## 刪除自己的留言
 
 每則新留言都會附帶一個 token，由瀏覽器存在 localStorage 裡。它只能刪除這一則留言，所以刪除按鈕只會出現在寫下這則留言的瀏覽器裡。有回覆的留言會保留位置，但內文、名字和信箱會被清空。已經建置進靜態 HTML 的留言會保留到下次建置，小工具載入後會立即把它從頁面上移除。
@@ -66,7 +80,7 @@ export default defineConfig({
 
 ## 私密留言
 
-`privateComments: true` 會在表單裡加上一個核取方塊:「僅站長可見」。私密留言永遠不會公開，即使你核准了它也一樣。你用 [CLI](cli.md) 檢視 (`chimein list --private`)，作者在自己的瀏覽器裡仍然看得到它，並帶著「私密」標籤。
+`privateComments: true` 會在表單裡加上一個核取方塊:「僅站長可見」。私密留言永遠不會公開，即使你核准了它也一樣。你在[管理頁面](#管理頁面)或用 [CLI](cli.md) (`chimein list --private`) 檢視，作者在自己的瀏覽器裡仍然看得到它，並帶著「私密」標籤。
 
 ## 升級
 

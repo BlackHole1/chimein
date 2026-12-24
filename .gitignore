@@ -36,6 +36,7 @@ dist-ssr
 .wrangler
 .dev.vars
 packages/worker/public/chimein.*
+packages/worker/public/admin
 
 # Go CLI binary
 cli/chimein

@@ -98,7 +98,8 @@ export function createContext(
 const HEART =
   '<svg class="chimein-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 20.5S4.5 15.9 4.5 10.3A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg>';
 
-function initial(name: string | null): string {
+/** The letter in an avatar. Empty when there is no name. */
+export function authorInitial(name: string | null): string {
   if (!name) {
     return "";
   }
@@ -107,7 +108,7 @@ function initial(name: string | null): string {
 }
 
 /** Stable 0-359 hue per author so themes can tint avatars without any image request. */
-function hue(seed: string): number {
+export function authorHue(seed: string): number {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
     hash = (Math.imul(hash, 31) + seed.charCodeAt(i)) | 0;
@@ -203,7 +204,7 @@ export function renderComment(node: CommentNode, ctx: RenderContext): string {
     (deleted ? " data-deleted" : "") +
     ">" +
     '<article class="chimein-item">' +
-    `<span class="chimein-avatar" style="--chimein-avatar-hue:${hue(name)}" aria-hidden="true">${escapeHtml(initial(node.name))}</span>` +
+    `<span class="chimein-avatar" style="--chimein-avatar-hue:${authorHue(name)}" aria-hidden="true">${escapeHtml(authorInitial(node.name))}</span>` +
     '<div class="chimein-main">' +
     '<header class="chimein-meta">' +
     `<span class="chimein-author">${escapeHtml(name)}</span>` +

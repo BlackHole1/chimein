@@ -51,7 +51,10 @@ export const en: Dict = {
       ["Works with", "Astro, Hugo, or a script tag on any HTML page."],
       ["Script", "11 kB gzipped, no dependencies."],
       ["Readers", "No account needed. Name and email are optional."],
-      ["Moderation", "On by default: you approve comments with the CLI. Can be turned off."],
+      [
+        "Moderation",
+        "On by default: you approve comments in the browser or with the CLI. Can be turned off.",
+      ],
       ["Replies", "Up to 3 levels deep, with likes."],
       ["Deleting", "Readers can delete their own comments."],
       [
@@ -76,7 +79,7 @@ export const en: Dict = {
     pending: "pending",
     secret: "private",
     anonymous: "Anonymous",
-    note: "On your site you use the chimein CLI. This demo runs in your browser without a server.",
+    note: "On your site you use the admin page of your Worker or the chimein CLI. This demo runs in your browser without a server.",
   },
   gallery: {
     title: "Themes and palettes",
@@ -105,7 +108,7 @@ export const en: Dict = {
       "The Astro component and Hugo partial write comments into static HTML at build time. The plain snippet renders in the browser.",
     moderate: "Moderate comments (optional)",
     moderateNote:
-      "Premoderation is on by default, holding comments until you approve them. Set premoderation to false to publish immediately; you can still delete comments with the CLI.",
+      "Premoderation is on by default, holding comments until you approve them. Set premoderation to false to publish immediately; you can still delete comments. Do it in the browser at /admin/ on your Worker, or with the CLI.",
     guides: "Guides",
     guideList: [
       ["Deploy and configure", "All options, per-language rules, rate limiting"],

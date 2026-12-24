@@ -32,6 +32,47 @@ export interface AdminComment extends PublicComment {
   private: boolean;
 }
 
+/** What the admin page shows around a list of comments, answered to `context=1`. */
+export interface AdminContext {
+  /** The comments that the replies in the list answer. */
+  parents: Array<AdminComment>;
+  /** How many comments match the filter on each page of the site that the list touches. */
+  pages: Array<{ page: string; comments: number }>;
+}
+
+/** Totals over everything that is stored. */
+export interface AdminStats {
+  pending: number;
+  approved: number;
+  rejected: number;
+  /** Comments sent to the site owner only, whatever their status. */
+  private: number;
+  pages: number;
+}
+
+/** The comments that arrived on one day, by the status they have now. */
+export interface ReportDay {
+  /** Calendar day in the time zone of the report, as YYYY-MM-DD. */
+  day: string;
+  pending: number;
+  approved: number;
+  rejected: number;
+}
+
+/** What happened in the last days. Comments that were deleted since are not in it. */
+export interface AdminReport {
+  timeZone: string;
+  /** Start of the first day. Unix epoch in milliseconds. */
+  since: number;
+  /** One entry per day, oldest first, today last. Quiet days are included. */
+  days: Array<ReportDay>;
+  /** How many of the comments are replies. */
+  replies: number;
+  likes: number;
+  /** The pages with the most comments, at most 10. */
+  pages: Array<{ page: string; comments: number }>;
+}
+
 export interface CommentInput {
   page: string;
   body: string;

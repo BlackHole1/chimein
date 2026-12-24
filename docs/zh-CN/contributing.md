@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | **简体中文** | [繁體中文](../zh-TW/contributing.md) | [日本語](../ja/contributing.md)
 
-欢迎提交 issue 和 pull request。仓库里的所有内容都用英文书写，`docs/readme/` 和 `docs/<language>/` 里的译文，`design/locales.ts` 里译文配图的文案，以及 `website/src/i18n/` 里官网的文案，是唯一的例外。修改 README 或某篇文档时，请在同一个 pull request 里更新它的译文。
+欢迎提交 issue 和 pull request。仓库里的所有内容都用英文书写，`docs/readme/` 和 `docs/<language>/` 里的译文，`design/locales.ts` 里译文配图的文案，`website/src/i18n/` 里官网的文案，以及 `packages/admin/src/i18n/` 里管理页面的文案，是唯一的例外。修改 README 或某篇文档时，请在同一个 pull request 里更新它的译文。
 
 ## 开发
 
@@ -11,6 +11,7 @@
 ```bash
 vp install
 vp run dev            # Worker 运行在 http://127.0.0.1:8787，带本地 D1 数据库
+vp run admin          # 管理页面，运行在 http://localhost:5173/admin/，需同时运行 vp run dev
 vp run test           # 全部单元测试
 vp check              # 格式化、lint、类型检查
 vp run design         # 在 design/themes.html 里预览每个主题和色调
@@ -27,6 +28,7 @@ vp run ready          # CI 跑的内容: check、test、build
 | `packages/core`     | 配置、字数统计、校验、i18n 和 HTML 渲染器                          |
 | `packages/worker`   | Cloudflare Worker: 公开 API、管理 API、D1 迁移                     |
 | `packages/widget`   | 浏览器脚本，为 HTML 注水并处理发评论和点赞                         |
+| `packages/admin`    | `/admin/` 的管理页面: React 和 [coss ui](https://coss.com/ui)      |
 | `packages/astro`    | Astro 组件                                                         |
 | `integrations/hugo` | Hugo partial                                                       |
 | `cli`               | `chimein`，审核用的 CLI (Go)                                       |
@@ -38,6 +40,8 @@ vp run ready          # CI 跑的内容: check、test、build
 ## 修改外观
 
 主题在 `packages/widget/src/styles/themes/` 里，色调在 `packages/widget/src/palettes.ts` 里。改动视觉效果之后，运行 `vp run design` 检查每个主题与每个色调的组合，再运行 `vp run shots`，让文档里的图片保持一致。
+
+管理页面和主题是两套东西。`packages/admin/src/components/ui/` 里的组件从 coss ui 原样复制而来，需要调整时改用法，不要改这些文件。
 
 ## 发布
 

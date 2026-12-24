@@ -4,16 +4,16 @@
 
 Worker 只在一个源上响应。公开接口对 `allowedOrigins` 里的源开放，管理接口需要 `ADMIN_TOKEN`。
 
-| 接口                                     | 用途                                       |
-| ---------------------------------------- | ------------------------------------------ |
-| `GET /api/comments?page=`                | 某个页面已通过的评论，以及公开配置         |
-| `GET /api/comments.html?page=`           | 同上，渲染成 HTML 片段                     |
-| `GET /api/export[?html=1]`               | 全部已通过的评论，按页面分组               |
-| `POST /api/comments`                     | 创建评论或回复                             |
-| `GET /api/status?ids=a,b`                | 你自己评论的审核状态                       |
-| `POST` / `DELETE /api/comments/:id/like` | 点赞和取消点赞                             |
-| `DELETE /api/comments/:id`               | 用发评论时拿到的 token 删除自己的评论      |
-| `/admin/*`                               | 审核，需要 `Authorization: Bearer <token>` |
+| 接口                                     | 用途                                                      |
+| ---------------------------------------- | --------------------------------------------------------- |
+| `GET /api/comments?page=`                | 某个页面已通过的评论，以及公开配置                        |
+| `GET /api/comments.html?page=`           | 同上，渲染成 HTML 片段                                    |
+| `GET /api/export[?html=1]`               | 全部已通过的评论，按页面分组                              |
+| `POST /api/comments`                     | 创建评论或回复                                            |
+| `GET /api/status?ids=a,b`                | 你自己评论的审核状态                                      |
+| `POST` / `DELETE /api/comments/:id/like` | 点赞和取消点赞                                            |
+| `DELETE /api/comments/:id`               | 用发评论时拿到的 token 删除自己的评论                     |
+| `/admin/*`                               | 审核和[统计](#统计)，需要 `Authorization: Bearer <token>` |
 
 ## 删除自己的评论
 
@@ -35,3 +35,31 @@ curl -X DELETE https://comments.example.com/api/comments/k3j2x9 \
 ## 私密评论
 
 开启 `privateComments` 后，`POST /api/comments` 接受 `"private": true`。这样的评论只有站长能看到: 不论状态如何，任何公开接口都不会返回它，`GET /admin/comments?private=1` 只列出这类评论。没有开启时，请求会以 `422 private_disabled` 被拒绝。
+
+## 统计
+
+`GET /admin/report` 统计最近几天的评论，包含今天。`days` 可取 1 到 366，默认 30。`tz` 是划分日期所用的时区，写 IANA 名称，默认 `UTC`。
+
+```bash
+curl "https://comments.example.com/admin/report?days=2&tz=Europe/Berlin" \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+```json
+{
+  "timeZone": "Europe/Berlin",
+  "since": 1797980400000,
+  "days": [
+    { "day": "2026-12-23", "pending": 0, "approved": 1, "rejected": 0 },
+    { "day": "2026-12-24", "pending": 1, "approved": 1, "rejected": 0 }
+  ],
+  "replies": 1,
+  "likes": 0,
+  "pages": [
+    { "page": "/blog/hello/", "comments": 2 },
+    { "page": "/about/", "comments": 1 }
+  ]
+}
+```
+
+`days` 里每天都有一项，没有评论的日子也在内。`replies` 和 `likes` 统计的是同一段时间，`pages` 列出评论最多的 10 个页面。已经删除的评论不计入。全部时间的总数在 `GET /admin/stats`。

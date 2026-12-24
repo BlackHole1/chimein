@@ -2,7 +2,7 @@
 
 [English](../../CONTRIBUTING.md) | [简体中文](../zh-CN/contributing.md) | [繁體中文](../zh-TW/contributing.md) | **日本語**
 
-Issue とプルリクエストを歓迎します。リポジトリ内のものはすべて英語で書かれています。唯一の例外は `docs/readme/` と `docs/<language>/` にある翻訳と、`design/locales.ts` にある翻訳版の画像の文言、`website/src/i18n/` にあるサイトの文言です。README やガイドを変更するときは、同じプルリクエストでその翻訳も更新してください。
+Issue とプルリクエストを歓迎します。リポジトリ内のものはすべて英語で書かれています。唯一の例外は `docs/readme/` と `docs/<language>/` にある翻訳と、`design/locales.ts` にある翻訳版の画像の文言、`website/src/i18n/` にあるサイトの文言、`packages/admin/src/i18n/` にある管理ページの文言です。README やガイドを変更するときは、同じプルリクエストでその翻訳も更新してください。
 
 ## 開発する
 
@@ -11,6 +11,7 @@ Node 22.18 以上と [Vite+](https://viteplus.dev) (`vp`) が必要です。CLI 
 ```bash
 vp install
 vp run dev            # Worker を http://127.0.0.1:8787 で起動 (ローカルの D1 データベースを使用)
+vp run admin          # 管理ページを http://localhost:5173/admin/ で起動 (vp run dev も必要)
 vp run test           # すべてのユニットテスト
 vp check              # フォーマット、lint、型チェック
 vp run design         # すべてのテーマとパレットを design/themes.html でプレビュー
@@ -27,6 +28,7 @@ vp run ready          # CI と同じ内容: check、test、build
 | `packages/core`     | 設定、単語数カウント、バリデーション、i18n、HTML レンダラー                  |
 | `packages/worker`   | Cloudflare Worker: 公開 API、管理 API、D1 マイグレーション                   |
 | `packages/widget`   | HTML をハイドレートし、投稿といいねを処理するブラウザ用スクリプト            |
+| `packages/admin`    | `/admin/` の管理ページ: React と [coss ui](https://coss.com/ui)              |
 | `packages/astro`    | Astro コンポーネント                                                         |
 | `integrations/hugo` | Hugo partial                                                                 |
 | `cli`               | モデレーション用 CLI の `chimein` (Go)                                       |
@@ -38,6 +40,8 @@ vp run ready          # CI と同じ内容: check、test、build
 ## 見た目を変更する
 
 テーマは `packages/widget/src/styles/themes/` に、パレットは `packages/widget/src/palettes.ts` にあります。見た目を変更したら、`vp run design` ですべてのテーマとパレットの組み合わせを確認し、続けて `vp run shots` を実行してドキュメントの画像を合わせてください。
+
+管理ページはテーマとは別のものです。`packages/admin/src/components/ui/` のコンポーネントは coss ui からそのままコピーしたものなので、調整するときはファイルではなく使い方を変えてください。
 
 ## リリース
 
