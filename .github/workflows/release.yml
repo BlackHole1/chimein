@@ -25,7 +25,7 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v7
-      - uses: voidzero-dev/setup-vp@v1.23.1
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
           cache: true
       - uses: actions/setup-go@v7
@@ -104,7 +104,7 @@ jobs:
       id-token: write # provenance, and trusted publishing when it is set up
     steps:
       - uses: actions/checkout@v7
-      - uses: voidzero-dev/setup-vp@v1.23.1
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
           cache: true
       - run: vp install --frozen-lockfile

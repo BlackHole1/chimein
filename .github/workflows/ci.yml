@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Exact tag on purpose: the moving v1 tag of setup-vp is frozen.
-      - uses: voidzero-dev/setup-vp@v1.23.1
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
           cache: true
       - run: vp install --frozen-lockfile
